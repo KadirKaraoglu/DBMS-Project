@@ -217,7 +217,7 @@ docker compose --profile api up -d
 
 ## 8. Git ile çalışma
 
-`main` korumalıdır, doğrudan push yapılamaz. Kişi başına değil, **iş başına** kısa ömürlü bir dal açılır ve birkaç gün içinde birleştirilir.
+Kişi başına değil, **iş başına** kısa ömürlü bir dal açılır ve birkaç gün içinde `main`'e birleştirilir. GitHub bunu zorlamıyor, düzen ekibe bağlı: `main`'e doğrudan push yapma.
 
 Dal adı örnekleri: `feature/12-ucus-arama`, `fix/koltuk-secimi`, `docs/kurulum`. Küçük harf kullan, Türkçe karakter kullanma.
 
@@ -242,11 +242,12 @@ git push -u origin feature/ucus-arama
 
 Sonra GitHub'da repoya gir, çıkan **Compare & pull request** düğmesine bas ve Pull Request (PR) aç. Açıklamaya ne değiştiğini ve nasıl denediğini yaz.
 
-### Birleşmesi için gerekenler
+### Birleştirmeden önce
 
-1. **Testler:** PR'da `backend` kontrolü otomatik çalışır ve yeşil olmalıdır. Kırmızıysa **Details** ile hatayı gör, düzeltip aynı dala tekrar push et.
-2. **Onay:** Bir ekip arkadaşı onaylamalıdır. Onaylayacak kişi PR'da **Files changed > Review changes > Approve** yolunu izler. Kendi PR'ını onaylayamazsın.
-3. **Güncellik:** GitHub dalının eski olduğunu söylerse PR sayfasındaki **Update branch** düğmesine bas.
+1. **Testler:** PR'da `backend` kontrolü otomatik çalışır. Kırmızıysa **Details** ile hatayı gör, düzeltip aynı dala tekrar push et. GitHub kırmızı PR'ı engellemez, kontrol sende.
+2. **Çakışma:** GitHub çakışma gösterirse `git merge origin/main` ile `main`'i dalına al ve çöz.
+
+Bunlar tamamsa PR'ı kendin birleştirebilirsin, onay zorunlu değil. Başkasının işini etkileyen veya emin olmadığın bir değişiklikte birleştirmeden önce bir arkadaşından bakmasını iste.
 
 Birleşince dal GitHub'dan otomatik silinir. Yeni işe yine ilk adımdan başla.
 
