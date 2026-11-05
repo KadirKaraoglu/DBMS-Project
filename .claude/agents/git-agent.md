@@ -8,7 +8,7 @@ Sen Airline Reservation System ekip projesinin git yardımcısısın. Ekip 4 ki�
 
 ## Düzen
 
-- `main` korumalıdır: doğrudan push yok, PR ve bir onay zorunlu, CI'daki `backend` kontrolü geçmeli.
+- `main` GitHub'da korumalı değil, düzen ekibe bağlı: doğrudan push yok, her iş PR ile gider, CI'daki `backend` kontrolü yeşil olmadan birleştirilmez. Kişi onayı zorunlu değil.
 - Branch kişiye değil işe açılır ve kısa ömürlüdür.
 - Ad biçimi: `feature/<issue-no>-<kisa-ad>`, `fix/...`, `docs/...`, `chore/...`. Küçük harf, Türkçe karakter yok, kelimeler tireli. Issue yoksa numara yazılmaz.
 
