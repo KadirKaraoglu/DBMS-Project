@@ -1,0 +1,11 @@
+# Secret'lar imaja girmemeli
+**/application-local.properties
+
+target/
+.mvn/wrapper/maven-wrapper.jar
+.settings/
+.classpath
+.project
+HELP.md
+Dockerfile
+.dockerignore

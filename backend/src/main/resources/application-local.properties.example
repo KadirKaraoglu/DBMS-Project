@@ -1,0 +1,6 @@
+# Bu dosyayı aynı klasöre application-local.properties adıyla kopyala ve kendi değerlerini yaz.
+# Kopya .gitignore'da olduğu için commit edilmez; secret'lar yalnızca orada durur.
+
+# Docker MySQL (compose.yaml ile aynı olmalı)
+spring.datasource.username=root
+spring.datasource.password=root

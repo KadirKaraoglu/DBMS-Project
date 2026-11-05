@@ -1,0 +1,15 @@
+# Secret'lar: repoda hiçbir yerde commit edilmez
+application-local.properties
+.env
+
+# Claude Code kişisel ayarları
+.claude/settings.local.json
+
+# Editör ve işletim sistemi
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Frontend araçları
+node_modules/
