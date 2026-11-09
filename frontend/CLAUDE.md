@@ -16,7 +16,7 @@ A reservation system for a fictional airline, built as a team project for a data
 - Users are **customers** and **admins**. Without logging in, a visitor can only search flights.
 - No age-based pricing: every passenger, including children and infants, gets their own seat and pays the same fare.
 - Target: desktop Chrome. On a phone it only has to look roughly right.
-- Airline name: *open* (fictional, never a real brand).
+- Airline name: **SHSU Airlines**. Read it from the config file, never hard-code it in pages.
 
 ## Technology
 
@@ -24,6 +24,20 @@ A reservation system for a fictional airline, built as a team project for a data
 - Served by VS Code Live Server at `http://localhost:5500`. The API only accepts requests from exactly this origin (not `127.0.0.1:5500`).
 - REST API at `http://localhost:8080`, JSON in and out. Keep the base URL in one config file.
 - API documentation (Swagger UI): `http://localhost:8080/swagger-ui.html`. Endpoints appear there as the backend features are built.
+
+## Visual language
+
+- **Logo:** the word "SHSU" where the crossbar of the H is an airplane taking off, cutting through the middle of the letters. One SVG file, used in the top bar, the boarding pass and the emails. Do not use the university's official logo.
+- **Colors:** SHSU orange and white. Bright orange `#F47B20` for the logo, accents and large areas; darker orange `#C2570C` for button backgrounds with white text (white on `#F47B20` is too faint to read). Text dark grey, background white and very light grey. Status badges green, yellow, red.
+- **Light theme only.**
+- **Font:** Inter from Google Fonts, falling back to the system font.
+- **CSS:** Bootstrap 5 from a CDN, with its colors overridden by our own CSS variables, plus one `styles.css`. The seat map and the boarding pass get their own CSS.
+- **Icons:** Bootstrap Icons from a CDN.
+- **Dates and times:** US style, `Mon, Nov 9, 2026` and `2:35 PM CT`. Keep all formatting in one JS file.
+- **Tone:** short, warm, professional ("Your trip is confirmed"). Error messages say what happened and what to do next ("This seat was just taken. Please pick another one.").
+- **Home page photo:** one royalty-free photo in `assets/`, with its source and license noted next to it.
+- **Accessibility:** every field has a label, forms work with the keyboard, contrast at least 4.5:1.
+- **Mockups:** clickable HTML mockups of the main screens will be added to `mockups/` once approved. Build the screens from them.
 
 ## Screens and navigation
 
@@ -136,5 +150,4 @@ Booking confirmation, cancellation and refund, flight delay, flight cancelled by
 
 ## Not decided yet
 
-- Screen list, layout, colors, fonts, logo (round 7)
-- Airline name
+- Screen mockups (round 7, in progress)
