@@ -25,6 +25,15 @@ A reservation system for a fictional airline, built as a team project for a data
 - REST API at `http://localhost:8080`, JSON in and out. Keep the base URL in one config file.
 - API documentation (Swagger UI): `http://localhost:8080/swagger-ui.html`. Endpoints appear there as the backend features are built.
 
+## Screens and navigation
+
+- There will be a **live demo**, so the screens matter for the grade.
+- **One HTML file per screen** (`index.html`, `my-trips.html`, ...). The top bar is injected by a shared JS file. The booking steps run inside a single page, with the state kept in `sessionStorage`, so a reload does not lose the flow.
+- **Customer side:** fixed top bar with the logo, Search, My Trips, Profile and, on the right, Login or the user's email with Logout.
+- **Admin side:** a separate panel with a left sidebar menu.
+- **Home page:** a large search form and below it "Popular routes" (the 4 best-selling routes from the API); clicking one fills in the form.
+- While a request is running, disable its button and show a small spinner. Show API error messages in a red box above the form.
+
 ## Authentication
 
 - Sign-up asks only for email and password. Passenger details are collected on the first booking.
@@ -45,6 +54,7 @@ A reservation system for a fictional airline, built as a team project for a data
 - Only one way and round trip. There is no multi-city option.
 - Results are sorted by departure time by default and can be sorted by price. No paging.
 - Filters: departure time of day (morning, afternoon, evening, night), price range, "only flights with seats left in cabin X".
+- If nothing is found, show "No flights found" with **Previous day** and **Next day** buttons.
 - Every result shows all cabins with their fares side by side; the cabin is chosen in the result list, not in the form.
 - A cabin with no free seats shows **Sold out** and cannot be selected.
 - Flights that are cancelled, departed or less than 1 hour from departure do not appear.
@@ -53,7 +63,8 @@ A reservation system for a fictional airline, built as a team project for a data
 
 ## Booking
 
-- Booking requires login. Up to 9 passengers per booking.
+- Booking requires login. A visitor who picks a flight is sent to login or sign-up and then returns to the booking with the chosen flights.
+- Up to 9 passengers per booking.
 - Steps, in this order: search → choose flight(s) and cabin → passengers → seats → extra services → summary → payment.
 - The booking is created when the customer confirms the summary. If a chosen seat was taken by someone else in the meantime, the API rejects the booking; go back to the seat step and show the message.
 - For each passenger: first name, last name, date of birth (required, must be in the past); email and phone (optional).
@@ -77,13 +88,17 @@ A reservation system for a fictional airline, built as a team project for a data
 - Show the price per flight as "fare × passengers", the extra services, and the total. No tax lines.
 - A failed payment can be retried while the hold is still running.
 - The amount is always calculated by the server; the page only displays it.
+- After a successful payment show a **confirmation page**: the PNR in large letters, a summary of flights and passengers, the amount paid and a "View in My Trips" button.
 
 ## My Trips
 
 - Visible only after login. There is no lookup by PNR without an account.
+- Three tabs: **Upcoming**, **Past**, **Cancelled**. Each booking is a card with the PNR, route, date and a status badge.
+- A `PENDING` booking shows the remaining hold time with **Pay now** (back to the payment page) and **Release seats** (cancels it right away; nothing was paid).
+- The booking detail page shows flights, passengers, seats, extra services, bags and **every payment attempt**, including failed ones, plus Cancel and Check-in buttons when allowed.
 - Cancellation: only the whole booking, only until 24 hours before the first flight; the full amount is refunded. Hide or disable the button after that.
 - If the airline cancels a flight, the whole booking is cancelled and refunded automatically, and the customer gets an email.
-- **Online check-in** opens 24 hours before departure and closes 1 hour before. During check-in the passenger may change seat within the same cabin, using the same seat map (other cabins disabled). Afterwards a printable boarding pass is shown.
+- **Online check-in** opens 24 hours before departure and closes 1 hour before. During check-in the passenger may change seat within the same cabin, using the same seat map (other cabins disabled). Afterwards a printable boarding pass is shown: passenger name, flight, date, departure time, seat, cabin, PNR, ticket number and a QR code of the ticket number (use a small QR library from a CDN). There is no gate.
 - **Baggage** is added during check-in: bag type and weight for each bag. Every passenger has 1 free checked bag per flight, plus one more per "Extra checked bag" bought. Maximum 23 kg per bag. The tag number is generated by the API; show it after saving. The API rejects bags over the allowance or the weight limit.
 
 ## Profile
@@ -99,6 +114,11 @@ A reservation system for a fictional airline, built as a team project for a data
 - Miles cannot be spent. The only tier benefit is the extra services discount.
 
 ## Admin screens
+
+- **Dashboard** as the first page: today's flights and their status, load factor per flight, revenue of the last 7 days, latest bookings, number of failed emails.
+- Every management screen follows the same pattern: list with a search box, add and edit in a modal, a confirmation before deleting. If a row cannot be deleted because other records use it, show the API's readable message.
+- Flights are added one at a time (route, date, times, aircraft, fare per cabin). No bulk creation.
+- **Flight detail:** passenger manifest (passenger, seat, ticket status, number of bags), assigned crew, seats sold per cabin, and the status buttons.
 
 - Manage airports, routes, aircraft, flights and their fares, crew members and flight assignments, extra services.
 - Crew assignment duty roles: pilots `CAPTAIN` or `FIRST_OFFICER`, cabin crew `PURSER` or `FLIGHT_ATTENDANT`. The API rejects a pilot not qualified for the aircraft type and anyone already on an overlapping flight; show its message.
