@@ -5,7 +5,7 @@ This file is the single source of truth for whoever builds the frontend, and for
 - **Setup:** `../README.md`, section 4 (Docker for MySQL and the API, VS Code with Live Server on `localhost:5500`).
 - **Language:** Everything in the system is English: UI text, code, code comments, commit messages. No Turkish anywhere.
 - **Git:** One short-lived branch per task (`feature/...`), pull request into `main`. Never commit secrets.
-- **Status:** Requirements analysis is in progress (rounds 1–6 of 9 done). Sections marked *open* are not decided yet.
+- **Status:** Requirements analysis is in progress (rounds 1–7 of 9 done). Sections marked *open* are not decided yet.
 
 ## Product
 
@@ -27,7 +27,7 @@ A reservation system for a fictional airline, built as a team project for a data
 
 ## Visual language
 
-- **Logo:** the word "SHSU" where the crossbar of the H is an airplane taking off, cutting through the middle of the letters. One SVG file, used in the top bar, the boarding pass and the emails. Do not use the university's official logo.
+- **Logo:** the word "SHSU" where the crossbar of the H is an airplane taking off, cutting through the middle of the letters. Files: `assets/logo.svg` (on white) and `assets/logo-white.svg` (on the brand orange), see `assets/README.md`. Used in the top bar, the boarding pass and the emails. Do not use the university's official logo.
 - **Colors:** SHSU orange and white. Bright orange `#F47B20` for the logo, accents and large areas; darker orange `#C2570C` for button backgrounds with white text (white on `#F47B20` is too faint to read). Text dark grey, background white and very light grey. Status badges green, yellow, red.
 - **Light theme only.**
 - **Font:** Inter from Google Fonts, falling back to the system font.
@@ -37,7 +37,9 @@ A reservation system for a fictional airline, built as a team project for a data
 - **Tone:** short, warm, professional ("Your trip is confirmed"). Error messages say what happened and what to do next ("This seat was just taken. Please pick another one.").
 - **Home page photo:** one royalty-free photo in `assets/`, with its source and license noted next to it.
 - **Accessibility:** every field has a label, forms work with the keyboard, contrast at least 4.5:1.
-- **Mockups:** clickable HTML mockups of the main screens will be added to `mockups/` once approved. Build the screens from them.
+- **Mockups (approved):** all main screens are drawn on a shared design canvas: https://claude.ai/artifact/J6QnXZRaad8zKw2G5JrpbA . Ask Kadir to share it with you if the link does not open. Screens: Home, Search results, Seat selection, Payment, Confirmation, My Trips, Booking detail, Boarding pass, Admin dashboard, Admin flight detail. Use Play to click through them. Build the pages to match them; exported images may be added to `mockups/` later.
+- Mockup details to copy: a 7-step indicator on every booking page (Outbound flight, Return flight, Passengers, Seats, Extras, Review, Payment); the seat map shaped like a fuselage with row numbers and seat letters; status badges as pills (green Confirmed / Checked in, yellow Pending / Delayed, red Cancelled / Failed, grey Scheduled / Issued / Sold out); admin tables with uppercase grey column headers.
+- Prices, flight numbers (`SH 101`), cabin names and names of people in the mockups are sample data. Real values come from the test data (round 8).
 
 ## Screens and navigation
 
@@ -150,4 +152,4 @@ Booking confirmation, cancellation and refund, flight delay, flight cancelled by
 
 ## Not decided yet
 
-- Screen mockups (round 7, in progress)
+- Test data: cabin names, bag types, sample flights and fares (round 8)
