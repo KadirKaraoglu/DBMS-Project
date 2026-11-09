@@ -1,0 +1,98 @@
+# Airline Reservation System – frontend guide
+
+This file is the single source of truth for whoever builds the frontend, and for any Claude session opened in this folder. It lists every product decision that affects the UI. The backend team keeps it up to date while the requirements analysis continues; if something here is unclear or missing, ask the backend team instead of guessing.
+
+- **Setup:** `../README.md`, section 4 (Docker for MySQL and the API, VS Code with Live Server on `localhost:5500`).
+- **Language:** Everything in the system is English: UI text, code, code comments, commit messages. No Turkish anywhere.
+- **Git:** One short-lived branch per task (`feature/...`), pull request into `main`. Never commit secrets.
+- **Status:** Requirements analysis is in progress (rounds 1–5 of 9 done). Sections marked *open* are not decided yet.
+
+## Product
+
+A reservation system for a fictional airline, built as a team project for a database course (COSC 3318). The demo runs only on localhost.
+
+- US domestic flights only. Prices are in USD (`$1,234.00`).
+- **All times are Texas time (US Central, `America/Chicago`).** Show them exactly as the API returns them and label them `CT`. Never convert to the browser's time zone.
+- Users are **customers** and **admins**. Without logging in, a visitor can only search flights.
+- No age-based pricing: every passenger, including children and infants, gets their own seat and pays the same fare.
+- Target: desktop Chrome. On a phone it only has to look roughly right.
+- Airline name: *open* (fictional, never a real brand).
+
+## Technology
+
+- Plain HTML, CSS and JavaScript. No build step.
+- Served by VS Code Live Server at `http://localhost:5500`. The API only accepts requests from exactly this origin (not `127.0.0.1:5500`).
+- REST API at `http://localhost:8080`, JSON in and out. Keep the base URL in one config file.
+- API documentation (Swagger UI): `http://localhost:8080/swagger-ui.html`. Endpoints appear there as the backend features are built.
+
+## Authentication
+
+- Sign-up asks only for email and password. Passenger details are collected on the first booking.
+- Password rule: at least 8 characters, at least one letter and one digit. Validate in the form too, but the API is the final check.
+- No email verification, no "forgot password".
+- **Google sign-in:** the page gets a Google ID token (Google Identity Services) and sends it to the backend, which returns our own JWT. If an account with the same email already exists, the user is signed into that account.
+- The JWT is valid for 2 hours. Store it in `sessionStorage` (cleared when the tab closes) and send it as `Authorization: Bearer <token>`. When the API answers `401`, clear the token and send the user to the login page.
+- Logout only deletes the token in the browser.
+- After 5 wrong passwords the account is locked for 15 minutes; show the API's message.
+- Admin accounts are not created from the UI. There is no "make admin" screen.
+- Customers cannot delete their account and cannot change their email.
+
+## Flight search
+
+- Form fields: origin airport, destination airport, departure date, number of passengers (1–9), trip type (one way / round trip), return date for round trips.
+- Airports are picked from a suggestion list while typing, matching city or code, shown as `New York - JFK`. Search works on airports, not cities.
+- Past dates cannot be selected. There is no upper date limit.
+- Only one way and round trip. There is no multi-city option.
+- Results are sorted by departure time by default and can be sorted by price. No paging.
+- Filters: departure time of day (morning, afternoon, evening, night), price range, "only flights with seats left in cabin X".
+- Every result shows all cabins with their fares side by side; the cabin is chosen in the result list, not in the form.
+- A cabin with no free seats shows **Sold out** and cannot be selected.
+- Flights that are cancelled, departed or less than 1 hour from departure do not appear.
+- A delayed flight is still sold; show its new times and a "Delayed" badge.
+- Round trip: the outbound and the return flight are chosen from two separate lists. The total is the sum of both; there is no discount. The return must depart at least 1 hour after the outbound lands; the API rejects anything else.
+
+## Booking
+
+- Booking requires login. Up to 9 passengers per booking.
+- For each passenger: first name, last name, date of birth (required, must be in the past); email and phone (optional).
+- The account holder and passengers from their earlier bookings appear in a list and can be added with one click. New passengers can also be entered.
+- **Seat selection is mandatory during booking**, on every flight, for every passenger. The cabin follows from the seat.
+- After the booking is created the seats are held for **15 minutes** while it waits for payment. Show a countdown. When it runs out the booking is cancelled and the seats are released.
+- Booking reference (PNR): 6 characters, uppercase letters and digits. Ticket numbers have 13 digits.
+- Booking statuses: `PENDING` (awaiting payment), `CONFIRMED`, `CANCELLED`. Ticket statuses: `ISSUED`, `CHECKED_IN`, `BOARDED`, `CANCELLED`.
+
+## Payment
+
+- **Simulated payment page. Never ask for a card number, expiry date or CVC.** The page shows the amount and two buttons: **Pay** and **Simulate failure**.
+- Show the price per flight as "fare × passengers" and the total. No tax lines.
+- A failed payment can be retried while the hold is still running.
+- The amount is always calculated by the server; the page only displays it.
+
+## My Trips
+
+- Visible only after login. There is no lookup by PNR without an account.
+- Cancellation: only the whole booking, only until 24 hours before the first flight; the full amount is refunded. Hide or disable the button after that.
+- If the airline cancels a flight, the whole booking is cancelled and refunded automatically, and the customer gets an email.
+- **Online check-in** opens 24 hours before departure and closes 1 hour before. During check-in the passenger may change seat within the same cabin. Afterwards a printable boarding pass is shown.
+
+## Profile
+
+- A customer can edit their own passenger details (first name, last name, date of birth, phone) and change their password. Email cannot change.
+
+## Admin screens
+
+- Manage airports, routes, aircraft, flights and their fares, crew members and flight assignments, extra services.
+- Aircraft types and seat maps come from test data only; there is no seat map editor.
+- Change a flight's status by hand (`SCHEDULED`, `BOARDING`, `DELAYED`, `DEPARTED`, `ARRIVED`, `CANCELLED`). For a delay, enter the new departure and arrival times.
+- See all bookings, search by PNR or email, cancel a booking with a full refund.
+- See the list of emails that failed to send.
+
+## Emails (sent by the backend)
+
+Booking confirmation, cancellation and refund, flight delay, flight cancelled by the airline. Simple HTML with the airline name and logo, no attachments.
+
+## Not decided yet
+
+- Extra services, baggage and loyalty program screens (round 6)
+- Screen list, layout, colors, fonts, logo (round 7)
+- Airline name
