@@ -6,7 +6,7 @@ This file is the single source of truth for whoever builds the frontend, and for
 - **Language:** Everything in the system is English: UI text, code, code comments, commit messages. No Turkish anywhere.
 - **Git:** To move fast, the team commits straight to `main` (no branches or pull requests). Run `git pull --rebase` before every push. Never commit secrets.
 - **API:** `../API.md` is the contract between frontend and backend: every endpoint with example requests and responses. Endpoints marked "ready" work on the API; build pages for those first.
-- **Status:** Requirements analysis is in progress (all 9 rounds done; development has started). Sections marked *open* are not decided yet.
+- **Status (2026-11-10):** Requirements analysis is finished; every decision below is final. Backend development has started: the database entities are done, the test data comes next, then the endpoints in the order shown in "Backend progress" below.
 
 ## Product
 
@@ -26,6 +26,71 @@ A reservation system for a fictional airline, built as a team project for a data
 - REST API at `http://localhost:8080`, JSON in and out. Keep the base URL in one config file.
 - API documentation (Swagger UI): `http://localhost:8080/swagger-ui.html`. Endpoints appear there as the backend features are built.
 
+## Working with the backend
+
+### How to work while the API is being built
+
+- **Do not invent API data.** Build each page's layout from the approved mockups first, then connect it to the API when its endpoint is marked **ready** in `../API.md`. A page is finished only when it works with the real API.
+- `../API.md` is the contract: request and response JSON, error codes, access. If something you need is missing or unclear there, ask the backend team; do not guess a field name.
+- To see what changed, run `git pull --rebase` and look at `git log --oneline`. Every finished endpoint flips from **planned** to **ready** in `API.md` in the same commit.
+
+### Keeping the local API up to date
+
+| When | Command (in the repository root) |
+|---|---|
+| After every `git pull` that touched `backend/` | `docker compose --profile api up -d --build` |
+| The API container stops and `docker logs airline-api` says `Migration checksum mismatch` or `Validate failed` | `docker compose --profile api down -v`, then `docker compose --profile api up -d --build` (deletes your local data; the test data is created again) |
+| Flight dates in the test data look old | Same as above: `down -v`, then `up -d --build` |
+
+### Backend progress
+
+Endpoints are built in this order. The table tells you which pages can be connected next; `API.md` is always the final word.
+
+| Step | Backend work | Endpoints | Pages it unlocks |
+|---|---|---|---|
+| done | Shared API structure, database entities | – | – |
+| 1 | Test data | – | Real airports, flights, bookings and demo accounts in your local database |
+| 2 | Sign-up, login, authorization | `/auth/register`, `/auth/login`, `/me`, `/me/passenger`, `/me/password`, `/me/passengers` | Login, sign-up, top bar login state, profile (without loyalty) |
+| 3 | Flight search | `/airports`, `/cabin-classes`, `/routes/popular`, `/flights/search` | Home page, search results |
+| 4 | Booking and payment | `/flights/{flightNo}/{depDate}/seats`, `POST /reservations`, `/reservations/{pnr}/payments` | Passengers, seat map, review, countdown, payment, confirmation |
+| 5 | My Trips and cancellation | `GET /reservations`, `GET /reservations/{pnr}`, `/reservations/{pnr}/cancel` | My Trips, booking detail, Pay now / Release seats |
+| 6 | Check-in, extra services, baggage | `/extra-services`, `/tickets/{ticketNo}/check-in`, `/tickets/{ticketNo}/seat`, `/tickets/{ticketNo}/bags` | Extras step, check-in, seat change, boarding pass, baggage form |
+| 7 | Admin: flights and crew | everything under `/admin` except emails | Admin dashboard, all management screens, flight detail |
+| 8 | Loyalty | `/me/loyalty`, `/me/loyalty/flights` | Loyalty part of the profile |
+| 9 | Emails | `/admin/emails` | Failed emails list, the count on the dashboard |
+| 10 | Google sign-in | `/auth/google` | Google button on the login page |
+
+### Calling the API
+
+- Base URL `http://localhost:8080/api`, kept in one config file together with the airline name. Put every `fetch` behind one small helper that adds `Authorization: Bearer <token>` and handles errors the same way everywhere.
+- **Every error has the same JSON:** `status`, `code`, `message`, `fieldErrors`. Show `message` as it is (it is written for the user) in the red box above the form. For `VALIDATION_FAILED`, also show each `fieldErrors[i].message` under the field named in `fieldErrors[i].field`.
+- `401 UNAUTHORIZED`: clear the token and go to the login page (remember the page the user was on). `403 FORBIDDEN`: a customer reached an admin page; send them home. `423 ACCOUNT_LOCKED`: show `message`, it says when to try again. `409`: a business rule (for example `SEAT_TAKEN`); show `message` and let the user fix their choice.
+- Date-times arrive as `"2026-11-20T06:15:00"` with no time zone. They are already Central Time: parse the parts yourself and format them as `Mon, Nov 20, 2026` and `6:15 AM CT`. Do not pass them through `new Date()` with a time zone conversion.
+- Money arrives as a number (`119.00`); show it as `$119.00`, with thousands separators (`$1,234.00`).
+- A flight is identified by flight number and date in URLs: `/flights/SH101/2026-11-20`.
+- The 15-minute hold: the booking response has `holdExpiresAt`; count down to it. When it reaches zero, reload the booking; the API will show it as cancelled.
+
+### Pages and the endpoints they use
+
+| Page | Endpoints |
+|---|---|
+| Home (search form, Popular routes) | `GET /airports`, `GET /routes/popular` |
+| Search results (outbound and return lists) | `GET /flights/search`, `GET /cabin-classes` |
+| Login, sign-up | `POST /auth/login`, `POST /auth/register`, later `POST /auth/google` |
+| Booking: passengers | `GET /me`, `GET /me/passengers` |
+| Booking: seats | `GET /flights/{flightNo}/{depDate}/seats` |
+| Booking: extras | `GET /extra-services`, `GET /me` (loyalty tier for the discount) |
+| Booking: review | `POST /reservations` (creates the booking and starts the 15-minute hold) |
+| Payment | `GET /reservations/{pnr}`, `POST /reservations/{pnr}/payments` |
+| Confirmation | `GET /reservations/{pnr}` |
+| My Trips | `GET /reservations` |
+| Booking detail | `GET /reservations/{pnr}`, `POST /reservations/{pnr}/cancel` |
+| Check-in, boarding pass, baggage | `POST /tickets/{ticketNo}/check-in`, `PUT /tickets/{ticketNo}/seat`, `GET /flights/{flightNo}/{depDate}/seats`, `POST` and `DELETE /tickets/{ticketNo}/bags` |
+| Profile and loyalty | `GET /me`, `PUT /me/passenger`, `PUT /me/password`, `POST /me/loyalty`, `GET /me/loyalty/flights` |
+| Admin dashboard | `GET /admin/dashboard` |
+| Admin management screens | `/admin/airports`, `/admin/routes`, `/admin/aircraft-types`, `/admin/aircraft`, `/admin/flights`, `/admin/crew`, `/admin/extra-services`, `/admin/reservations`, `/admin/emails` |
+| Admin flight detail | `GET /admin/flights/{flightNo}/{depDate}`, `.../status`, `.../available-crew`, `.../crew` |
+
 ## Visual language
 
 - **Logo:** the word "SHSU" where the crossbar of the H is an airplane taking off, cutting through the middle of the letters. Files: `assets/logo.svg` (on white) and `assets/logo-white.svg` (on the brand orange), see `assets/README.md`. Used in the top bar, the boarding pass and the emails. Do not use the university's official logo.
@@ -40,7 +105,7 @@ A reservation system for a fictional airline, built as a team project for a data
 - **Accessibility:** every field has a label, forms work with the keyboard, contrast at least 4.5:1.
 - **Mockups (approved):** all main screens are drawn on a shared design canvas: https://claude.ai/artifact/J6QnXZRaad8zKw2G5JrpbA . Ask Kadir to share it with you if the link does not open. Screens: Home, Search results, Seat selection, Payment, Confirmation, My Trips, Booking detail, Boarding pass, Admin dashboard, Admin flight detail. Use Play to click through them. Build the pages to match them; exported images may be added to `mockups/` later.
 - Mockup details to copy: a 7-step indicator on every booking page (Outbound flight, Return flight, Passengers, Seats, Extras, Review, Payment); the seat map shaped like a fuselage with row numbers and seat letters; status badges as pills (green Confirmed / Checked in, yellow Pending / Delayed, red Cancelled / Failed, grey Scheduled / Issued / Sold out); admin tables with uppercase grey column headers.
-- Prices, flight numbers (`SH 101`), cabin names and names of people in the mockups are sample data. Real values come from the test data (round 8).
+- Prices, flight numbers (`SH 101`), cabin names and names of people in the mockups are sample data. Real values come from the test data (see "Test data" below).
 
 ## Screens and navigation
 
@@ -162,5 +227,7 @@ Booking confirmation, cancellation and refund, flight delay, flight cancelled by
 - Demo customer accounts are listed in the main README. Do not show them on the login page.
 - Everyone in the test data is fictional; emails end in `@example.com`.
 
-## Not decided yet
+## Open questions
+
+None right now. If something you need is not in this file or in `../API.md`, ask the backend team instead of guessing.
 

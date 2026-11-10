@@ -111,7 +111,7 @@ The API address is `http://localhost:8080`. To test the connection, open the Con
 fetch("http://localhost:8080/actuator/health").then(r => r.json()).then(console.log);
 ```
 
-The output should show `status: "UP"`. Swagger shows which JSON each endpoint expects and returns. For an endpoint that is not ready yet, agree on the JSON format with the backend first and build the page with fake data.
+The output should show `status: "UP"`. Swagger shows which JSON each endpoint expects and returns. For an endpoint that is not ready yet, build the page layout from the mockups and connect it once `API.md` marks the endpoint **ready**; do not invent API data.
 
 ### 4.6 Day to day
 
