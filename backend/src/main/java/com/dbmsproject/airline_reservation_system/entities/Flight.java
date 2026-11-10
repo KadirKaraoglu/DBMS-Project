@@ -40,7 +40,7 @@ public class Flight {
 
 	@Enumerated(EnumType.STRING)
 	@Column(name = "status")
-	private FlightStatus status;
+	private FlightStatus status = FlightStatus.SCHEDULED;
 
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "reg_no")
