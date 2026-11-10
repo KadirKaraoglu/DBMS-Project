@@ -1,4 +1,4 @@
-# Farklı işletim sistemlerinde satır sonu farkları commit'lere girmesin
+# Keep line-ending differences between operating systems out of commits
 * text=auto
 /backend/mvnw text eol=lf
 *.cmd text eol=crlf

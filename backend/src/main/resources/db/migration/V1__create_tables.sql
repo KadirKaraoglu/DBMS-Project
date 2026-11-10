@@ -1,12 +1,12 @@
 -- =====================================================================
--- Airline Reservation System - V1: tablo şeması (ERD'den birebir)
--- Konum: src/main/resources/db/migration/V1__create_tables.sql
--- NOT: Bu dosya bir kez çalıştıktan sonra DEĞİŞTİRİLMEZ.
---      Değişiklik gerekirse yeni dosya açılır: V2__..., V3__...
+-- Airline Reservation System - V1: table schema (one to one with the ERD)
+-- Location: src/main/resources/db/migration/V1__create_tables.sql
+-- NOTE: once this file has run, it is NEVER changed.
+--      Changes go into a new file: V2__..., V3__...
 -- =====================================================================
 
 -- ---------------------------------------------------------------------
--- Havaalanı ve rotalar
+-- Airports and routes
 -- ---------------------------------------------------------------------
 CREATE TABLE airport (
     airport_code  CHAR(3)       NOT NULL,
@@ -16,7 +16,7 @@ CREATE TABLE airport (
     PRIMARY KEY (airport_code)
 );
 
--- Departs from / Arrives at: her rota bir kalkış ve bir varış havaalanına bağlı
+-- Departs from / Arrives at: every route has one departure and one arrival airport
 CREATE TABLE route (
     flight_no          VARCHAR(8)  NOT NULL,
     distance_miles     INT         NOT NULL,
@@ -30,7 +30,7 @@ CREATE TABLE route (
 );
 
 -- ---------------------------------------------------------------------
--- Uçak tipleri, uçaklar, kabin sınıfları, koltuklar
+-- Aircraft types, aircraft, cabin classes, seats
 -- ---------------------------------------------------------------------
 CREATE TABLE aircraft_type (
     type_code     VARCHAR(10)  NOT NULL,
@@ -39,7 +39,7 @@ CREATE TABLE aircraft_type (
     PRIMARY KEY (type_code)
 );
 
--- Of type: her uçak bir tipe ait
+-- Of type: every aircraft belongs to one type
 CREATE TABLE aircraft (
     reg_no             VARCHAR(10)  NOT NULL,
     in_service_since   DATE         NOT NULL,
@@ -54,8 +54,8 @@ CREATE TABLE cabin_class (
     PRIMARY KEY (cabin_code)
 );
 
--- Seat: AircraftType'ın weak entity'si (Seat of) -> PK (type_code, row_no, col_letter)
--- In cabin: her koltuk bir kabin sınıfında
+-- Seat: weak entity of AircraftType (Seat of) -> PK (type_code, row_no, col_letter)
+-- In cabin: every seat is in one cabin class
 CREATE TABLE seat (
     type_code   VARCHAR(10)  NOT NULL,
     row_no      INT          NOT NULL,
@@ -68,10 +68,10 @@ CREATE TABLE seat (
 );
 
 -- ---------------------------------------------------------------------
--- Uçuşlar
+-- Flights
 -- ---------------------------------------------------------------------
--- Flight: Route'un weak entity'si (Instance of) -> PK (flight_no, dep_date)
--- Operated by: her uçuşu bir uçak yapar
+-- Flight: weak entity of Route (Instance of) -> PK (flight_no, dep_date)
+-- Operated by: every flight is flown by one aircraft
 CREATE TABLE flight (
     flight_no       VARCHAR(8)   NOT NULL,
     dep_date        DATE         NOT NULL,
@@ -86,7 +86,7 @@ CREATE TABLE flight (
     CONSTRAINT chk_flight_status  CHECK (status IN ('SCHEDULED', 'BOARDING', 'DELAYED', 'DEPARTED', 'ARRIVED', 'CANCELLED'))
 );
 
--- Offers (M:N, attribute: fare): bir uçuş hangi kabin sınıfını hangi fiyata satıyor
+-- Offers (M:N, attribute: fare): which cabin classes a flight sells, and at what fare
 CREATE TABLE flight_cabin_fare (
     flight_no   VARCHAR(8)     NOT NULL,
     dep_date    DATE           NOT NULL,
@@ -99,7 +99,7 @@ CREATE TABLE flight_cabin_fare (
 );
 
 -- ---------------------------------------------------------------------
--- Personel (ISA: CrewMember -> Pilot / CabinCrew)
+-- Crew (ISA: CrewMember -> Pilot / CabinCrew)
 -- ---------------------------------------------------------------------
 CREATE TABLE crew_member (
     employee_id  BIGINT       NOT NULL AUTO_INCREMENT,
@@ -108,7 +108,7 @@ CREATE TABLE crew_member (
     PRIMARY KEY (employee_id)
 );
 
--- ERD'deki "rank" attribute'u: rank MySQL 8'de ayrılmış kelime olduğu için kolon adı pilot_rank
+-- The ERD attribute "rank": the column is named pilot_rank because RANK is a reserved word in MySQL 8
 CREATE TABLE pilot (
     employee_id  BIGINT       NOT NULL,
     license_no   VARCHAR(30)  NOT NULL,
@@ -125,7 +125,7 @@ CREATE TABLE cabin_crew (
     CONSTRAINT fk_cabincrew_crew FOREIGN KEY (employee_id) REFERENCES crew_member (employee_id) ON DELETE CASCADE
 );
 
--- Qualified for (M:N): pilot hangi uçak tiplerini uçurabilir
+-- Qualified for (M:N): which aircraft types a pilot may fly
 CREATE TABLE pilot_qualification (
     employee_id  BIGINT       NOT NULL,
     type_code    VARCHAR(10)  NOT NULL,
@@ -146,7 +146,7 @@ CREATE TABLE flight_crew_assignment (
 );
 
 -- ---------------------------------------------------------------------
--- Yolcular ve kullanıcı hesapları (ISA: UserAccount -> LoyaltyAccount)
+-- Passengers and user accounts (ISA: UserAccount -> LoyaltyAccount)
 -- ---------------------------------------------------------------------
 CREATE TABLE passenger (
     passenger_id   BIGINT        NOT NULL AUTO_INCREMENT,
@@ -158,8 +158,8 @@ CREATE TABLE passenger (
     PRIMARY KEY (passenger_id)
 );
 
--- Has account (1:1): bir hesap en fazla bir yolcu kaydına bağlı
--- password_hash NULL olabilir: Google ile kayıt olan kullanıcıların şifresi yok
+-- Has account (1:1): an account is linked to at most one passenger record
+-- password_hash may be NULL: users who signed up with Google have no password
 CREATE TABLE user_account (
     user_id        BIGINT        NOT NULL AUTO_INCREMENT,
     email          VARCHAR(255)  NOT NULL,
@@ -187,9 +187,9 @@ CREATE TABLE loyalty_account (
 );
 
 -- ---------------------------------------------------------------------
--- Rezervasyonlar
+-- Reservations
 -- ---------------------------------------------------------------------
--- Made by: her rezervasyonu bir kullanıcı hesabı yapar
+-- Made by: every reservation is made by one user account
 CREATE TABLE reservation (
     pnr         CHAR(6)      NOT NULL,
     created_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -202,7 +202,7 @@ CREATE TABLE reservation (
     CONSTRAINT chk_reservation_trip   CHECK (trip_type IN ('ONE_WAY', 'ROUND_TRIP', 'MULTI_CITY'))
 );
 
--- Includes (M:N): bir rezervasyon birden fazla uçuş içerebilir (gidiş-dönüş vb.)
+-- Includes (M:N): a reservation can include several flights (round trip, etc.)
 CREATE TABLE reservation_flight (
     pnr        CHAR(6)     NOT NULL,
     flight_no  VARCHAR(8)  NOT NULL,
@@ -213,7 +213,7 @@ CREATE TABLE reservation_flight (
 );
 
 -- PassengerReservation: weak entity (Part of -> Reservation, Refers to -> Passenger)
--- PK (pnr, passenger_id). "≤ 9 yolcu" kuralı servis katmanında kontrol edilir.
+-- PK (pnr, passenger_id). The "at most 9 passengers" rule is checked in the service layer.
 CREATE TABLE passenger_reservation (
     pnr           CHAR(6)  NOT NULL,
     passenger_id  BIGINT   NOT NULL,
@@ -223,13 +223,13 @@ CREATE TABLE passenger_reservation (
 );
 
 -- ---------------------------------------------------------------------
--- Biletler
+-- Tickets
 -- ---------------------------------------------------------------------
--- Issued for: bilet bir PassengerReservation için kesilir
--- Sits in (Ticket - Flight - Seat): bilet bir uçuşta bir koltuğa ait
---   * Uçuş, rezervasyonun içerdiği uçuşlardan biri olmak zorunda (fk_ticket_resflight)
---   * Koltuk check-in'de seçilebileceği için NULL olabilir
---   * Aynı uçuşta aynı koltuğa iki bilet olamaz (uk_ticket_seat)
+-- Issued for: a ticket is issued for one PassengerReservation
+-- Sits in (Ticket - Flight - Seat): a ticket holds one seat on one flight
+--   * The flight must be one of the reservation's flights (fk_ticket_resflight)
+--   * The seat may be NULL because it can be chosen at check-in
+--   * Two tickets cannot hold the same seat on the same flight (uk_ticket_seat)
 CREATE TABLE ticket (
     ticket_no       VARCHAR(13)    NOT NULL,
     price_paid      DECIMAL(10,2)  NOT NULL,
@@ -273,7 +273,7 @@ CREATE TABLE ticket_extra_service (
     CONSTRAINT chk_tes_price  CHECK (price_paid >= 0)
 );
 
--- Checked on: her bagaj bir bilete bağlı
+-- Checked on: every bag belongs to one ticket
 CREATE TABLE baggage (
     tag_no     VARCHAR(10)   NOT NULL,
     bag_type   VARCHAR(20)   NOT NULL,
@@ -285,9 +285,9 @@ CREATE TABLE baggage (
 );
 
 -- ---------------------------------------------------------------------
--- Ödeme ve e-posta bildirimleri
+-- Payments and email notifications
 -- ---------------------------------------------------------------------
--- Pays for: bir rezervasyonun birden fazla ödeme denemesi olabilir
+-- Pays for: a reservation can have several payment attempts
 CREATE TABLE payment (
     payment_id  BIGINT         NOT NULL AUTO_INCREMENT,
     amount      DECIMAL(10,2)  NOT NULL,
@@ -301,7 +301,7 @@ CREATE TABLE payment (
     CONSTRAINT chk_payment_status CHECK (status IN ('PENDING', 'SUCCEEDED', 'FAILED', 'REFUNDED'))
 );
 
--- Sent for: rezervasyonla ilgili gönderilen e-postalar
+-- Sent for: emails sent about a reservation
 CREATE TABLE email_notification (
     notification_id  BIGINT        NOT NULL AUTO_INCREMENT,
     email_type       VARCHAR(30)   NOT NULL,

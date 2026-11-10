@@ -15,8 +15,8 @@ import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 /**
- * GEÇİCİ güvenlik ayarı: tüm istekler serbest.
- * Kayıt/login/JWT adımında permitAll yerine gerçek yetkilendirme kuralları yazılacak.
+ * TEMPORARY security setup: every request is allowed.
+ * The sign-up/login/JWT feature replaces permitAll with real authorization rules.
  */
 @Configuration
 public class SecurityConfig {
@@ -24,17 +24,17 @@ public class SecurityConfig {
 	@Bean
 	SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 		return http
-				// JWT Authorization header'ı ile çalışılacak, cookie yok; CSRF gerekmiyor
+				// Auth uses the JWT Authorization header, no cookies, so CSRF protection is not needed
 				.csrf(AbstractHttpConfigurer::disable)
-				// Aşağıdaki corsConfigurationSource bean'ini kullanır
+				// Uses the corsConfigurationSource bean below
 				.cors(Customizer.withDefaults())
-				// Stateless mimari: sunucu tarafında oturum tutulmaz
+				// Stateless: no server-side session
 				.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 				.authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
 				.build();
 	}
 
-	/** Frontend ayrı bir origin'de çalıştığı için (ör. Live Server) yalnızca o adrese izin verilir. */
+	/** The frontend runs on a separate origin (Live Server), so only that origin is allowed. */
 	@Bean
 	CorsConfigurationSource corsConfigurationSource(@Value("${app.frontend-url}") String frontendUrl) {
 		CorsConfiguration config = new CorsConfiguration();

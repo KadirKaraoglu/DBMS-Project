@@ -1,11 +1,11 @@
-# 1. aşama: jar üretilir. Testler CI'da çalışır; burada veritabanı olmadığı için atlanır.
+# Stage 1: build the jar. Tests run in CI; they are skipped here because there is no database.
 FROM eclipse-temurin:21-jdk AS build
 WORKDIR /app
 COPY . .
-# Maven önbelleği imaja girmez ama sonraki build'leri hızlandırır
+# The Maven cache stays out of the image but speeds up later builds
 RUN --mount=type=cache,target=/root/.m2 sh ./mvnw -B -DskipTests package
 
-# 2. aşama: yalnızca JRE ve jar; imaj küçük kalır
+# Stage 2: only the JRE and the jar, so the image stays small
 FROM eclipse-temurin:21-jre
 WORKDIR /app
 RUN useradd --system app
