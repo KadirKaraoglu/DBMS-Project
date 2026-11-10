@@ -183,4 +183,5 @@ These were open questions. Kadir decided them so the work does not wait; if anyo
    - `tier`: `BASIC`, `SILVER`, `GOLD`, `PLATINUM`
 4. **Payment:** Stripe is dropped; payment is simulated (see F4). It is not graded, and it needs no outside account.
 5. **Airline name:** SHSU Airlines.
-6. **Still open:** Is there a project description besides the rubric, and what is the deadline? Has anything been written for the report already?
+6. **Still open:** Is there a project description besides the rubric? (Deadline: about 2026-11-30.)
+7. **Report:** nothing has been written yet; it starts from scratch (R1-R6).
