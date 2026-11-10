@@ -1,50 +1,50 @@
 # Airline Reservation System
 
-DBMS dersi ekip projesi: Spring Boot + MySQL REST API ve ayrı çalışan HTML/CSS/JS frontend.
+Team project for the DBMS course: a Spring Boot + MySQL REST API and a separate HTML/CSS/JS frontend.
 
-Herkes projeyi kendi bilgisayarında çalıştırır ve kendi yerel veritabanını kullanır. Kod GitHub'dan, tablolar Flyway migration'larından gelir. Bu yüzden herkeste aynı ortam kurulur, ama veri paylaşılmaz: senin eklediğin kayıt arkadaşında görünmez.
+Everyone runs the project on their own computer with their own local database. The code comes from GitHub and the tables from the Flyway migrations, so everyone gets the same setup, but data is not shared: a record you add does not show up on your teammate's computer.
 
-- **Frontend geliştiriyorsan:** 1, 2, 3 ve 4. bölümler
-- **Backend geliştiriyorsan:** 1, 2, 3 ve 5. bölümler
-- **Herkes için:** bir hata alırsan 6. bölüm, kod yazmaya başlamadan önce 8. bölüm
+- **If you work on the frontend:** sections 1, 2, 3 and 4
+- **If you work on the backend:** sections 1, 2, 3 and 5
+- **Everyone:** section 6 when you hit an error, section 8 before you start writing code
 
-## 1. Gerekenler
+## 1. Requirements
 
 | Program | Frontend | Backend |
 |---|---|---|
-| [Git](https://git-scm.com/downloads) | Gerekli | Gerekli |
-| [Docker Desktop](https://www.docker.com/products/docker-desktop/) | Gerekli | Gerekli |
-| [VS Code](https://code.visualstudio.com/) ve Live Server eklentisi | Gerekli | - |
-| JDK 21 veya üstü | - | Gerekli |
-| Eclipse veya başka bir Java IDE'si | - | Gerekli |
+| [Git](https://git-scm.com/downloads) | Required | Required |
+| [Docker Desktop](https://www.docker.com/products/docker-desktop/) | Required | Required |
+| [VS Code](https://code.visualstudio.com/) with the Live Server extension | Required | - |
+| JDK 21 or newer | - | Required |
+| Eclipse or another Java IDE | - | Required |
 
-Repo özeldir. Önce GitHub'a giriş yapıp https://github.com/KadirKaraoglu/DBMS-Project/invitations adresinden daveti kabul et.
+The repository is private. Sign in to GitHub first and accept the invitation at https://github.com/KadirKaraoglu/DBMS-Project/invitations.
 
-## 2. Komutlar nerede çalıştırılır
+## 2. Where to run commands
 
-Komutların hepsi **PowerShell**'de çalışır (Başlat menüsüne "PowerShell" yaz). Önemli olan hangi klasörde çalıştırıldıklarıdır:
+All commands run in **PowerShell** (type "PowerShell" in the Start menu). What matters is the folder you run them in:
 
 ```
-C:\repos\DBMS-Project\                  ← docker compose komutları burada
+C:\repos\DBMS-Project\                  ← docker compose commands run here
 ├─ compose.yaml
 ├─ README.md
-├─ frontend\                            ← VS Code'da bu klasör açılır
-└─ backend\                             ← Copy-Item ve mvnw komutları burada
+├─ frontend\                            ← open this folder in VS Code
+└─ backend\                             ← Copy-Item and mvnw commands run here
    ├─ mvnw.cmd
    ├─ pom.xml
    └─ src\main\resources\
       ├─ application.properties
       ├─ application-local.properties.example
-      └─ application-local.properties   ← 5.2'de oluşur, git'e girmez
+      └─ application-local.properties   ← created in 5.2, never committed
 ```
 
-PowerShell satırın başında hangi klasörde olduğunu gösterir, örneğin `PS C:\repos\DBMS-Project>`. Komuttan önce oraya bak.
+PowerShell shows the current folder at the start of the line, for example `PS C:\repos\DBMS-Project>`. Check it before you run a command.
 
-Mac veya Linux kullanıyorsan klasör yolu farklı olur (ör. `~/repos`), `Copy-Item` yerine `cp`, `.\mvnw.cmd` yerine `./mvnw` kullanılır.
+On Mac or Linux the folder path is different (for example `~/repos`), and you use `cp` instead of `Copy-Item` and `./mvnw` instead of `.\mvnw.cmd`.
 
-## 3. Projeyi indir (herkes)
+## 3. Get the project (everyone)
 
-Docker Desktop'ı aç, sol altta motorun çalıştığını gösterene kadar bekle. Sonra PowerShell'de sırayla çalıştır:
+Open Docker Desktop and wait until the bottom left shows that the engine is running. Then run these in PowerShell, one after another:
 
 ```powershell
 mkdir C:\repos
@@ -53,214 +53,216 @@ git clone https://github.com/KadirKaraoglu/DBMS-Project.git
 cd DBMS-Project
 ```
 
-- `mkdir` klasör zaten varsa hata verir, önemli değil, devam et.
-- `git clone`, `C:\repos\DBMS-Project` klasörünü kendisi oluşturur.
-- İlk seferde tarayıcıda GitHub girişi ister. Davet edilen hesapla gir.
-- Tedbir olarak OneDrive ile eşitlenen klasörlerden (Masaüstü çoğu zaman öyledir) ve yolunda boşluk ya da Türkçe karakter olan klasörlerden kaçın.
+- `mkdir` fails if the folder already exists; that is fine, carry on.
+- `git clone` creates the `C:\repos\DBMS-Project` folder itself.
+- The first time, it asks you to sign in to GitHub in the browser. Use the account that was invited.
+- To be safe, avoid folders synced with OneDrive (the Desktop often is) and paths with spaces or non-English characters.
 
-Satır başı artık `PS C:\repos\DBMS-Project>` olmalı.
+The prompt should now read `PS C:\repos\DBMS-Project>`.
 
-## 4. Frontend geliştiriyorsan
+## 4. If you work on the frontend
 
-Java kurman gerekmez: MySQL de API de Docker'da çalışır. Sen yalnızca VS Code'da `frontend` klasöründe çalışırsın.
+You do not need Java: both MySQL and the API run in Docker. You only work in the `frontend` folder in VS Code.
 
-### 4.1 MySQL ve API'yi başlat
+Read `frontend/CLAUDE.md` first. It lists every product decision that affects the UI and links to the approved screen mockups.
 
-`C:\repos\DBMS-Project` klasöründe:
+### 4.1 Start MySQL and the API
+
+In the `C:\repos\DBMS-Project` folder:
 
 ```powershell
 docker compose --profile api up -d --build
 ```
 
-İlk çalıştırma imajları indirip API'yi derlediği için uzun sürebilir, sonrakiler daha hızlıdır. Komut bitince pencereyi kapatabilirsin, konteynerler arka planda çalışmaya devam eder.
+The first run downloads the images and builds the API, so it can take a while; later runs are faster. When the command finishes you can close the window; the containers keep running in the background.
 
-### 4.2 Çalıştığını kontrol et
+### 4.2 Check that it works
 
 ```powershell
 docker ps
 ```
 
-`airline-api` ve `airline-mysql` satırlarında `(healthy)` görünmeli. Bu birkaç saniye sürebilir, `(health: starting)` görüyorsan biraz bekleyip tekrar çalıştır.
+The `airline-api` and `airline-mysql` rows should show `(healthy)`. This can take a few seconds; if you see `(health: starting)`, wait a bit and run it again.
 
-Tarayıcıda şunları aç:
+Open these in the browser:
 
-- http://localhost:8080/actuator/health adresinde `"status":"UP"` yazmalı.
-- http://localhost:8080/swagger-ui.html adresi API'nin endpoint listesini gösterir. Liste backend tarafı endpoint ekledikçe dolar.
+- http://localhost:8080/actuator/health should show `"status":"UP"`.
+- http://localhost:8080/swagger-ui.html lists the API endpoints. The list fills up as the backend adds endpoints.
 
-### 4.3 VS Code ve Live Server'ı ayarla
+### 4.3 Set up VS Code and Live Server
 
-Bu adım bir kez yapılır, **atlama**: Live Server varsayılan olarak `127.0.0.1:5500` adresini açar, API ise yalnızca `localhost:5500` adresinden gelen istekleri kabul eder. Tarayıcı bu ikisini farklı adres sayar, ayar yapılmazsa bütün istekler CORS hatası alır.
+You do this once, **do not skip it**: Live Server opens `127.0.0.1:5500` by default, but the API only accepts requests from `localhost:5500`. The browser treats these as different addresses, so without this setting every request fails with a CORS error.
 
-1. VS Code'da Extensions (`Ctrl+Shift+X`) bölümünden **Live Server** (Ritwick Dey) eklentisini kur.
-2. **File > Open Folder** ile `C:\repos\DBMS-Project\frontend` klasörünü aç.
-3. Settings'i aç (`Ctrl+,`), arama kutusuna `liveServer.settings.host` yaz, değeri `localhost` yap.
+1. In VS Code, open Extensions (`Ctrl+Shift+X`) and install **Live Server** (Ritwick Dey).
+2. Use **File > Open Folder** to open `C:\repos\DBMS-Project\frontend`.
+3. Open Settings (`Ctrl+,`), search for `liveServer.settings.host` and set it to `localhost`.
 
-### 4.4 Sayfaları aç
+### 4.4 Open the pages
 
-Bir HTML dosyasına sağ tıklayıp **Open with Live Server** seç ya da alttaki durum çubuğunda **Go Live**'a bas. `frontend` klasörü henüz boş olduğu için ilk HTML dosyası eklenince bu adım çalışır.
+Right-click an HTML file and choose **Open with Live Server**, or press **Go Live** in the status bar at the bottom.
 
-Tarayıcının adres çubuğu `http://localhost:5500/...` ile başlamalı. Dosyayı kaydedince sayfa kendiliğinden yenilenir.
+The browser's address bar should start with `http://localhost:5500/...`. The page reloads by itself when you save a file.
 
-### 4.5 API'ye istek at
+### 4.5 Call the API
 
-API adresi `http://localhost:8080`. Bağlantıyı denemek için Live Server'ın açtığı sayfada `F12` ile Console'u açıp şunu çalıştır:
+The API address is `http://localhost:8080`. To test the connection, open the Console with `F12` on a page served by Live Server and run:
 
 ```js
 fetch("http://localhost:8080/actuator/health").then(r => r.json()).then(console.log);
 ```
 
-Çıktıda `status: "UP"` görünmeli. Hangi endpoint'in hangi JSON'u beklediği ve döndürdüğü Swagger'da yazar. Henüz hazır olmayan bir endpoint için önce backend'ci ile JSON biçiminde anlaşıp sayfayı sahte veriyle geliştirebilirsin.
+The output should show `status: "UP"`. Swagger shows which JSON each endpoint expects and returns. For an endpoint that is not ready yet, agree on the JSON format with the backend first and build the page with fake data.
 
-### 4.6 Günlük kullanım
+### 4.6 Day to day
 
-| Ne zaman | Komut (`C:\repos\DBMS-Project` klasöründe) |
+| When | Command (in `C:\repos\DBMS-Project`) |
 |---|---|
-| Sabah başlarken (önce Docker Desktop'ı aç) | `docker compose --profile api up -d` |
-| `git pull` sonrası, API'yi güncellemek için | `docker compose --profile api up -d --build` |
-| İşin bitince (veri silinmez) | `docker compose --profile api down` |
-| API hata veriyorsa loglarını görmek için | `docker logs airline-api` |
+| Starting in the morning (open Docker Desktop first) | `docker compose --profile api up -d` |
+| After `git pull`, to update the API | `docker compose --profile api up -d --build` |
+| When you are done (data is kept) | `docker compose --profile api down` |
+| To see the API logs when it fails | `docker logs airline-api` |
 
-## 5. Backend geliştiriyorsan
+## 5. If you work on the backend
 
-MySQL Docker'da, API senin bilgisayarında çalışır.
+MySQL runs in Docker, the API runs on your computer.
 
-### 5.1 MySQL'i başlat
+### 5.1 Start MySQL
 
-`C:\repos\DBMS-Project` klasöründe:
+In the `C:\repos\DBMS-Project` folder:
 
 ```powershell
 docker compose up -d
 ```
 
-Sonra `docker ps` çalıştır. `airline-mysql` satırında `(healthy)` görünmeli, bu yaklaşık 30 saniye sürebilir.
+Then run `docker ps`. The `airline-mysql` row should show `(healthy)`; this can take about 30 seconds.
 
-### 5.2 Ayar dosyanı oluştur
+### 5.2 Create your settings file
 
-Bu adım bir kez yapılır:
+You do this once:
 
 ```powershell
 cd backend
 Copy-Item src\main\resources\application-local.properties.example src\main\resources\application-local.properties
 ```
 
-Satır başı `PS C:\repos\DBMS-Project\backend>` olmalı. Komut başarılıysa hiçbir şey yazmaz.
+The prompt should read `PS C:\repos\DBMS-Project\backend>`. If the command succeeds it prints nothing.
 
-`application.properties` GitHub'dan gelir. `.gitignore`'da olan yalnızca içine secret yazılan `application-local.properties` dosyasıdır, bu yüzden herkes kendi kopyasını oluşturur.
+`application.properties` comes from GitHub. Only `application-local.properties`, which holds the secrets, is in `.gitignore`, so everyone creates their own copy.
 
-### 5.3 API'yi çalıştır
+### 5.3 Run the API
 
-`backend` klasöründe:
+In the `backend` folder:
 
 ```powershell
 .\mvnw.cmd spring-boot:run
 ```
 
-- İlk çalıştırma Maven'ı ve kütüphaneleri indirdiği için uzun sürebilir.
-- Tablolar ilk açılışta Flyway ile kendiliğinden kurulur.
-- Logda `Started AirlineReservationSystemApplication` görününce hazırdır.
-- http://localhost:8080/actuator/health adresinde `"status":"UP"` yazmalı.
-- API çalıştığı sürece pencere meşgul kalır, kapatma. Durdurmak için `Ctrl+C`, başka komutlar için yeni bir PowerShell aç.
+- The first run downloads Maven and the libraries, so it can take a while.
+- Flyway creates the tables on the first start.
+- The API is ready when the log shows `Started AirlineReservationSystemApplication`.
+- http://localhost:8080/actuator/health should show `"status":"UP"`.
+- The window stays busy while the API runs; do not close it. Stop it with `Ctrl+C`, and open a new PowerShell for other commands.
 
-### 5.4 IDE'de aç
+### 5.4 Open it in the IDE
 
-Eclipse'te **File > Import > Maven > Existing Maven Projects** ile `C:\repos\DBMS-Project\backend` klasörünü seç.
+In Eclipse, use **File > Import > Maven > Existing Maven Projects** and select the `C:\repos\DBMS-Project\backend` folder.
 
-### 5.5 Testleri çalıştır
+### 5.5 Run the tests
 
-`backend` klasöründe (testler de çalışan MySQL'e bağlanır, önce 5.1 gerekir):
+In the `backend` folder (the tests also connect to the running MySQL, so 5.1 comes first):
 
 ```powershell
 .\mvnw.cmd test
 ```
 
-### 5.6 Günlük kullanım
+### 5.6 Day to day
 
-| Ne zaman | Komut | Klasör |
+| When | Command | Folder |
 |---|---|---|
-| Sabah başlarken (önce Docker Desktop'ı aç) | `docker compose up -d` | `C:\repos\DBMS-Project` |
-| API'yi çalıştırmak için | `.\mvnw.cmd spring-boot:run` | `C:\repos\DBMS-Project\backend` |
-| İşin bitince (veri silinmez) | `docker compose down` | `C:\repos\DBMS-Project` |
+| Starting in the morning (open Docker Desktop first) | `docker compose up -d` | `C:\repos\DBMS-Project` |
+| To run the API | `.\mvnw.cmd spring-boot:run` | `C:\repos\DBMS-Project\backend` |
+| When you are done (data is kept) | `docker compose down` | `C:\repos\DBMS-Project` |
 
-## 6. Sık karşılaşılan hatalar
+## 6. Common errors
 
-| Hata | Neden | Çözüm |
+| Error | Cause | Fix |
 |---|---|---|
-| `Repository not found` | Davet kabul edilmemiş ya da başka hesapla girilmiş | 1. bölümdeki daveti kabul et, doğru hesapla gir |
-| `no configuration file provided` | Yanlış klasördesin | `cd C:\repos\DBMS-Project` |
-| `error during connect` ve `dockerDesktopLinuxEngine` | Docker Desktop kapalı | Docker Desktop'ı aç, hazır olunca tekrar dene |
-| `port is already allocated` | 8080 veya 3307 portunu başka bir program kullanıyor | O programı kapat. `docker ps` ile başka konteyner açık mı bak |
-| Tarayıcı Console'da `CORS` hatası | Sayfa `localhost:5500` dışında bir adresten açık | 4.3'ü yap. Adres başka bir port gösteriyorsa 5500'ü kullanan diğer Live Server'ı kapat |
-| Tarayıcıda `ERR_CONNECTION_REFUSED` | API çalışmıyor | `docker ps` ile bak, gerekirse `docker logs airline-api` |
-| `Access denied for user '<kullanıcı adın>'` | Ayar dosyası yok | 5.2'yi yap |
-| `Port 8080 was already in use` | API zaten Docker'da açık | `docker compose --profile api down`, sonra `docker compose up -d` |
-| Flyway `Validate failed` | Yerel veritabanın, bulunduğun daldaki migration'larla uyuşmuyor | 7. bölümdeki gibi veritabanını sıfırla |
+| `Repository not found` | Invitation not accepted, or signed in with another account | Accept the invitation from section 1 and sign in with the right account |
+| `no configuration file provided` | You are in the wrong folder | `cd C:\repos\DBMS-Project` |
+| `error during connect` and `dockerDesktopLinuxEngine` | Docker Desktop is not running | Open Docker Desktop and try again when it is ready |
+| `port is already allocated` | Another program uses port 8080 or 3307 | Close that program. Check with `docker ps` whether another container is running |
+| `CORS` error in the browser Console | The page is open from an address other than `localhost:5500` | Do 4.3. If the address shows another port, close the other Live Server using 5500 |
+| `ERR_CONNECTION_REFUSED` in the browser | The API is not running | Check with `docker ps`, then `docker logs airline-api` if needed |
+| `Access denied for user '<your user name>'` | The settings file is missing | Do 5.2 |
+| `Port 8080 was already in use` | The API is already running in Docker | `docker compose --profile api down`, then `docker compose up -d` |
+| Flyway `Validate failed` | Your local database does not match the migrations on your branch | Reset the database as described in section 7 |
 
-Sayfanı `127.0.0.1` veya başka bir porttan açman gerekiyorsa API'ye bunu söyleyebilirsin. Ayar yalnızca o PowerShell penceresinde geçerlidir:
+If you need to open your pages from `127.0.0.1` or another port, you can tell the API. The setting only applies to that PowerShell window:
 
 ```powershell
 $env:APP_FRONTEND_URL = "http://127.0.0.1:5500"
 docker compose --profile api up -d
 ```
 
-## 7. Veritabanı
+## 7. Database
 
-- Bilgisayardan erişim: `localhost:3307`, kullanıcı `root`, şifre `root`, veritabanı `airline_db`. MySQL Workbench gibi bir programla bağlanabilirsin. Şifre yalnızca yerel geliştirme içindir, port dışarıya kapalıdır.
-- Komut satırından erişim: `docker exec -it airline-mysql mysql -uroot -proot airline_db`
-- **Sıfırlama:** `docker compose --profile api down -v` yerel veritabanındaki **bütün veriyi siler**. Sonraki açılışta Flyway tabloları baştan kurar.
-- Herkesin aynı test verisini görmesi için veri elle eklenmez, migration dosyasına yazılır (`V2__seed_data.sql` gibi).
+- From your computer: `localhost:3307`, user `root`, password `root`, database `airline_db`. You can connect with a program such as MySQL Workbench. The password is for local development only, and the port is closed to the network.
+- From the command line: `docker exec -it airline-mysql mysql -uroot -proot airline_db`
+- **Reset:** `docker compose --profile api down -v` **deletes all data** in your local database. On the next start Flyway recreates the tables.
+- So that everyone sees the same test data, data is never added by hand; it goes into a migration file (such as `V2__seed_data.sql`).
 
-**Migration kuralları:**
+**Migration rules:**
 
-- Şema `backend/src/main/resources/db/migration` altındadır.
-- `main`'e girmiş bir migration dosyası **asla değiştirilmez**. Değişiklik yeni dosyayla yapılır (`V2__...`, `V3__...`).
-- İki kişi aynı numarayı alırsa, sonra birleştiren kendi numarasını yükseltir.
+- The schema lives in `backend/src/main/resources/db/migration`.
+- A migration file that is on `main` is **never changed**. Changes go into a new file (`V2__...`, `V3__...`).
+- If two people take the same number, whoever merges second raises their number.
 
-## 8. Git ile çalışma
+## 8. Working with Git
 
-Kişi başına değil, **iş başına** kısa ömürlü bir dal açılır ve birkaç gün içinde `main`'e birleştirilir. GitHub bunu zorlamıyor, düzen ekibe bağlı: `main`'e doğrudan push yapma.
+Open a short-lived branch **per task**, not per person, and merge it into `main` within a few days. GitHub does not enforce this; the team does: do not push code straight to `main`.
 
-Dal adı örnekleri: `feature/12-ucus-arama`, `fix/koltuk-secimi`, `docs/kurulum`. Küçük harf kullan, Türkçe karakter kullanma.
+Branch name examples: `feature/12-flight-search`, `fix/seat-selection`, `docs/setup`. Use lower case and plain ASCII letters. Write commit messages and pull requests in English.
 
-### Adım adım
+### Step by step
 
 ```powershell
-# 1. main'in en güncel halinden dal aç
+# 1. Branch from the latest main
 git switch main
 git pull
-git switch -c feature/ucus-arama
+git switch -c feature/flight-search
 
-# 2. Kodu yaz, sonra neyin değiştiğine bak
+# 2. Write the code, then look at what changed
 git status
 
-# 3. Değişen dosyaları adıyla ekleyip commit at
+# 3. Add the changed files by name and commit
 git add backend/src/main/java/com/dbmsproject/airline_reservation_system/...
-git commit -m "Uçuş arama endpoint'i eklendi"
+git commit -m "Add flight search endpoint"
 
-# 4. GitHub'a gönder
-git push -u origin feature/ucus-arama
+# 4. Push to GitHub
+git push -u origin feature/flight-search
 ```
 
-Sonra GitHub'da repoya gir, çıkan **Compare & pull request** düğmesine bas ve Pull Request (PR) aç. Açıklamaya ne değiştiğini ve nasıl denediğini yaz.
+Then open the repository on GitHub, press the **Compare & pull request** button and open a pull request (PR). In the description, write what changed and how you tested it.
 
-### Birleştirmeden önce
+### Before merging
 
-1. **Testler:** PR'da `backend` kontrolü otomatik çalışır. Kırmızıysa **Details** ile hatayı gör, düzeltip aynı dala tekrar push et. GitHub kırmızı PR'ı engellemez, kontrol sende.
-2. **Çakışma:** GitHub çakışma gösterirse `git merge origin/main` ile `main`'i dalına al ve çöz.
+1. **Tests:** the `backend` check runs automatically on the PR. If it is red, use **Details** to see the error, fix it and push to the same branch again. GitHub does not block a red PR; that is up to you.
+2. **Conflicts:** if GitHub shows a conflict, bring `main` into your branch with `git merge origin/main` and resolve it.
 
-Bunlar tamamsa PR'ı kendin birleştirebilirsin, onay zorunlu değil. Başkasının işini etkileyen veya emin olmadığın bir değişiklikte birleştirmeden önce bir arkadaşından bakmasını iste.
+When both are fine you can merge the PR yourself; an approval is not required. If the change affects someone else's work or you are unsure about it, ask a teammate to look before you merge.
 
-Birleşince dal GitHub'dan otomatik silinir. Yeni işe yine ilk adımdan başla.
+After the merge the branch is deleted on GitHub automatically. For the next task, start again from step 1.
 
-### Dikkat edilecekler
+### Things to watch
 
-- Sık sık `git status` ve `git diff` ile bak, commit'e ne girdiğini bil.
-- `git push --force` kullanma, başkasının dalına commit atma.
-- `.env`, `application-local.properties`, parola veya API anahtarı commit etme.
+- Check `git status` and `git diff` often, and know what goes into each commit.
+- Do not use `git push --force`, and do not commit to someone else's branch.
+- Never commit `.env`, `application-local.properties`, passwords or API keys.
 
-## 9. Secret'lar
+## 9. Secrets
 
-JWT, Stripe ve mail ayarları gibi secret'lar `application-local.properties` dosyasına yazılır, GitHub'a girmez.
+Secrets such as the JWT key, the Gmail app password, the Google client ID and the admin account go into `application-local.properties` and never reach GitHub.
 
-- Yeni bir ayar eklendiğinde adı `application-local.properties.example` dosyasına değersiz olarak eklenir, böylece herkes neyin gerektiğini görür.
-- Herkes mümkünse kendi test anahtarını alır. Ortak bir değer gerekiyorsa grup sohbetine yazılmaz, özelden paylaşılır.
-- Bir secret yanlışlıkla commit edilirse silmek yetmez, geçmişte kalır. Hemen ekibe söyle ve o anahtarı değiştir.
+- When a new setting is added, its name goes into `application-local.properties.example` without a value, so everyone can see what is needed.
+- Where possible, everyone gets their own test keys. A shared value is never posted in the group chat; share it privately.
+- If a secret is committed by mistake, deleting it is not enough, because it stays in the history. Tell the team right away and change that key.

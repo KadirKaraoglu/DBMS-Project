@@ -1,176 +1,179 @@
-# İş Planı
+# Work Plan
 
-Bu belge projede yapılacak işleri yapılma sırasına göre listeler. **Kişi ataması yoktur:** ekip işleri konuşur ve özet tablodaki Sorumlu sütununu doldurur.
+This document lists the project's tasks in the order they should be done. **Nobody is assigned yet:** the team talks the tasks over and fills in the Owner column of the summary table.
 
-Büyüklükler (Küçük, Orta, Büyük) kaba bir tahmindir, yalnızca işleri dengeli paylaşmak içindir.
+Sizes (Small, Medium, Large) are rough estimates, only meant to share the work evenly.
 
-## Puan nereden geliyor
+## Where the grade comes from
 
-Kaynak: COSC 3318 rubriği. Uygulama kodu tek başına notun %15'idir.
+Source: the COSC 3318 rubric. Application code alone is 15% of the grade.
 
-| Grup | Kalemler | Puan |
+| Group | Items | Points |
 |---|---|---|
-| Tasarım ve rapor | Introduction 5, User Requirements 5, ERD 20, Relational Schemas 20, Future Work 2, Conclusion 2, Work Distribution 1 | %55 |
-| SQL | SQL Implementation 15, SQL Test 5 | %20 |
-| Uygulama, test, güvenlik | Application Implementation 15, Application Tests 5, Security Evaluation 5 | %25 |
+| Design and report | Introduction 5, User Requirements 5, ERD 20, Relational Schemas 20, Future Work 2, Conclusion 2, Work Distribution 1 | 55% |
+| SQL | SQL Implementation 15, SQL Test 5 | 20% |
+| Application, tests, security | Application Implementation 15, Application Tests 5, Security Evaluation 5 | 25% |
 
-Hoca iki şeyi özellikle belirtiyor: gereksinimler veya ERD basitse, tasarım onlara tam uysa bile not yüksek olmaz. Tam puan için de uygulamanın yazılan gereksinimleri tamamen karşılaması gerekir. Bu yüzden R2'de listelenen her özellik yapılmalıdır.
+The instructor stresses two things: if the requirements or the ERD are simple, the grade will not be high even when the design matches them exactly. And for full marks, the application has to meet the written requirements completely. So every feature listed in R2 has to be built.
 
-## Genel sıra
+## Overall order
 
-1. **Hemen başlayabilenler:** T1, T2, T5, T6, S1, R1, R3, R4. Bunlar başka bir işi beklemez.
-2. **Entity'ler bitince:** Ö1 ve Ö2, ardından Ö3 ve Ö4. Diğer özelliklerin çoğu bunlara bağlıdır.
-3. **Paralel gidenler:** Ö5-Ö12. Her biri, bağlı olduğu iş birleşince başlayabilir.
-4. **Ana akış çalışınca:** S2, S3, Y1, Y2.
-5. **En son:** R5, R6.
+1. **Can start now:** T1, T2, T5, T6, S1, R1, R3, R4. These do not wait for anything.
+2. **Once the entities are done:** F1 and F2, then F3 and F4. Most other features depend on them.
+3. **In parallel:** F5-F12. Each can start once the task it depends on is merged.
+4. **Once the main flow works:** S2, S3, S4, Q1, Q2.
+5. **Last:** R5, R6.
 
-## Özet
+## Summary
 
-| Kod | İş | Büyüklük | Önce bitmesi gereken | Rubrik | Sorumlu |
+| Code | Task | Size | Needs first | Rubric | Owner |
 |---|---|---|---|---|---|
-| T1 | Uçuş entity'leri (8 tablo) | Büyük | - | Application | |
-| T2 | Kullanıcı entity'leri (3 tablo) | Küçük | - | Application | |
-| T3 | Personel entity'leri (5 tablo) | Orta | T1 | Application | |
-| T4 | Rezervasyon entity'leri (9 tablo) | Büyük | T1, T2 | Application | |
-| T5 | Ortak API yapısı | Küçük | - | Application | |
-| T6 | Frontend iskeleti | Orta | - | Application | |
-| Ö1 | Kayıt, giriş ve yetki | Büyük | T2, T5 | Application, Security | |
-| Ö2 | Uçuş arama | Orta | T1, T5 | Application | |
-| Ö3 | Rezervasyon oluşturma | Büyük | Ö1, Ö2, T4 | Application | |
-| Ö4 | Ödeme | Büyük | Ö3 | Application | |
-| Ö5 | E-posta bildirimleri | Orta | Ö4 | Application | |
-| Ö6 | Rezervasyonlarım ve iptal | Orta | Ö3 | Application | |
-| Ö7 | Check-in ve koltuk seçimi | Büyük | Ö3 | Application | |
-| Ö8 | Ek hizmet ve bagaj | Orta | Ö3 | Application | |
-| Ö9 | Admin: uçuş yönetimi | Büyük | Ö1 | Application | |
-| Ö10 | Google ile giriş | Küçük | Ö1 | Application | |
-| Ö11 | Sadakat hesabı | Orta | Ö1, Ö4 | Application | |
-| Ö12 | Admin: personel | Orta | T3, Ö9 | Application | |
-| S1 | Test verisi (`V2__seed_data.sql`) | Orta | - | SQL Test | |
-| S2 | İş senaryosu sorguları | Orta | S1 | SQL Test | |
-| S3 | Veritabanı diyagramı ve ERD karşılaştırması | Küçük | Açık soru 1 | SQL Implementation | |
-| Y1 | Uygulama testleri ve ekran görüntüleri | Orta | Ö1-Ö6 | Application Tests | |
-| Y2 | Güvenlik değerlendirmesi | Orta | Ö1 | Security Evaluation | |
-| R1 | Introduction | Küçük | - | Introduction | |
-| R2 | User Requirements | Orta | Özellik listesinin kesinleşmesi | User Requirements | |
-| R3 | ERD ve tasarım gerekçeleri | Orta | Açık soru 1 | ERD | |
-| R4 | Relational Schemas | Büyük | - | Relational Schemas | |
-| R5 | Future Work ve Conclusion | Küçük | Diğer işler | Future Work, Conclusion | |
-| R6 | Work Distribution | Küçük | Diğer işler | Work Distribution | |
+| T1 | Flight entities (8 tables) | Large | - | Application | |
+| T2 | User entities (3 tables) | Small | - | Application | |
+| T3 | Crew entities (5 tables) | Medium | T1 | Application | |
+| T4 | Reservation entities (9 tables) | Large | T1, T2 | Application | |
+| T5 | Shared API structure | Small | - | Application | |
+| T6 | Frontend skeleton | Medium | - | Application | |
+| F1 | Sign-up, login and authorization | Large | T2, T5 | Application, Security | |
+| F2 | Flight search | Medium | T1, T5 | Application | |
+| F3 | Creating a reservation | Large | F1, F2, T4 | Application | |
+| F4 | Payment (simulated) | Medium | F3 | Application | |
+| F5 | Email notifications | Medium | F4 | Application | |
+| F6 | My Trips and cancellation | Medium | F3 | Application | |
+| F7 | Check-in and seat change | Large | F3 | Application | |
+| F8 | Extra services and baggage | Medium | F3 | Application | |
+| F9 | Admin: flight management | Large | F1 | Application | |
+| F10 | Sign in with Google | Small | F1 | Application | |
+| F11 | Loyalty account | Medium | F1, F4 | Application | |
+| F12 | Admin: crew | Medium | T3, F9 | Application | |
+| S1 | Test data (`V2__seed_data.sql`) | Medium | - | SQL Test | |
+| S2 | Business scenario queries | Medium | S1 | SQL Test | |
+| S3 | Database diagram and comparison with the ERD | Small | - | SQL Implementation | |
+| S4 | Report views (`V3`) | Small | S1 | SQL Implementation | |
+| Q1 | Application tests and screenshots | Medium | F1-F6 | Application Tests | |
+| Q2 | Security evaluation | Medium | F1 | Security Evaluation | |
+| R1 | Introduction | Small | - | Introduction | |
+| R2 | User Requirements | Medium | Final feature list | User Requirements | |
+| R3 | ERD and design rationale | Medium | - | ERD | |
+| R4 | Relational Schemas | Large | - | Relational Schemas | |
+| R5 | Future Work and Conclusion | Small | Other tasks | Future Work, Conclusion | |
+| R6 | Work Distribution | Small | Other tasks | Work Distribution | |
 
-## Temel işler
+## Foundation tasks
 
-Özellikler bunların üzerine kurulur. Entity'ler `V1__create_tables.sql` ile birebir uyumlu olmalıdır: uygulama `ddl-auto=validate` ile açılır ve uyumsuzlukta hata verir. Birleşik anahtarlar için `@EmbeddedId` ve `@MapsId`, ISA için `@Inheritance(strategy = JOINED)` kullanılır.
+Features are built on top of these. Entities must match `V1__create_tables.sql` exactly: the application starts with `ddl-auto=validate` and fails on any mismatch. Composite keys use `@EmbeddedId` and `@MapsId`, ISA uses `@Inheritance(strategy = JOINED)`.
 
-**T1. Uçuş entity'leri.** `airport`, `route`, `aircraft_type`, `aircraft`, `cabin_class`, `seat`, `flight`, `flight_cabin_fare`. Birleşik anahtarların çoğu buradadır: `flight (flight_no, dep_date)`, `seat (type_code, row_no, col_letter)`. Örnek kalıp burada oluşacağı için diğer entity'ler de buna bakar.
+**T1. Flight entities.** `airport`, `route`, `aircraft_type`, `aircraft`, `cabin_class`, `seat`, `flight`, `flight_cabin_fare`. Most composite keys are here: `flight (flight_no, dep_date)`, `seat (type_code, row_no, col_letter)`. The pattern set here is the example the other entities follow.
 
-**T2. Kullanıcı entity'leri.** `passenger`, `user_account`, `loyalty_account`. `user_account` ve `loyalty_account` arasında ISA vardır. Google kullanıcılarında `password_hash` boştur.
+**T2. User entities.** `passenger`, `user_account`, `loyalty_account`. There is an ISA between `user_account` and `loyalty_account`. Google users have an empty `password_hash`.
 
-**T3. Personel entity'leri.** `crew_member`, `pilot`, `cabin_crew`, `pilot_qualification`, `flight_crew_assignment`. `crew_member`'dan `pilot` ve `cabin_crew`'a ISA vardır. Kolon adı `rank` değil `pilot_rank`'tir.
+**T3. Crew entities.** `crew_member`, `pilot`, `cabin_crew`, `pilot_qualification`, `flight_crew_assignment`. There is an ISA from `crew_member` to `pilot` and `cabin_crew`. The column is `pilot_rank`, not `rank`.
 
-**T4. Rezervasyon entity'leri.** `reservation`, `reservation_flight`, `passenger_reservation`, `ticket`, `extra_service`, `ticket_extra_service`, `baggage`, `payment`, `email_notification`. En çok bağlantı burada: `ticket` hem yolcu rezervasyonuna hem rezervasyon uçuşuna hem koltuğa bağlıdır.
+**T4. Reservation entities.** `reservation`, `reservation_flight`, `passenger_reservation`, `ticket`, `extra_service`, `ticket_extra_service`, `baggage`, `payment`, `email_notification`. This is the most connected part: `ticket` is linked to the passenger reservation, the reservation flight and the seat.
 
-**T5. Ortak API yapısı.** Paket düzeni (`controller`, `service`, `repository`, `dto`, `entity`), tüm endpoint'ler için tek tip hata cevabı ve doğrulama hatalarının nasıl döneceği. Herkes aynı biçimi kullansın diye özelliklerden önce yapılır.
+**T5. Shared API structure.** Package layout (`controller`, `service`, `repository`, `dto`, `entity`), one error response format for every endpoint, and how validation errors are returned. Done before the features so everyone uses the same format.
 
-**T6. Frontend iskeleti.** `frontend/` klasör düzeni, ortak stil, menü, API adresini ve JWT'yi tek yerden yöneten yardımcı dosya. Özellik endpoint'leri hazır olana kadar sayfalar sahte veriyle geliştirilebilir. JSON biçimi önce backend ile konuşulur.
+**T6. Frontend skeleton.** Folder layout of `frontend/`, shared styles, the top bar, and a helper that manages the API address and the JWT in one place. Pages can be built with fake data until the endpoints are ready. The JSON format is agreed with the backend first. Decisions and mockups: `frontend/CLAUDE.md`.
 
-## Özellikler
+## Features
 
-Bir özelliğin controller, servis, repository, DTO ve testleri birlikte yazılır, ilgili sayfa da aynı özelliğin parçasıdır.
+A feature's controller, service, repository, DTOs and tests are written together, and its page is part of the same feature.
 
-### Ana akış (demo bunsuz olmaz)
+### Main flow (the demo needs these)
 
-**Ö1. Kayıt, giriş ve yetki.** E-posta ve şifreyle kayıt ve giriş. Şifre BCrypt ile saklanır, girişte JWT döner. Her istekte token doğrulanır. Şu anki geçici "tüm istekler serbest" ayarı burada gerçek kurallarla değiştirilir: herkese açık yollar, müşteri yolları, yalnızca admin yolları. Kullanıcı yolcu kaydına da bağlanır.
-- Tablolar: `user_account`, `passenger`
-- Sayfalar: kayıt, giriş
+**F1. Sign-up, login and authorization.** Sign-up and login with email and password (at least 8 characters, a letter and a digit). Passwords are stored with BCrypt, login returns a JWT valid for 2 hours. The token is checked on every request. The current temporary "allow everything" setting is replaced with real rules: public paths, customer paths, admin-only paths. After 5 wrong passwords the account is locked for 15 minutes. The admin account is created at startup from `application-local.properties`.
+- Tables: `user_account`, `passenger`
+- Pages: sign-up, login
 
-**Ö2. Uçuş arama.** Kalkış, varış ve tarihe göre uçuş listesi, kabin sınıfı fiyatları, gidiş-dönüş için iki yön. İptal edilmiş uçuşlar listelenmez.
-- Tablolar: `airport`, `route`, `flight`, `flight_cabin_fare`, `cabin_class`
-- Sayfalar: arama formu, sonuç listesi
+**F2. Flight search.** Flights by origin airport, destination airport, date and number of passengers, with the fare of every cabin; round trips use two separate lists. Only `SCHEDULED` and `DELAYED` flights at least 1 hour before departure are shown. Sort by departure time or price, filter by time of day, price and free seats.
+- Tables: `airport`, `route`, `flight`, `flight_cabin_fare`, `cabin_class`
+- Pages: search form, result list
 
-**Ö3. Rezervasyon oluşturma.** Seçilen uçuşlar ve yolcularla `PENDING` durumunda rezervasyon. 6 karakterlik PNR ve bilet numaraları üretilir, kabin fiyatı bilete yazılır.
-- Kurallar: rezervasyon başına en fazla 9 yolcu servis katmanında kontrol edilir. Şema aynı yolcuya aynı uçuşta ikinci bileti engellemez, bunu da servis kontrol eder.
-- Tablolar: `reservation`, `reservation_flight`, `passenger`, `passenger_reservation`, `ticket`
-- Sayfalar: yolcu bilgileri, rezervasyon özeti
-- Dikkat: bkz. açık soru 2
+**F3. Creating a reservation.** A `PENDING` reservation with the chosen flights and passengers. The seat is chosen during booking for every passenger on every flight; the cabin comes from the seat. A 6-character PNR (no 0, O, 1, I) and 13-digit ticket numbers are generated, and the cabin fare is written to the ticket. Seats are held for 15 minutes; when the hold runs out the reservation is cancelled and the seats are released.
+- Rules checked in the service layer: at most 9 passengers per reservation; the schema does not stop the same passenger from getting two tickets on one flight; the seat must belong to the flight's aircraft type.
+- Tables: `reservation`, `reservation_flight`, `passenger`, `passenger_reservation`, `ticket`
+- Pages: passengers, seats, extras, review
 
-**Ö4. Ödeme.** Stripe test moduyla ödeme başlatma, webhook ile sonucu alma. Başarılı ödemede rezervasyon `CONFIRMED` olur, iptalde iade yapılır. Webhook gerçekten Stripe'tan mı geliyor diye imzası doğrulanır. Geliştirmede webhook için Stripe CLI kullanılır.
-- Tablolar: `payment`, `reservation`
-- Sayfalar: ödeme, sonuç
+**F4. Payment (simulated).** No real payment provider and no card details. The payment page shows the amount and two buttons, **Pay** and **Simulate failure**. Every attempt is its own `payment` row (`SUCCEEDED` or `FAILED`); a successful payment makes the reservation `CONFIRMED`. The server calculates the amount: the sum of the tickets' and extras' `price_paid`. A refund sets the payment to `REFUNDED`.
+- Tables: `payment`, `reservation`
+- Pages: payment, confirmation
 
-**Ö5. E-posta bildirimleri.** Rezervasyon ve ödeme için Gmail SMTP ile mail. Her gönderim `QUEUED`, `SENT` veya `FAILED` durumuyla kaydedilir. Mail gönderilemezse rezervasyon bozulmamalıdır.
-- Tablolar: `email_notification`
-- Sayfa yok
+**F5. Email notifications.** Gmail SMTP, sent in the background: booking confirmation, cancellation and refund, flight delay, flight cancelled by the airline. Every email is recorded as `QUEUED`, `SENT` or `FAILED`. A failed email never breaks the reservation and is not retried. Email is off by default (the content is written to the log) and turned on for the demo.
+- Tables: `email_notification`
+- No page
 
-**Ö6. Rezervasyonlarım ve iptal.** Kullanıcının rezervasyon listesi, PNR ile detay, iptal. Kullanıcı yalnızca kendi rezervasyonunu görebilmelidir.
-- Dikkat: `uk_ticket_seat` iptal edilmiş biletleri de sayar. İptal edilen biletin koltuk alanları boşaltılmazsa o koltuk bir daha satılamaz.
-- Tablolar: `reservation`, `ticket`
-- Sayfalar: rezervasyon listesi, detay
+**F6. My Trips and cancellation.** The user's reservations (Upcoming, Past, Cancelled) and their details. Only the whole reservation can be cancelled, until 24 hours before the first flight, with a full refund. Users can only see their own reservations.
+- Watch out: `uk_ticket_seat` also counts cancelled tickets. If the seat columns of a cancelled ticket are not cleared, that seat can never be sold again.
+- Tables: `reservation`, `ticket`
+- Pages: My Trips, booking detail
 
-### Ek özellikler (şemada var, ana akıştan sonra)
+### More features (in the schema, after the main flow)
 
-**Ö7. Check-in ve koltuk seçimi.** Uçuşun koltuk haritası ve dolu koltuklar, koltuk seçimi, check-in zamanı ve `CHECKED_IN` durumu. İki kişi aynı anda aynı koltuğu seçerse biri düzgün bir hata almalıdır.
-- Dikkat: şema, koltuğun o uçuşun uçak tipine ait olduğunu zorlamaz, bunu servis kontrol eder. Bkz. açık soru 2.
-- Tablolar: `seat`, `ticket`
-- Sayfalar: koltuk haritası, check-in
+**F7. Check-in and seat change.** Check-in opens 24 hours and closes 1 hour before departure. The passenger can change seat within the same cabin, then sees a printable boarding pass. `check_in_time` is written and the ticket becomes `CHECKED_IN`. When the admin marks a flight `DEPARTED`, checked-in tickets become `BOARDED`. If two people pick the same seat at the same time, one of them gets a clear error.
+- Tables: `seat`, `ticket`
+- Pages: check-in, boarding pass
 
-**Ö8. Ek hizmet ve bagaj.** Hizmet listesi, bilete adetli hizmet ekleme ve o anki fiyatı kaydetme, bilete bagaj ekleme.
-- Tablolar: `extra_service`, `ticket_extra_service`, `baggage`
-- Sayfalar: rezervasyon detayına ekleme bölümleri
+**F8. Extra services and baggage.** Extra services are added per ticket, only during booking, with the price at that moment; loyalty tiers get a discount on extras. Bags are added at check-in: 1 free checked bag per ticket plus one per "Extra checked bag" bought, at most 23 kg each.
+- Tables: `extra_service`, `ticket_extra_service`, `baggage`
+- Pages: extras step of the booking, baggage form at check-in
 
-**Ö9. Admin: uçuş yönetimi.** Havaalanı, rota, uçak tipi, uçak, kabin, koltuk, uçuş ve fiyat ekleme ve düzenleme, uçuş durumu güncelleme. Yalnızca admin erişir. Küçük ama çok sayıda ekran ve endpoint olduğu için toplam iş büyüktür.
-- Tablolar: `airport`, `route`, `aircraft_type`, `aircraft`, `cabin_class`, `seat`, `flight`, `flight_cabin_fare`
-- Sayfalar: admin ekranları; zaman kalmazsa demoda Swagger'dan gösterilebilir
+**F9. Admin: flight management.** Adding and editing airports, routes, aircraft, flights and fares, and updating flight status. Aircraft types and seat maps come from the test data only. Cancelling a flight cancels and refunds every booking on it. Admin only. Many small screens and endpoints, so the total is large.
+- Tables: `airport`, `route`, `aircraft_type`, `aircraft`, `cabin_class`, `seat`, `flight`, `flight_cabin_fare`
+- Pages: admin dashboard and management screens; if time runs out, the demo can use Swagger
 
-**Ö10. Google ile giriş.** Frontend Google Identity Services ile ID token alır, backend `google-api-client` ile doğrular ve kendi JWT'sini döner. Hesap yoksa `password_hash` boş olarak oluşturulur.
-- Tablolar: `user_account`
-- Sayfalar: giriş sayfasına Google düğmesi
+**F10. Sign in with Google.** The frontend gets an ID token with Google Identity Services, the backend verifies it with `google-api-client` and returns its own JWT. If an account with the same email exists, the user is signed into it; otherwise an account is created with an empty `password_hash`.
+- Tables: `user_account`
+- Pages: Google button on the login page
 
-**Ö11. Sadakat hesabı.** Üyelik, tamamlanan uçuşlardan `route.distance_miles` üzerinden mil kazanma, mil bakiyesi ve seviye (`BASIC`, `SILVER`, `GOLD`, `PLATINUM`). Seviye eşiklerine ekipçe karar verilmelidir.
-- Tablolar: `loyalty_account`
-- Sayfalar: hesabım
+**F11. Loyalty account.** The customer joins from the profile page. Miles are earned only for the account holder's own ticket, when it becomes `BOARDED`, equal to `route.distance_miles`. Tiers rise with the balance and never drop: 5,000 Silver, 15,000 Gold, 30,000 Platinum. Miles cannot be spent.
+- Tables: `loyalty_account`
+- Pages: profile
 
-**Ö12. Admin: personel.** Pilot ve kabin ekibi kaydı, pilotun uçurabildiği uçak tipleri, uçuşa ekip atama. Pilot yalnızca yetkili olduğu uçak tipine atanabilmelidir.
-- Tablolar: `crew_member`, `pilot`, `cabin_crew`, `pilot_qualification`, `flight_crew_assignment`
-- Sayfalar: admin ekranları
+**F12. Admin: crew.** Pilots and cabin crew, the aircraft types a pilot may fly, assigning crew to flights. A pilot is assigned only to a type they are qualified for, nobody is on two overlapping flights, and a flight can go to `BOARDING` only with a captain, a first officer and at least one cabin crew member.
+- Tables: `crew_member`, `pilot`, `cabin_crew`, `pilot_qualification`, `flight_crew_assignment`
+- Pages: admin screens
 
-## SQL işleri
+## SQL tasks
 
-**S1. Test verisi.** `backend/src/main/resources/db/migration/V2__seed_data.sql`: tüm tablolar için gerçekçi veri (havaalanları, rotalar, uçuşlar, koltuklar, kullanıcılar, rezervasyonlar). Herkes aynı veriyi görür, frontend de bununla çalışır. Entity beklemez, yalnızca V1'e bağlıdır. Durum değerleri değişirse etkilenir, bkz. açık soru 3.
+**S1. Test data.** `backend/src/main/resources/db/migration/V2__seed_data.sql`: realistic data for every table. Flight dates are calculated from the day the database is created (30 days back to 60 days ahead), so the demo always has fresh flights. 10 airports, about 22 routes, 2 flights a day, two aircraft types, about 300 reservations, demo customer accounts. Everyone sees the same data and the frontend works with it. Does not wait for the entities, only for V1.
 
-**S2. İş senaryosu sorguları.** SQL Test kalemi: önemli iş kurallarını doğrulayan insert ve sorgular. Örnekler: bir uçuştaki boş koltuklar, 10. yolcunun neden reddedildiği, aynı koltuğa ikinci biletin hata vermesi, kabin bazında gelir. Her senaryo, hangi kuralı doğruladığı ve çıktısıyla rapora girer.
+**S2. Business scenario queries.** The SQL Test item: one file per scenario under `sql/scenarios/`, with inserts, queries and the expected result. Scenarios: round-trip booking, failed then successful payment, cancellation and refund, check-in and baggage, sold-out cabin, flight cancellation, miles and tier upgrade, load factor, daily revenue, popular routes. They are run in MySQL Workbench and the screenshots go into the report.
 
-**S3. Veritabanı diyagramı.** SQL Implementation kalemi: MySQL Workbench ile `localhost:3307` üzerinden diyagram üretilir ve ERD ile şemayla karşılaştırılır. Farklar belgelenir. Bilinen farklar: `Issued for` (açık soru 1) ve `rank` yerine `pilot_rank` (`rank` MySQL'de ayrılmış kelimedir).
+**S3. Database diagram.** The SQL Implementation item: MySQL Workbench reverse-engineers a diagram from `localhost:3307`, and it is compared with the ERD and the schema. Known differences: `Issued for` (fixed in the ERD, see below), `pilot_rank` instead of `rank` (`RANK` is a reserved word in MySQL), and `MULTI_CITY`, which stays in the schema but is not used.
 
-## Test ve güvenlik
+**S4. Report views.** A `V3` migration with three views used by the admin dashboard and the report: `v_flight_load`, `v_daily_revenue`, `v_popular_routes`. No triggers or stored procedures.
 
-**Y1. Uygulama testleri.** Application Tests kalemi: gerçek senaryolar baştan sona denenir ve ekran görüntüsü alınır. Örnek akış: kayıt, arama, rezervasyon, ödeme, mail, iptal. Hatalı durumlar da gösterilir: 10 yolcu, dolu koltuk, başarısız ödeme.
+## Tests and security
 
-**Y2. Güvenlik değerlendirmesi.** Security Evaluation kalemi. Tam puan için dört başlık isteniyor:
-- **SQL injection:** arama ve giriş alanlarına `' OR 1=1 --` gibi girdiler denenir.
-- **Authentication:** token'sız, süresi dolmuş ve değiştirilmiş token ile istekler reddedilmelidir.
-- **Authorization:** müşteri admin yoluna, kullanıcı başkasının rezervasyonuna erişememelidir.
-- **Şifreleme:** şifrelerin veritabanında BCrypt ile durduğu gösterilir. Demo yalnızca localhost'ta olduğu için HTTPS yoktur, bu sınır R5'te belirtilir.
+**Q1. Application tests.** The Application Tests item: real scenarios are run end to end and screenshots are taken. Example flow: sign-up, search, booking, payment, email, cancellation. Error cases are shown too: 10 passengers, a taken seat, a failed payment.
 
-## Rapor
+**Q2. Security evaluation.** The Security Evaluation item. Full marks need four topics:
+- **SQL injection:** inputs such as `' OR 1=1 --` are tried in the search and login fields.
+- **Authentication:** requests without a token, with an expired token and with a tampered token must be rejected.
+- **Authorization:** a customer must not reach admin paths, and a user must not reach someone else's reservation.
+- **Encryption:** show that passwords are stored with BCrypt. The demo runs only on localhost, so there is no HTTPS; this limit is stated in R5.
 
-**R1. Introduction.** Problem, neden önemli olduğu, çözümün amacı ve etkisi.
+## Report
 
-**R2. User Requirements.** Her özellik için gereksinim ve use case. Özellik listesi kesinleşince yazılır. Yapılmayacak bir özellik yazılmaz.
+**R1. Introduction.** The problem, why it matters, the goal of the solution and its impact.
 
-**R3. ERD ve tasarım gerekçeleri.** ERD ve neden böyle tasarlandığı: weak entity'ler, ISA, M:N ilişkiler. Tam puan için gerekçeler de isteniyor. ERD dosyası repoya eklenmeli.
+**R2. User Requirements.** Requirements and use cases for every feature. Written once the feature list is final. A feature that will not be built is not written down.
 
-**R4. Relational Schemas.** ERD'den tablolara eşleme ve özel durumların açıklaması: birleşik anahtarlar, ISA tabloları, M:N tabloları, CHECK kısıtları, boş bırakılabilen alanlar, 9 yolcu kuralının neden serviste olduğu.
+**R3. ERD and design rationale.** The ERD and why it is designed this way: weak entities, ISA, M:N relationships. Full marks also need the reasoning. The ERD file should be added to the repository.
 
-**R5. Future Work ve Conclusion.** Somut geliştirme önerileri, özetle ne yapıldığı ve öğrenilenler.
+**R4. Relational Schemas.** Mapping from the ERD to tables and the special cases: composite keys, ISA tables, M:N tables, CHECK constraints, nullable columns, why the 9-passenger rule lives in the service.
 
-**R6. Work Distribution.** Herkesin rolü ve katkısı. Bu belgedeki Sorumlu sütunu ve GitHub geçmişi kaynak olarak kullanılır.
+**R5. Future Work and Conclusion.** Concrete improvements, a summary of what was done and what was learned.
 
-## Ekipçe karar verilecekler
+**R6. Work Distribution.** Everyone's role and contribution. The Owner column in this document and the GitHub history are the sources.
 
-1. **`Issued for` oku:** ERD'de `Ticket - PassengerReservation` 1:1, şemada 1:N, çünkü gidiş-dönüşte yolcu başına birden fazla bilet gerekir. SQL Implementation'da tam puan için tam uyum isteniyor. Öneri: yalnızca bu ok düzeltilir, birleşik anahtarlara dokunulmaz. Düzeltilmezse fark gerekçesiyle rapora yazılır.
-2. **Bilet hangi kabin için alındı?** `ticket` tablosunda kabin bilgisi yok ve koltuk boş olabiliyor. Koltuk check-in'e bırakılırsa, ekonomi bileti alan yolcunun business koltuk seçmesi şemadan engellenemez ve bir kabinde kaç bilet satıldığı da bilinemez. İki seçenek var: koltuk rezervasyon sırasında seçilir (şema değişmez, önerilen) ya da yeni bir migration ile bilete `cabin_code` eklenir (ERD de değişir).
-3. **Durum değerleri:** Şemadakiler ekipçe onaylanmadı. Değişirse yeni migration gerekir.
+## Decisions for the team
+
+These were open questions. Kadir decided them so the work does not wait; if anyone disagrees, raise it with the team.
+
+1. **`Issued for` arrow:** the ERD shows `Ticket - PassengerReservation` as 1:1, the schema as 1:N, because a round trip needs more than one ticket per passenger. **Decided:** only this arrow is changed to 1:N in the ERD; the composite keys stay as they are.
+2. **Which cabin is a ticket for?** The `ticket` table has no cabin column. **Decided:** the seat is chosen during booking and the cabin comes from the seat, so the schema does not change.
+3. **Status values:** **Decided:** the values in the schema stay. `MULTI_CITY` is not used (only one way and round trip), and payments are written directly as `SUCCEEDED` or `FAILED`, so `PENDING` is not used for payments.
    - `flight`: `SCHEDULED`, `BOARDING`, `DELAYED`, `DEPARTED`, `ARRIVED`, `CANCELLED`
    - `reservation`: `PENDING`, `CONFIRMED`, `CANCELLED`
    - `trip_type`: `ONE_WAY`, `ROUND_TRIP`, `MULTI_CITY`
@@ -178,6 +181,6 @@ Bir özelliğin controller, servis, repository, DTO ve testleri birlikte yazıl�
    - `payment`: `PENDING`, `SUCCEEDED`, `FAILED`, `REFUNDED`
    - `role`: `CUSTOMER`, `ADMIN`
    - `tier`: `BASIC`, `SILVER`, `GOLD`, `PLATINUM`
-4. **Özellik listesi:** Eklenecek veya çıkarılacak bir şey var mı?
-5. **Proje tanımı ve teslim tarihi:** Rubrik dışında bir belge var mı, son tarih ne?
-6. **Mevcut rapor:** Rapor için daha önce yazılmış bir şey var mı?
+4. **Payment:** Stripe is dropped; payment is simulated (see F4). It is not graded, and it needs no outside account.
+5. **Airline name:** SHSU Airlines.
+6. **Still open:** Is there a project description besides the rubric, and what is the deadline? Has anything been written for the report already?
