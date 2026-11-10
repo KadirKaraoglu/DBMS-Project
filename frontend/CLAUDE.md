@@ -5,7 +5,7 @@ This file is the single source of truth for whoever builds the frontend, and for
 - **Setup:** `../README.md`, section 4 (Docker for MySQL and the API, VS Code with Live Server on `localhost:5500`).
 - **Language:** Everything in the system is English: UI text, code, code comments, commit messages. No Turkish anywhere.
 - **Git:** One short-lived branch per task (`feature/...`), pull request into `main`. Never commit secrets.
-- **Status:** Requirements analysis is in progress (rounds 1–7 of 9 done). Sections marked *open* are not decided yet.
+- **Status:** Requirements analysis is in progress (rounds 1–8 of 9 done). Sections marked *open* are not decided yet.
 
 ## Product
 
@@ -150,6 +150,16 @@ A reservation system for a fictional airline, built as a team project for a data
 
 Booking confirmation, cancellation and refund, flight delay, flight cancelled by the airline. Simple HTML with the airline name and logo, no attachments.
 
+## Test data (what you will see locally)
+
+- Airports: IAH and DFW as hubs, plus AUS, SAT, LAX, JFK, ORD, DEN, ATL, SEA. About 22 routes, 2 flights a day on each.
+- Flights exist from 30 days before to 60 days after the day the database was created. Searching outside that window returns no flights; that is expected. To refresh the dates, recreate the database (`docker compose --profile api down -v`, then up again).
+- Flight numbers are stored as `SH101`; show them as `SH 101`.
+- Cabins: `BUS` Business and `ECO` Economy. Aircraft: Airbus A320 and Boeing 737-800; seat maps come from the API.
+- Extra services: Meal $15, Priority boarding $12, Wi-Fi $10, Extra checked bag $35.
+- Bag types: `SUITCASE`, `DUFFEL_BAG`, `SPORTS_EQUIPMENT`, `OTHER` (show them as "Suitcase", "Duffel bag", "Sports equipment", "Other").
+- Demo customer accounts are listed in the main README. Do not show them on the login page.
+- Everyone in the test data is fictional; emails end in `@example.com`.
+
 ## Not decided yet
 
-- Test data: cabin names, bag types, sample flights and fares (round 8)
