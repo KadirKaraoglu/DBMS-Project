@@ -4,8 +4,9 @@ This file is the single source of truth for whoever builds the frontend, and for
 
 - **Setup:** `../README.md`, section 4 (Docker for MySQL and the API, VS Code with Live Server on `localhost:5500`).
 - **Language:** Everything in the system is English: UI text, code, code comments, commit messages. No Turkish anywhere.
-- **Git:** One short-lived branch per task (`feature/...`), pull request into `main`. Never commit secrets.
-- **Status:** Requirements analysis is in progress (rounds 1–8 of 9 done). Sections marked *open* are not decided yet.
+- **Git:** To move fast, the team commits straight to `main` (no branches or pull requests). Run `git pull --rebase` before every push. Never commit secrets.
+- **API:** `../API.md` is the contract between frontend and backend: every endpoint with example requests and responses. Endpoints marked "ready" work on the API; build pages for those first.
+- **Status:** Requirements analysis is in progress (all 9 rounds done; development has started). Sections marked *open* are not decided yet.
 
 ## Product
 

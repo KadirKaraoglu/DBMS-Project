@@ -219,45 +219,29 @@ docker compose --profile api up -d
 
 ## 8. Working with Git
 
-Open a short-lived branch **per task**, not per person, and merge it into `main` within a few days. GitHub does not enforce this; the team does: do not push code straight to `main`.
-
-Branch name examples: `feature/12-flight-search`, `fix/seat-selection`, `docs/setup`. Use lower case and plain ASCII letters. Write commit messages and pull requests in English.
-
-### Step by step
+To move fast, the team commits straight to `main`: no branches and no pull requests.
 
 ```powershell
-# 1. Branch from the latest main
-git switch main
-git pull
-git switch -c feature/flight-search
+# 1. Get the latest code before you start
+git pull --rebase
 
 # 2. Write the code, then look at what changed
 git status
 
-# 3. Add the changed files by name and commit
+# 3. Add the changed files by name and commit (messages in English)
 git add backend/src/main/java/com/dbmsproject/airline_reservation_system/...
 git commit -m "Add flight search endpoint"
 
-# 4. Push to GitHub
-git push -u origin feature/flight-search
+# 4. Get your teammates' latest commits, then push
+git pull --rebase
+git push
 ```
 
-Then open the repository on GitHub, press the **Compare & pull request** button and open a pull request (PR). In the description, write what changed and how you tested it.
-
-### Before merging
-
-1. **Tests:** the `backend` check runs automatically on the PR. If it is red, use **Details** to see the error, fix it and push to the same branch again. GitHub does not block a red PR; that is up to you.
-2. **Conflicts:** if GitHub shows a conflict, bring `main` into your branch with `git merge origin/main` and resolve it.
-
-When both are fine you can merge the PR yourself; an approval is not required. If the change affects someone else's work or you are unsure about it, ask a teammate to look before you merge.
-
-After the merge the branch is deleted on GitHub automatically. For the next task, start again from step 1.
-
-### Things to watch
-
+- If `git pull --rebase` stops with a conflict, fix the files it lists, then `git add <file>` and `git rebase --continue`. If you are unsure, ask the team before you push.
 - Check `git status` and `git diff` often, and know what goes into each commit.
-- Do not use `git push --force`, and do not commit to someone else's branch.
+- Never use `git push --force`.
 - Never commit `.env`, `application-local.properties`, passwords or API keys.
+- The API contract is `API.md`. If you change an endpoint, update `API.md` in the same commit.
 
 ## 9. Secrets
 
