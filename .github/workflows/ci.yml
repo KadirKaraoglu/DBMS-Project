@@ -23,7 +23,7 @@ jobs:
           --health-retries=20
           --health-start-period=30s
     env:
-      # CI'da application-local.properties yok; bağlantı bilgileri buradan gelir
+      # CI has no application-local.properties; connection settings come from here
       SPRING_DATASOURCE_URL: jdbc:mysql://localhost:3306/airline_db
       SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: root
@@ -35,9 +35,9 @@ jobs:
           java-version: "21"
           cache: maven
           cache-dependency-path: backend/pom.xml
-      - name: Derle ve test et
+      - name: Build and test
         working-directory: backend
         run: sh ./mvnw -B verify
-      # Frontend geliştirenler bu imajı kullandığı için bozulmadığından emin olunur
-      - name: Docker imajını derle
+      # Frontend developers run this image, so make sure it still builds
+      - name: Build Docker image
         run: docker build ./backend
