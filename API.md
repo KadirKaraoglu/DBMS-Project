@@ -8,7 +8,7 @@ The contract between the frontend and the backend. The backend implements exactl
 
 - Base URL: `http://localhost:8080/api`. JSON in and out, field names in `camelCase`.
 - **Auth:** send `Authorization: Bearer <token>`. Endpoints are marked **public**, **customer** (any signed-in user) or **admin**. A customer only ever sees their own data.
-- **Dates** are `"2026-11-20"`. **Date-times** are Central Time without an offset, `"2026-11-20T06:15:00"`; show them as they are, with "CT".
+- **Dates** are `"2026-11-20"`. **Date-times** are Central Time without an offset, `"2026-11-20T06:15:00"` (seconds may be left out when they are zero: `"2026-11-20T06:15"`); show them as they are, with "CT". Never convert them to the browser's time zone.
 - **Money** is a number in USD with two decimals: `119.00`.
 - **Enums** are upper-case strings: `"CONFIRMED"`, `"ECO"`.
 - **Flights** are identified by flight number and departure date: `/flights/SH101/2026-11-20`. `flightNo` is stored as `SH101`; show it as `SH 101`.
