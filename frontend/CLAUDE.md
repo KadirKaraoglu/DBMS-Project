@@ -6,7 +6,7 @@ This file is the single source of truth for whoever builds the frontend, and for
 - **Language:** Everything in the system is English: UI text, code, code comments, commit messages. No Turkish anywhere.
 - **Git:** To move fast, the team commits straight to `main` (no branches or pull requests). Run `git pull --rebase` before every push. Never commit secrets.
 - **API:** `../API.md` is the contract between frontend and backend: every endpoint with example requests and responses. Endpoints marked "ready" work on the API; build pages for those first.
-- **Status (2026-11-10):** Requirements analysis is finished; every decision below is final. Backend development has started: the database entities are done, the test data comes next, then the endpoints in the order shown in "Backend progress" below.
+- **Status (2026-11-10):** Requirements analysis is finished; every decision below is final. Backend development has started: the database entities are done and the endpoints follow in the order shown in "Backend progress" below. **Frontend work starts once all endpoints are ready**, using the real API and the real test data.
 
 ## Product
 
@@ -28,9 +28,9 @@ A reservation system for a fictional airline, built as a team project for a data
 
 ## Working with the backend
 
-### How to work while the API is being built
+### How to work with the API
 
-- **Do not invent API data.** Build each page's layout from the approved mockups first, then connect it to the API when its endpoint is marked **ready** in `../API.md`. A page is finished only when it works with the real API.
+- **Never invent API data.** The frontend is built after the backend is complete, against the real API and the real test data. A page is finished only when it works with the real API.
 - `../API.md` is the contract: request and response JSON, error codes, access. If something you need is missing or unclear there, ask the backend team; do not guess a field name.
 - To see what changed, run `git pull --rebase` and look at `git log --oneline`. Every finished endpoint flips from **planned** to **ready** in `API.md` in the same commit.
 
