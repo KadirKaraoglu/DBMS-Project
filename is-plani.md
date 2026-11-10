@@ -49,7 +49,7 @@ The instructor stresses two things: if the requirements or the ERD are simple, t
 | S1 | Test data (`V2__seed_data.sql`) | Medium | - | SQL Test | |
 | S2 | Business scenario queries | Medium | S1 | SQL Test | |
 | S3 | Database diagram and comparison with the ERD | Small | - | SQL Implementation | |
-| S4 | Report views (`V3`) | Small | S1 | SQL Implementation | |
+| S4 | Report views (`V4`) | Small | S1 | SQL Implementation | |
 | Q1 | Application tests and screenshots | Medium | F1-F6 | Application Tests | |
 | Q2 | Security evaluation | Medium | F1 | Security Evaluation | |
 | R1 | Introduction | Small | - | Introduction | |
@@ -135,13 +135,13 @@ A feature's controller, service, repository, DTOs and tests are written together
 
 ## SQL tasks
 
-**S1. Test data.** `backend/src/main/resources/db/migration/V2__seed_data.sql`: realistic data for every table. Flight dates are calculated from the day the database is created (30 days back to 60 days ahead), so the demo always has fresh flights. 10 airports, about 22 routes, 2 flights a day, two aircraft types, about 300 reservations, demo customer accounts. Everyone sees the same data and the frontend works with it. Does not wait for the entities, only for V1.
+**S1. Test data.** Split into two migrations. `V2__seed_data.sql` (done): airports, routes, 12 aircraft and their seat maps, about 4,000 flights with fares, extra services and the demo accounts. `V3` (written when the admin screens need it): bookings, tickets, payments, crew and loyalty. Realistic data for every table. Flight dates are calculated from the day the database is created (30 days back to 60 days ahead), so the demo always has fresh flights. 10 airports, about 22 routes, 2 flights a day, two aircraft types, about 300 reservations, demo customer accounts. Everyone sees the same data and the frontend works with it. Does not wait for the entities, only for V1.
 
 **S2. Business scenario queries.** The SQL Test item: one file per scenario under `sql/scenarios/`, with inserts, queries and the expected result. Scenarios: round-trip booking, failed then successful payment, cancellation and refund, check-in and baggage, sold-out cabin, flight cancellation, miles and tier upgrade, load factor, daily revenue, popular routes. They are run in MySQL Workbench and the screenshots go into the report.
 
 **S3. Database diagram.** The SQL Implementation item: MySQL Workbench reverse-engineers a diagram from `localhost:3307`, and it is compared with the ERD and the schema. Known differences: `Issued for` (fixed in the ERD, see below), `pilot_rank` instead of `rank` (`RANK` is a reserved word in MySQL), and `MULTI_CITY`, which stays in the schema but is not used.
 
-**S4. Report views.** A `V3` migration with three views used by the admin dashboard and the report: `v_flight_load`, `v_daily_revenue`, `v_popular_routes`. No triggers or stored procedures.
+**S4. Report views.** A `V4` migration with three views used by the admin dashboard and the report: `v_flight_load`, `v_daily_revenue`, `v_popular_routes`. No triggers or stored procedures.
 
 ## Tests and security
 
