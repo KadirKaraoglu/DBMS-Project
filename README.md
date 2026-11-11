@@ -7,6 +7,7 @@ Everyone runs the project on their own computer with their own local database. T
 - **If you work on the frontend:** sections 1, 2, 3 and 4
 - **If you work on the backend:** sections 1, 2, 3 and 5
 - **Everyone:** section 6 when you hit an error, section 8 before you start writing code
+- **With Claude Code:** after cloning (section 3), start `claude` in the `DBMS-Project` folder. It asks which part of the project you work on and walks you through the setup for that part.
 
 ## 1. Requirements
 
