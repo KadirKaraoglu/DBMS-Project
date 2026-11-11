@@ -6,7 +6,7 @@ This file is the single source of truth for whoever builds the frontend, and for
 - **Language:** Everything in the system is English: UI text, code, code comments, commit messages. No Turkish anywhere.
 - **Git:** To move fast, the team commits straight to `main` (no branches or pull requests). Run `git pull --rebase` before every push. Never commit secrets.
 - **API:** `../API.md` is the contract between frontend and backend: every endpoint with example requests and responses. Endpoints marked "ready" work on the API; build pages for those first.
-- **Status (2026-11-10):** Requirements analysis is finished; every decision below is final. Backend development has started: the database entities are done and the endpoints follow in the order shown in "Backend progress" below. **Frontend work starts once all endpoints are ready**, using the real API and the real test data.
+- **Status (2026-11-11):** Requirements analysis is finished; every decision below is final. Sign-up, login, search, booking, payment, emails and My Trips are ready on the API (steps 1-5 below); the rest follow in the order shown in "Backend progress". **Frontend work starts once all endpoints are ready**, using the real API and the real test data.
 
 ## Product
 
@@ -49,11 +49,11 @@ Endpoints are built in this order. The table tells you which pages can be connec
 | Step | Backend work | Endpoints | Pages it unlocks |
 |---|---|---|---|
 | done | Shared API structure, database entities | – | – |
-| 1 | Test data | – | Real airports, flights, bookings and demo accounts in your local database |
-| 2 | Sign-up, login, authorization | `/auth/register`, `/auth/login`, `/me`, `/me/passenger`, `/me/password`, `/me/passengers` | Login, sign-up, top bar login state, profile (without loyalty) |
-| 3 | Flight search | `/airports`, `/cabin-classes`, `/routes/popular`, `/flights/search` | Home page, search results |
-| 4 | Booking and payment | `/flights/{flightNo}/{depDate}/seats`, `POST /reservations`, `/reservations/{pnr}/payments` | Passengers, seat map, review, countdown, payment, confirmation |
-| 5 | My Trips and cancellation | `GET /reservations`, `GET /reservations/{pnr}`, `/reservations/{pnr}/cancel` | My Trips, booking detail, Pay now / Release seats |
+| done | Test data | – | Real airports, flights, bookings and demo accounts in your local database |
+| done | Sign-up, login, authorization | `/auth/register`, `/auth/login`, `/me`, `/me/passenger`, `/me/password`, `/me/passengers` | Login, sign-up, top bar login state, profile (without loyalty) |
+| done | Flight search | `/airports`, `/cabin-classes`, `/routes/popular`, `/flights/search` | Home page, search results |
+| done | Booking and payment, booking emails | `/flights/{flightNo}/{depDate}/seats`, `POST /reservations` (with extras), `/reservations/{pnr}/payments`, `/extra-services` | Passengers, seat map, review, countdown, payment, confirmation |
+| done | My Trips and cancellation | `GET /reservations`, `GET /reservations/{pnr}`, `/reservations/{pnr}/cancel` | My Trips, booking detail, Pay now / Release seats |
 | 6 | Check-in, extra services, baggage | `/extra-services`, `/tickets/{ticketNo}/check-in`, `/tickets/{ticketNo}/seat`, `/tickets/{ticketNo}/bags` | Extras step, check-in, seat change, boarding pass, baggage form |
 | 7 | Admin: flights and crew | everything under `/admin` except emails | Admin dashboard, all management screens, flight detail |
 | 8 | Loyalty | `/me/loyalty`, `/me/loyalty/flights` | Loyalty part of the profile |
@@ -64,7 +64,7 @@ Endpoints are built in this order. The table tells you which pages can be connec
 
 - Base URL `http://localhost:8080/api`, kept in one config file together with the airline name. Put every `fetch` behind one small helper that adds `Authorization: Bearer <token>` and handles errors the same way everywhere.
 - **Every error has the same JSON:** `status`, `code`, `message`, `fieldErrors`. Show `message` as it is (it is written for the user) in the red box above the form. For `VALIDATION_FAILED`, also show each `fieldErrors[i].message` under the field named in `fieldErrors[i].field`.
-- `401 UNAUTHORIZED`: clear the token and go to the login page (remember the page the user was on). `403 FORBIDDEN`: a customer reached an admin page; send them home. `423 ACCOUNT_LOCKED`: show `message`, it says when to try again. `409`: a business rule (for example `SEAT_TAKEN`); show `message` and let the user fix their choice.
+- `401 UNAUTHORIZED`: clear the token and go to the login page (remember the page the user was on). A wrong current password on the password form is not a 401: it comes as `400 VALIDATION_FAILED` with a field error under `currentPassword`. `403 FORBIDDEN`: a customer reached an admin page; send them home. `423 ACCOUNT_LOCKED`: show `message`, it says when to try again. `409`: a business rule (for example `SEAT_TAKEN`); show `message` and let the user fix their choice.
 - Date-times arrive as `"2026-11-20T06:15:00"` with no time zone. They are already Central Time: parse the parts yourself and format them as `Mon, Nov 20, 2026` and `6:15 AM CT`. Do not pass them through `new Date()` with a time zone conversion.
 - Money arrives as a number (`119.00`); show it as `$119.00`, with thousands separators (`$1,234.00`).
 - A flight is identified by flight number and date in URLs: `/flights/SH101/2026-11-20`.
@@ -125,7 +125,7 @@ Endpoints are built in this order. The table tells you which pages can be connec
 - The JWT is valid for 2 hours. Store it in `sessionStorage` (cleared when the tab closes) and send it as `Authorization: Bearer <token>`. When the API answers `401`, clear the token and send the user to the login page.
 - Logout only deletes the token in the browser.
 - After 5 wrong passwords the account is locked for 15 minutes; show the API's message.
-- Admin accounts are not created from the UI. There is no "make admin" screen.
+- Admin accounts are not created from the UI. There is no "make admin" screen. The local demo admin is `admin@example.com` / `AdminPass1` (created when the API starts, also in Docker).
 - Customers cannot delete their account and cannot change their email.
 
 ## Flight search
@@ -140,7 +140,7 @@ Endpoints are built in this order. The table tells you which pages can be connec
 - Every result shows all cabins with their fares side by side; the cabin is chosen in the result list, not in the form.
 - A cabin with no free seats shows **Sold out** and cannot be selected.
 - Flights that are cancelled, departed or less than 1 hour from departure do not appear.
-- A delayed flight is still sold; show its new times and a "Delayed" badge.
+- A delayed flight is still sold; show its new times and a "Delayed" badge. The original time is not stored, so there is no "was 1:05 PM" text.
 - Round trip: the outbound and the return flight are chosen from two separate lists. The total is the sum of both; there is no discount. The return must depart at least 1 hour after the outbound lands; the API rejects anything else.
 
 ## Booking
@@ -214,7 +214,7 @@ Endpoints are built in this order. The table tells you which pages can be connec
 
 ## Emails (sent by the backend)
 
-Booking confirmation, cancellation and refund, flight delay, flight cancelled by the airline. Simple HTML with the airline name and logo, no attachments.
+Booking confirmation, cancellation and refund, flight delay, flight cancelled by the airline. Simple HTML with the airline name in orange (no logo image: many mail apps block images), no attachments. Sending is off by default and the email is written to the API log; it is turned on for the demo.
 
 ## Test data (what you will see locally)
 
