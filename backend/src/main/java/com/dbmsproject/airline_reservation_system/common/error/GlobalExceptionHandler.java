@@ -28,6 +28,13 @@ public class GlobalExceptionHandler {
 		return body(ApiError.of(ex.getStatus().value(), ex.getCode(), ex.getMessage()));
 	}
 
+	/** A service check that belongs to one form field, for example a wrong current password. */
+	@ExceptionHandler(FieldException.class)
+	ResponseEntity<ApiError> handleField(FieldException ex) {
+		return body(new ApiError(400, "VALIDATION_FAILED", "Some fields are not valid.",
+				List.of(new ApiError.FieldMessage(ex.getField(), ex.getMessage()))));
+	}
+
 	@ExceptionHandler(MethodArgumentNotValidException.class)
 	ResponseEntity<ApiError> handleValidation(MethodArgumentNotValidException ex) {
 		List<ApiError.FieldMessage> fields = ex.getBindingResult().getFieldErrors().stream()

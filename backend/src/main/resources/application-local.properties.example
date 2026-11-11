@@ -4,3 +4,17 @@
 # Docker MySQL (must match compose.yaml)
 spring.datasource.username=root
 spring.datasource.password=root
+
+# JWT signing key: type any random text of at least 32 characters after the = sign.
+# If it is empty, a random key is made at every start and everyone has to sign in again after a restart.
+app.auth.jwt-secret=
+
+# Admin account, created at startup if it does not exist yet
+app.admin.email=admin@example.com
+app.admin.password=AdminPass1
+
+# Gmail SMTP for the demo: set app.mail.enabled=true and use a Gmail app password
+app.mail.enabled=false
+app.mail.from=
+spring.mail.username=
+spring.mail.password=

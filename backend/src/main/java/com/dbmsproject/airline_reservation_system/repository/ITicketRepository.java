@@ -1,0 +1,45 @@
+package com.dbmsproject.airline_reservation_system.repository;
+
+import java.time.LocalDate;
+import java.util.Collection;
+import java.util.List;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.stereotype.Repository;
+
+import com.dbmsproject.airline_reservation_system.entities.Ticket;
+import com.dbmsproject.airline_reservation_system.entities.TicketStatus;
+
+@Repository
+public interface ITicketRepository extends JpaRepository<Ticket, String> {
+
+	// Seats taken on a flight. Unpaid bookings hold their seats too; only cancelled tickets free them.
+	@Query("""
+			select t from Ticket t join fetch t.seat
+			where t.flight.id.flightNo = :flightNo and t.flight.id.depDate = :depDate and t.status <> :cancelled""")
+	List<Ticket> findSeated(String flightNo, LocalDate depDate, TicketStatus cancelled);
+
+	// [flightNo, cabinCode, tickets] for the search result list
+	@Query("""
+			select t.flight.id.flightNo, s.cabinClass.cabinCode, count(t) from Ticket t join t.seat s
+			where t.flight.id.depDate = :depDate and t.flight.id.flightNo in :flightNos and t.status <> :cancelled
+			group by t.flight.id.flightNo, s.cabinClass.cabinCode""")
+	List<Object[]> countSold(LocalDate depDate, Collection<String> flightNos, TicketStatus cancelled);
+
+	// The schema allows the same passenger twice on one flight (in two bookings); the service does not
+	@Query("""
+			select count(t) > 0 from Ticket t
+			where t.flight.id.flightNo = :flightNo and t.flight.id.depDate = :depDate
+			and t.passengerReservation.id.passengerId = :passengerId and t.status <> :cancelled""")
+	boolean passengerHasTicket(String flightNo, LocalDate depDate, Long passengerId, TicketStatus cancelled);
+
+	@Query("""
+			select t from Ticket t
+			join fetch t.flight f
+			join fetch t.passengerReservation pr join fetch pr.passenger
+			left join fetch t.seat s left join fetch s.cabinClass
+			where pr.id.pnr in :pnrs
+			order by f.departureTime, t.ticketNo""")
+	List<Ticket> findForReservations(Collection<String> pnrs);
+}

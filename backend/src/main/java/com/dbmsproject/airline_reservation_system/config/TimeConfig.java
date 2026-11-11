@@ -1,7 +1,9 @@
 package com.dbmsproject.airline_reservation_system.config;
 
 import java.time.Clock;
+import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.time.temporal.ChronoUnit;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -18,5 +20,10 @@ public class TimeConfig {
 	@Bean
 	Clock clock() {
 		return Clock.system(ZONE);
+	}
+
+	/** Now in CT, whole seconds: DATETIME columns have no fractions and MySQL would round them. */
+	public static LocalDateTime now(Clock clock) {
+		return LocalDateTime.now(clock).truncatedTo(ChronoUnit.SECONDS);
 	}
 }

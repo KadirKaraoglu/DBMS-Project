@@ -149,6 +149,8 @@ The prompt should read `PS C:\repos\DBMS-Project\backend>`. If the command succe
 
 `application.properties` comes from GitHub. Only `application-local.properties`, which holds the secrets, is in `.gitignore`, so everyone creates their own copy.
 
+Then open your copy and type any random text of at least 32 characters after `app.auth.jwt-secret=`. If you made your copy before the sign-in feature existed, copy the new lines (JWT key, admin account, email) from the `.example` file into it.
+
 ### 5.3 Run the API
 
 In the `backend` folder:
@@ -211,6 +213,7 @@ docker compose --profile api up -d
 - **Reset:** `docker compose --profile api down -v` **deletes all data** in your local database. On the next start Flyway recreates the tables.
 - So that everyone sees the same test data, data is never added by hand; it goes into a migration file (such as `V2__seed_data.sql`).
 - **Demo accounts** (all with the password `DemoPass1`, local test data only): `alex.morgan@example.com`, `jamie.lee@example.com`, `new.user@example.com`. Do not show them on the login page.
+- **Admin account:** `admin@example.com` with the password `AdminPass1`. It is created when the API starts: from `compose.yaml` in Docker, from `application-local.properties` when you run the API yourself. Local demo only.
 - **Test data dates:** flights run from 30 days before to 60 days after the day your database was created. If they look old, reset the database (below).
 
 **Migration rules:**

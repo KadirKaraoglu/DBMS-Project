@@ -2,12 +2,14 @@ package com.dbmsproject.airline_reservation_system.config;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
+import com.dbmsproject.airline_reservation_system.entities.LoyaltyTier;
+
 /**
  * Every time limit and business number lives here, never in the code.
- * Defaults are in application.properties under {@code app.*}.
+ * Defaults are in application.properties under {@code app.*}; secrets in application-local.properties.
  */
 @ConfigurationProperties(prefix = "app")
-public record AppProperties(Booking booking, Loyalty loyalty, Auth auth) {
+public record AppProperties(String airlineName, Booking booking, Loyalty loyalty, Auth auth, Admin admin, Mail mail) {
 
 	/**
 	 * @param holdMinutes          how long an unpaid booking holds its seats
@@ -27,13 +29,38 @@ public record AppProperties(Booking booking, Loyalty loyalty, Auth auth) {
 	/** Tier thresholds in miles and the extra services discount of each tier, in percent. */
 	public record Loyalty(int silverMiles, int goldMiles, int platinumMiles, int silverDiscount, int goldDiscount,
 			int platinumDiscount) {
+
+		/** Extra services discount in percent; 0 for BASIC and for non-members (null). */
+		public int discountFor(LoyaltyTier tier) {
+			if (tier == null) {
+				return 0;
+			}
+			return switch (tier) {
+				case BASIC -> 0;
+				case SILVER -> silverDiscount;
+				case GOLD -> goldDiscount;
+				case PLATINUM -> platinumDiscount;
+			};
+		}
 	}
 
 	/**
 	 * @param tokenHours        JWT lifetime
 	 * @param maxFailedLogins   wrong passwords before the account is locked
 	 * @param lockMinutes       how long the lock lasts
+	 * @param jwtSecret         signing key, at least 32 characters; when empty a random key is made at startup
 	 */
-	public record Auth(int tokenHours, int maxFailedLogins, int lockMinutes) {
+	public record Auth(int tokenHours, int maxFailedLogins, int lockMinutes, String jwtSecret) {
+	}
+
+	/** The admin account created at startup. Nothing is created when the email is empty. */
+	public record Admin(String email, String password) {
+	}
+
+	/**
+	 * @param enabled  false: emails are written to the log instead of being sent
+	 * @param from     sender address (the Gmail account)
+	 */
+	public record Mail(boolean enabled, String from) {
 	}
 }

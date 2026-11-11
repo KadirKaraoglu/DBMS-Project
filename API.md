@@ -53,26 +53,26 @@ Every error has the same shape:
 
 | Method and path | Access | Status |
 |---|---|---|
-| `POST /auth/register` | public | planned |
-| `POST /auth/login` | public | planned |
+| `POST /auth/register` | public | ready |
+| `POST /auth/login` | public | ready |
 | `POST /auth/google` | public | planned |
-| `GET /me` | customer | planned |
-| `PUT /me/passenger` | customer | planned |
-| `PUT /me/password` | customer | planned |
-| `GET /me/passengers` | customer | planned |
+| `GET /me` | customer | ready |
+| `PUT /me/passenger` | customer | ready |
+| `PUT /me/password` | customer | ready |
+| `GET /me/passengers` | customer | ready |
 | `POST /me/loyalty` | customer | planned |
 | `GET /me/loyalty/flights` | customer | planned |
-| `GET /airports` | public | planned |
-| `GET /cabin-classes` | public | planned |
-| `GET /extra-services` | public | planned |
-| `GET /routes/popular` | public | planned |
-| `GET /flights/search` | public | planned |
-| `GET /flights/{flightNo}/{depDate}/seats` | customer | planned |
-| `POST /reservations` | customer | planned |
-| `GET /reservations` | customer | planned |
-| `GET /reservations/{pnr}` | customer | planned |
-| `POST /reservations/{pnr}/payments` | customer | planned |
-| `POST /reservations/{pnr}/cancel` | customer | planned |
+| `GET /airports` | public | ready |
+| `GET /cabin-classes` | public | ready |
+| `GET /extra-services` | public | ready |
+| `GET /routes/popular` | public | ready |
+| `GET /flights/search` | public | ready |
+| `GET /flights/{flightNo}/{depDate}/seats` | customer | ready |
+| `POST /reservations` | customer | ready |
+| `GET /reservations` | customer | ready |
+| `GET /reservations/{pnr}` | customer | ready |
+| `POST /reservations/{pnr}/payments` | customer | ready |
+| `POST /reservations/{pnr}/cancel` | customer | ready |
 | `POST /tickets/{ticketNo}/check-in` | customer | planned |
 | `PUT /tickets/{ticketNo}/seat` | customer | planned |
 | `POST /tickets/{ticketNo}/bags` | customer | planned |
@@ -98,7 +98,7 @@ Every error has the same shape:
 
 ## Account
 
-### `POST /auth/register` · public · planned
+### `POST /auth/register` · public · ready
 
 ```json
 { "email": "alex.morgan@example.com", "password": "DemoPass1" }
@@ -106,7 +106,7 @@ Every error has the same shape:
 
 Password: at least 8 characters with at least one letter and one digit. Returns `201` and the same body as login. Errors: `VALIDATION_FAILED`, `409 EMAIL_TAKEN`.
 
-### `POST /auth/login` · public · planned
+### `POST /auth/login` · public · ready
 
 ```json
 { "email": "alex.morgan@example.com", "password": "DemoPass1" }
@@ -130,7 +130,7 @@ The token is valid for 2 hours; there is no refresh. Store it in `sessionStorage
 
 Same response as login. If an account with the same email exists, the user is signed into it.
 
-### `GET /me` · customer · planned
+### `GET /me` · customer · ready
 
 ```json
 {
@@ -145,7 +145,7 @@ Same response as login. If an account with the same email exists, the user is si
 
 `passenger` is `null` until the user enters their details (first booking or profile). `loyalty` is `null` for non-members. `hasPassword` is `false` for Google-only accounts.
 
-### `PUT /me/passenger` · customer · planned
+### `PUT /me/passenger` · customer · ready
 
 ```json
 { "firstName": "Alex", "lastName": "Morgan", "dateOfBirth": "1994-03-18", "phone": "555-0142" }
@@ -153,15 +153,15 @@ Same response as login. If an account with the same email exists, the user is si
 
 Creates or updates the account holder's passenger details; returns the passenger. `dateOfBirth` must be in the past. Email cannot change.
 
-### `PUT /me/password` · customer · planned
+### `PUT /me/password` · customer · ready
 
 ```json
 { "currentPassword": "DemoPass1", "newPassword": "NewPass22" }
 ```
 
-Returns `204`. `currentPassword` is required when `hasPassword` is `true`. Errors: `VALIDATION_FAILED`, `401 UNAUTHORIZED` (wrong current password).
+Returns `204`. `currentPassword` is required when `hasPassword` is `true`. Errors: `VALIDATION_FAILED`; a wrong current password is also `400 VALIDATION_FAILED`, with a `fieldErrors` entry for `currentPassword` (not 401, so the user stays signed in).
 
-### `GET /me/passengers` · customer · planned
+### `GET /me/passengers` · customer · ready
 
 People the user can add to a booking with one click: the account holder first, then passengers from earlier bookings.
 
@@ -190,7 +190,7 @@ Flights that earned miles, newest first.
 
 ## Reference data
 
-### `GET /airports` · public · planned
+### `GET /airports` · public · ready
 
 All airports (a short list); the search form filters it while the user types.
 
@@ -198,13 +198,13 @@ All airports (a short list); the search form filters it while the user types.
 [ { "code": "IAH", "name": "George Bush Intercontinental", "city": "Houston", "country": "United States" } ]
 ```
 
-### `GET /cabin-classes` · public · planned
+### `GET /cabin-classes` · public · ready
 
 ```json
 [ { "code": "BUS", "name": "Business" }, { "code": "ECO", "name": "Economy" } ]
 ```
 
-### `GET /extra-services` · public · planned
+### `GET /extra-services` · public · ready
 
 ```json
 [
@@ -217,9 +217,9 @@ All airports (a short list); the search form filters it while the user types.
 
 Show the member discount from `GET /me` (`extrasDiscountPercent`); the server calculates the final prices.
 
-### `GET /routes/popular` · public · planned
+### `GET /routes/popular` · public · ready
 
-The 4 routes with the most tickets sold.
+The 4 airport pairs with the most tickets sold (cancelled tickets do not count). Before any sales, `ticketsSold` is `0` and the list is still 4 long.
 
 ```json
 [ { "from": "IAH", "fromCity": "Houston", "to": "DFW", "toCity": "Dallas/Fort Worth", "ticketsSold": 182 } ]
@@ -229,7 +229,7 @@ The 4 routes with the most tickets sold.
 
 ## Flights
 
-### `GET /flights/search` · public · planned
+### `GET /flights/search` · public · ready
 
 `/flights/search?from=IAH&to=DFW&date=2026-11-20&passengers=2&departAfter=2026-11-20T08:25:00`
 
@@ -246,7 +246,6 @@ The 4 routes with the most tickets sold.
     "to": "DFW",
     "departureTime": "2026-11-20T13:50:00",
     "arrivalTime": "2026-11-20T15:00:00",
-    "scheduledDepartureTime": "2026-11-20T13:05:00",
     "status": "DELAYED",
     "aircraftModel": "Airbus A320",
     "cabins": [
@@ -257,9 +256,11 @@ The 4 routes with the most tickets sold.
 ]
 ```
 
-`soldOut` is `true` when fewer free seats are left than `passengers`. `scheduledDepartureTime` differs from `departureTime` only for delayed flights ("was 1:05 PM").
+`soldOut` is `true` when fewer free seats are left than `passengers`. For a `DELAYED` flight, `departureTime` and `arrivalTime` are already the new times; the original time is not stored, so show a "Delayed" badge without the old time. `cabins` are sorted by fare.
 
-### `GET /flights/{flightNo}/{depDate}/seats` · customer · planned
+Errors: `400 VALIDATION_FAILED` for a past `date`, `passengers` outside 1 to 9, or the same airport twice. An unknown airport code returns `[]`.
+
+### `GET /flights/{flightNo}/{depDate}/seats` · customer · ready
 
 The seat map of the flight's aircraft.
 
@@ -283,7 +284,7 @@ Seats are listed row by row, letters in order. The frontend draws the aisle from
 
 ## Booking
 
-### `POST /reservations` · customer · planned
+### `POST /reservations` · customer · ready
 
 Created at the Review step. The server checks everything again and calculates every price.
 
@@ -328,11 +329,14 @@ Created at the Review step. The server checks everything again and calculates ev
 - Every passenger needs exactly one seat on every flight. The cabin comes from the seat.
 - 1 to 9 passengers.
 
-Returns `201` and the reservation detail (see `GET /reservations/{pnr}`) with status `PENDING` and `holdExpiresAt` 15 minutes ahead.
+Returns `201` and the reservation detail (see `GET /reservations/{pnr}`) with status `PENDING` and `holdExpiresAt` 15 minutes ahead. When the hold runs out without a successful payment, the server cancels the booking and frees the seats (it checks every 30 seconds).
+
+- A new passenger with the same name and date of birth as someone in `GET /me/passengers` is linked to that person, not created twice.
+- Extras: the same `serviceCode` twice for one ticket is added up. Members pay the discounted price (`extrasDiscountPercent` of `GET /me`).
 
 Errors (`409` unless noted): `SEAT_TAKEN`, `SEAT_NOT_ON_AIRCRAFT`, `FLIGHT_NOT_BOOKABLE` (cancelled, departed or less than 1 hour away), `RETURN_TOO_EARLY` (return leaves less than 1 hour after the outbound lands), `TOO_MANY_PASSENGERS`, `DUPLICATE_PASSENGER` (same person twice on a flight), `400 VALIDATION_FAILED`.
 
-### `GET /reservations` · customer · planned
+### `GET /reservations` · customer · ready
 
 `/reservations?tab=upcoming` with `tab` = `upcoming`, `past` or `cancelled`.
 
@@ -360,7 +364,7 @@ Errors (`409` unless noted): `SEAT_TAKEN`, `SEAT_NOT_ON_AIRCRAFT`, `FLIGHT_NOT_B
 - `holdExpiresAt` is set only for `PENDING`.
 - `milesEarned` is set on past trips that earned miles; `refundedAmount` on cancelled trips that were paid.
 
-### `GET /reservations/{pnr}` · customer · planned
+### `GET /reservations/{pnr}` · customer · ready
 
 ```json
 {
@@ -416,11 +420,13 @@ Errors (`409` unless noted): `SEAT_TAKEN`, `SEAT_NOT_ON_AIRCRAFT`, `FLIGHT_NOT_B
 }
 ```
 
-- `seat` is `null` only on cancelled tickets.
+- `seat`, `cabinCode` and `cabinName` are `null` only on cancelled tickets: cancelling releases the seat, and the cabin comes from the seat.
+- `extrasDiscountPercent` is the member discount the extras were sold with; `0` when the booking has no extras.
+- `canCancel` is `true` for `PENDING` ("Release seats") and for `CONFIRMED` until `cancellableUntil`.
 - `bagAllowance` = 1 free bag + the number of "Extra checked bag" bought for that ticket.
 - The boarding pass is built from this response (checked-in tickets only).
 
-### `POST /reservations/{pnr}/payments` · customer · planned
+### `POST /reservations/{pnr}/payments` · customer · ready
 
 The simulated payment page. No card details are ever sent.
 
@@ -434,9 +440,9 @@ The simulated payment page. No card details are ever sent.
 { "paymentId": 89, "amount": 528.00, "method": "CARD", "status": "SUCCEEDED", "attemptedAt": "2026-11-09T14:43:00", "reservationStatus": "CONFIRMED" }
 ```
 
-A failure returns `200` with `"status": "FAILED"` and the reservation stays `PENDING`. Errors: `409 HOLD_EXPIRED` (the reservation was cancelled), `409 NOT_PENDING`.
+A failure returns `200` with `"status": "FAILED"` and the reservation stays `PENDING`. A success sends the confirmation email. Errors: `409 HOLD_EXPIRED` (the 15 minutes ran out or the booking was cancelled), `409 NOT_PENDING` (already paid).
 
-### `POST /reservations/{pnr}/cancel` · customer · planned
+### `POST /reservations/{pnr}/cancel` · customer · ready
 
 No body. `PENDING`: cancelled right away, seats released, nothing to refund ("Release seats"). `CONFIRMED`: cancelled with a full refund until 24 hours before the first flight. Returns the reservation detail. Errors: `409 CANCELLATION_CLOSED`, `409 ALREADY_CANCELLED`.
 
