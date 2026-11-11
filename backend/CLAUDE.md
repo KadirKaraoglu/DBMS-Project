@@ -152,7 +152,8 @@ Delivery is about **2026-11-30**, so less than three weeks are left. Task detail
 The work is split into four parts. Each part has one owner; the report is written by everyone. The owner of each part is written into the Owner column of `../is-plani.md` by the team.
 
 **Frontend**
-- T6 frontend skeleton: folder layout, shared `styles.css`, top bar, the API helper (base URL, JWT, error box). It needs no API data, so it can start now.
+- **Waits for the backend:** frontend work, including T6, starts only when every endpoint in `API.md` is **ready**. Until then the frontend owner takes no other task.
+- T6 frontend skeleton: folder layout, shared `styles.css`, top bar, the API helper (base URL, JWT, error box).
 - Every page in `../frontend/CLAUDE.md` ("Pages and the endpoints they use"), following the approved mockups, against the real API and the real test data (no fake data). Team decision: page work starts once all endpoints are ready.
 - Boarding pass with QR code, admin panel, design canvas exports (PDF/PNG) into the repository.
 - Guide: `../frontend/CLAUDE.md`.
@@ -181,6 +182,6 @@ The work is split into four parts. Each part has one owner; the report is writte
 ### Order and hand-offs
 
 - Part 1 starts with F7 and F8 (small, customer side), then `V3`, then the admin side. Part 2 starts with F11 and F10, then the SQL work.
-- Until all endpoints are ready, the frontend owner works on T6 and on the report.
+- The frontend starts when both backend parts have marked all their endpoints **ready**; finishing the endpoints quickly matters more than anything else in the backend parts.
 - When an endpoint is finished, mark it **ready** in `API.md` in the same commit, so the frontend knows it can be connected.
 - Q1 screenshots and the final report are the last week's work; leave that week free of new features.

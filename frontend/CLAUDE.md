@@ -7,7 +7,7 @@ This file is the single source of truth for whoever builds the frontend, and for
 - **Git:** To move fast, the team commits straight to `main` (no branches or pull requests). Run `git pull --rebase` before every push. Never commit secrets.
 - **Project status and who does what:** `../backend/CLAUDE.md`, section "Project status" (what is done, what is left, the four parts of the work).
 - **API:** `../API.md` is the contract between frontend and backend: every endpoint with example requests and responses. Endpoints marked "ready" work on the API; build pages for those first.
-- **Status (2026-11-11):** Requirements analysis is finished; every decision below is final. Sign-up, login, search, booking, payment, emails and My Trips are ready on the API (steps 1-5 below); the rest follow in the order shown in "Backend progress". **Frontend work starts once all endpoints are ready**, using the real API and the real test data.
+- **Status (2026-11-11):** Requirements analysis is finished; every decision below is final. Sign-up, login, search, booking, payment, emails and My Trips are ready on the API (steps 1-5 below); the rest follow in the order shown in "Backend progress". **Frontend work starts once all endpoints are ready**, using the real API and the real test data. Until then there is no frontend work, not even the skeleton (T6).
 
 ## Product
 
