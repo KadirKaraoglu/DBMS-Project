@@ -124,6 +124,8 @@ The output should show `status: "UP"`. Swagger shows which JSON each endpoint ex
 
 ## 5. If you work on the backend
 
+Read `backend/CLAUDE.md` first. It lists the product rules the code must follow, how the code is organised and what is already built.
+
 MySQL runs in Docker, the API runs on your computer.
 
 ### 5.1 Start MySQL
