@@ -130,6 +130,57 @@ Building blocks the remaining features should reuse:
 - `AppProperties.loyalty().discountFor(tier)`: the extras discount.
 - `HoldExpiryJob`: cancels unpaid bookings after the hold time (every 30 seconds).
 
-## Still to build
+## Project status (2026-11-11)
 
-F7 check-in and seat change, F8 baggage (extras in booking are done), F9 admin flights, F10 Google sign-in, F11 loyalty, F12 admin crew; `V3` test data, S2 SQL scenarios, S3 database diagram, S4 report views (`V4`); Q1 application tests, Q2 security evaluation; the report (R1-R6). Details of each task are in `../is-plani.md`, endpoints in `../API.md`.
+Delivery is about **2026-11-30**, so less than three weeks are left. Task details are in `../is-plani.md`, endpoints in `../API.md`.
+
+### Where we are
+
+- **Done:** requirements analysis, the database schema (`V1`, 25 tables), every entity, the API contract and shared API structure, seed data part 1 (`V2`), and features F1-F6 with 17 endpoints. The logo and the screen mockups on the design canvas are approved.
+- **Not started:** the frontend (no page yet), the admin side, seed data part 2 (`V3`), the SQL test work, application tests, the security evaluation and **the whole report**.
+
+### How much is left, by grade
+
+| Grade group | Weight | Done | Left |
+|---|---|---|---|
+| Design and report: Introduction, User Requirements, ERD, Relational Schemas, Future Work, Conclusion, Work Distribution | 55% | The ERD and the schema exist as files | Every report section is still to write (R1-R6). This is the largest part of the grade. |
+| SQL: SQL Implementation, SQL Test | 20% | Schema (`V1`), seed data part 1 (`V2`) | `V3` seed data, `V4` views, 10 scenario files, the database diagram compared with the ERD |
+| Application, tests, security | 25% | 17 of 58 endpoints, all customer booking endpoints | 41 endpoints (7 customer: check-in, bags, loyalty, Google; 34 admin), every frontend page, application tests, security evaluation |
+
+### Who does what
+
+The work is split into four parts. Each part has one owner; the report is written by everyone. The owner of each part is written into the Owner column of `../is-plani.md` by the team.
+
+**Frontend**
+- T6 frontend skeleton: folder layout, shared `styles.css`, top bar, the API helper (base URL, JWT, error box). It needs no API data, so it can start now.
+- Every page in `../frontend/CLAUDE.md` ("Pages and the endpoints they use"), following the approved mockups, against the real API and the real test data (no fake data). Team decision: page work starts once all endpoints are ready.
+- Boarding pass with QR code, admin panel, design canvas exports (PDF/PNG) into the repository.
+- Guide: `../frontend/CLAUDE.md`.
+
+**Backend part 1: check-in and the admin side**
+1. F7 check-in and seat change: `POST /tickets/{ticketNo}/check-in`, `PUT /tickets/{ticketNo}/seat`.
+2. F8 baggage: `POST /tickets/{ticketNo}/bags`, `DELETE /tickets/{ticketNo}/bags/{tagNo}`.
+3. `V3` seed data: about 300 bookings, 600 tickets, payments, crew and assignments, loyalty accounts (see "Data" above). The admin screens and the SQL scenarios need it.
+4. F9 admin flight management: dashboard, airports, routes, aircraft types, aircraft, flights with fares, flight status changes (delay and cancellation emails, `DEPARTED` → `BOARDED`), admin bookings, `GET /admin/emails`.
+5. F12 admin crew: crew CRUD, available crew, assignments, the `BOARDING` crew check.
+6. S4 report views (`V4`): `v_flight_load`, `v_daily_revenue`, `v_popular_routes`; the dashboard can read them.
+
+**Backend part 2: loyalty, Google sign-in, SQL test, tests and security**
+1. F11 loyalty: `POST /me/loyalty`, `GET /me/loyalty/flights`, and a method that gives miles and raises the tier when a ticket becomes `BOARDED`. Part 1 calls this method from the `DEPARTED` status change; agree on its name early.
+2. F10 Google sign-in: `POST /auth/google` (ID token check with `google-api-client`, already in `pom.xml`).
+3. S2 SQL scenarios: 10 files under `sql/scenarios/`, each with inserts, queries and the expected result, run in MySQL Workbench with screenshots for the report.
+4. S3 database diagram: reverse engineer from `localhost:3307` in Workbench and compare it with the ERD.
+5. Q2 security evaluation: SQL injection, authentication, authorization and password storage tests, with evidence for the report.
+6. Q1 application tests: real end-to-end scenarios with screenshots, including error cases (10 passengers, a taken seat, a failed payment). Done last, once the frontend works.
+
+**Everyone: the report (R1-R6)**
+- R1 Introduction, R2 User Requirements, R3 ERD and design rationale, R4 Relational Schemas, R5 Future Work and Conclusion, R6 Work Distribution. Drafts of R2, R3 and R4 can be prepared with Claude from the requirements and the schema; the team reviews and finishes them.
+- Each owner also writes the report text for their own part: the SQL owner the SQL sections, the security owner the security section, and so on.
+- R6 lists the four parts above and who did each.
+
+### Order and hand-offs
+
+- Part 1 starts with F7 and F8 (small, customer side), then `V3`, then the admin side. Part 2 starts with F11 and F10, then the SQL work.
+- Until all endpoints are ready, the frontend owner works on T6 and on the report.
+- When an endpoint is finished, mark it **ready** in `API.md` in the same commit, so the frontend knows it can be connected.
+- Q1 screenshots and the final report are the last week's work; leave that week free of new features.
