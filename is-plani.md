@@ -141,7 +141,7 @@ A feature's controller, service, repository, DTOs and tests are written together
 
 **S3. Database diagram.** The SQL Implementation item: MySQL Workbench reverse-engineers a diagram from `localhost:3307`, and it is compared with the ERD and the schema. Known differences: `Issued for` (fixed in the ERD, see below), `pilot_rank` instead of `rank` (`RANK` is a reserved word in MySQL), and `MULTI_CITY`, which stays in the schema but is not used.
 
-**S4. Report views.** A `V4` migration with three views used by the admin dashboard and the report: `v_flight_load`, `v_daily_revenue`, `v_popular_routes`. No triggers or stored procedures.
+**S4. Report views.** A `V4` migration with three views used by the admin dashboard and the report: `v_flight_load`, `v_daily_revenue`, `v_popular_routes`. No triggers or stored procedures. Done: `V4__report_views.sql`; the dashboard reads its revenue from `v_daily_revenue`, and the views give the same numbers as the matching API screens.
 
 ## Tests and security
 

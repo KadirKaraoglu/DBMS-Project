@@ -508,7 +508,7 @@ For airports, routes, aircraft and extra services: codes are stored in upper cas
 }
 ```
 
-Revenue counts successful payments minus refunds: payments that are still `SUCCEEDED` (a refund turns a payment into `REFUNDED`), by the day they were paid. `revenueByDay` has the last 7 days with today last; `bookings` there and `bookingsToday` count bookings created that day. `todayFlights` are the rows of `GET /admin/flights` for today (with `depDate`). `latestBookings` are the 10 newest bookings, `from`/`to` of their first flight. `failedEmails` counts every `FAILED` email.
+Revenue counts successful payments minus refunds (read from the view `v_daily_revenue`): payments that are still `SUCCEEDED` (a refund turns a payment into `REFUNDED`), by the day they were paid. `revenueByDay` has the last 7 days with today last; `bookings` there and `bookingsToday` count bookings created that day. `todayFlights` are the rows of `GET /admin/flights` for today (with `depDate`). `latestBookings` are the 10 newest bookings, `from`/`to` of their first flight. `failedEmails` counts every `FAILED` email.
 
 ### Airports · admin · ready
 

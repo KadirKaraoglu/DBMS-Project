@@ -21,8 +21,6 @@ import com.dbmsproject.airline_reservation_system.dto.DtoAdminFlightRow;
 import com.dbmsproject.airline_reservation_system.entities.DeliveryStatus;
 import com.dbmsproject.airline_reservation_system.entities.Flight;
 import com.dbmsproject.airline_reservation_system.entities.FlightStatus;
-import com.dbmsproject.airline_reservation_system.entities.Payment;
-import com.dbmsproject.airline_reservation_system.entities.PaymentStatus;
 import com.dbmsproject.airline_reservation_system.entities.Reservation;
 import com.dbmsproject.airline_reservation_system.entities.ReservationStatus;
 import com.dbmsproject.airline_reservation_system.repository.IEmailNotificationRepository;
@@ -33,8 +31,8 @@ import com.dbmsproject.airline_reservation_system.service.IAdminFlightService;
 
 /**
  * Today's flights, today's bookings and the revenue of the last 7 days (today included).
- * Revenue = payments that are still SUCCEEDED, by the day they were paid: a refund turns the payment
- * into REFUNDED, so refunded money is not counted.
+ * Revenue = payments that are still SUCCEEDED, by the day they were paid (view v_daily_revenue): a
+ * refund turns the payment into REFUNDED, so refunded money is not counted.
  */
 @Service
 public class AdminDashboardServiceImpl implements IAdminDashboardService {
@@ -81,9 +79,11 @@ public class AdminDashboardServiceImpl implements IAdminDashboardService {
 				pendingToday++;
 			}
 		}
+		// Revenue per day comes from the report view v_daily_revenue (V4), so the dashboard and the
+		// SQL report count it the same way
 		Map<LocalDate, BigDecimal> revenueByDay = new HashMap<>();
-		for (Payment p : paymentRepository.findByStatusAndPaidAtGreaterThanEqual(PaymentStatus.SUCCEEDED, firstDay)) {
-			revenueByDay.merge(p.getPaidAt().toLocalDate(), p.getAmount(), BigDecimal::add);
+		for (Object[] row : paymentRepository.dailyRevenueSince(firstDay.toLocalDate())) {
+			revenueByDay.put(toLocalDate(row[0]), (BigDecimal) row[1]);
 		}
 		List<DtoAdminDashboard.RevenueDay> days = new ArrayList<>();
 		BigDecimal revenueTotal = BigDecimal.ZERO;
@@ -108,5 +108,10 @@ public class AdminDashboardServiceImpl implements IAdminDashboardService {
 		return new DtoAdminDashboard(today, todayFlights.size(), delayed, cancelled, bookingsByDay.getOrDefault(today, 0),
 				pendingToday, Formats.cents(revenueTotal), emailRepository.countByDeliveryStatus(DeliveryStatus.FAILED),
 				todayFlights, days, latestRows);
+	}
+
+	/** A DATE column of a native query arrives as java.sql.Date or LocalDate, depending on the driver. */
+	private static LocalDate toLocalDate(Object value) {
+		return value instanceof java.sql.Date d ? d.toLocalDate() : (LocalDate) value;
 	}
 }
