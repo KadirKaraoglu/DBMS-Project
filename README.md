@@ -215,7 +215,7 @@ docker compose --profile api up -d
 - From the command line: `docker exec -it airline-mysql mysql -uroot -proot airline_db`
 - **Reset:** `docker compose --profile api down -v` **deletes all data** in your local database. On the next start Flyway recreates the tables.
 - So that everyone sees the same test data, data is never added by hand; it goes into a migration file (such as `V2__seed_data.sql`).
-- **Demo accounts** (all with the password `DemoPass1`, local test data only): `alex.morgan@example.com`, `jamie.lee@example.com`, `new.user@example.com`. Do not show them on the login page.
+- **Demo accounts** (all with the password `DemoPass1`, local test data only): `alex.morgan@example.com` (Gold member with past trips), `jamie.lee@example.com`, `new.user@example.com` (no passenger details). The test data also has 40 customer accounts with bookings, such as `maria.garcia@example.com` (users 1001-1040 in `V3`). Do not show them on the login page.
 - **Admin account:** `admin@example.com` with the password `AdminPass1`. It is created when the API starts: from `compose.yaml` in Docker, from `application-local.properties` when you run the API yourself. Local demo only.
 - **Test data dates:** flights run from 30 days before to 60 days after the day your database was created. If they look old, reset the database (below).
 

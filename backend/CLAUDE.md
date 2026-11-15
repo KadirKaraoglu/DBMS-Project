@@ -87,7 +87,7 @@ Red lines: card numbers never reach the server, test data contains no real peopl
 ### Data
 
 - `V1__create_tables.sql`: 25 tables. `V2__seed_data.sql`: 10 airports (IAH, DFW hubs), routes, A320 and 737-800 with seat maps, 12 aircraft (`N301SH`-`N312SH`), flights with fares from 30 days before to 60 days after the day the database was created, extra services, demo accounts. Reset with `docker compose down -v`.
-- `V3` (still to write, before the admin screens): about 300 bookings, 600 tickets, payments, crew (20 pilots, 30 cabin crew, 7 days of assignments, a few flights missing a second pilot), loyalty. Deterministic; miles calculated from the tickets.
+- `V3__seed_bookings_crew_loyalty.sql`: about 320 bookings and 670 tickets (confirmed, cancelled by the customer, expired holds, cancelled with the flight; boarded, checked in, issued), extras, bags, payments (some failed first, refunds), emails, 40 customer accounts (users 1001-1040, password as the demo accounts), loyalty (Alex Morgan Gold with 16,014 miles, 13 other members). Crew: 10 captains, 10 first officers, 10 pursers, 20 flight attendants; assignments for 7 days from the day it ran, one crew per aircraft and day, so one aircraft of each type has no crew each day and three flights miss their first officer. Deterministic and relative to the day it runs; it skips seats already taken and checks its own rules before it writes.
 - `V4`: views `v_flight_load`, `v_daily_revenue`, `v_popular_routes`. No triggers or stored procedures.
 - Demo accounts: see README. Flight numbers are stored as `SH101` and shown as `SH 101`.
 
@@ -136,16 +136,16 @@ Delivery is about **2026-11-30**, so less than three weeks are left. Task detail
 
 ### Where we are
 
-- **Done:** requirements analysis, the database schema (`V1`, 25 tables), every entity, the API contract and shared API structure, seed data part 1 (`V2`), and features F1-F6 with 17 endpoints. The logo and the screen mockups on the design canvas are approved.
-- **Not started:** the frontend (no page yet), the admin side, seed data part 2 (`V3`), the SQL test work, application tests, the security evaluation and **the whole report**.
+- **Done:** requirements analysis, the database schema (`V1`, 25 tables), every entity, the API contract and shared API structure, seed data part 1 (`V2`), seed data part 2 (`V3`), and features F1-F8 with 21 endpoints. The logo and the screen mockups on the design canvas are approved.
+- **Not started:** the frontend (no page yet), the admin side, the SQL test work, application tests, the security evaluation and **the whole report**.
 
 ### How much is left, by grade
 
 | Grade group | Weight | Done | Left |
 |---|---|---|---|
 | Design and report: Introduction, User Requirements, ERD, Relational Schemas, Future Work, Conclusion, Work Distribution | 55% | The ERD and the schema exist as files | Every report section is still to write (R1-R6). This is the largest part of the grade. |
-| SQL: SQL Implementation, SQL Test | 20% | Schema (`V1`), seed data part 1 (`V2`) | `V3` seed data, `V4` views, 10 scenario files, the database diagram compared with the ERD |
-| Application, tests, security | 25% | 17 of 58 endpoints, all customer booking endpoints | 41 endpoints (7 customer: check-in, bags, loyalty, Google; 34 admin), every frontend page, application tests, security evaluation |
+| SQL: SQL Implementation, SQL Test | 20% | Schema (`V1`), seed data (`V2`, `V3`) | `V4` views, 10 scenario files, the database diagram compared with the ERD |
+| Application, tests, security | 25% | 21 of 58 endpoints: customer booking, check-in and bags | 37 endpoints (3 customer: loyalty, Google; 34 admin), every frontend page, application tests, security evaluation |
 
 ### Who does what
 
