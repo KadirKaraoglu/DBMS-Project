@@ -77,7 +77,7 @@ Every error has the same shape:
 | `PUT /tickets/{ticketNo}/seat` | customer | ready |
 | `POST /tickets/{ticketNo}/bags` | customer | ready |
 | `DELETE /tickets/{ticketNo}/bags/{tagNo}` | customer | ready |
-| `GET /admin/dashboard` | admin | planned |
+| `GET /admin/dashboard` | admin | ready |
 | `GET, POST /admin/airports`, `PUT, DELETE /admin/airports/{code}` | admin | ready |
 | `GET, POST /admin/routes`, `PUT, DELETE /admin/routes/{flightNo}` | admin | ready |
 | `GET /admin/aircraft-types` | admin | ready |
@@ -89,10 +89,10 @@ Every error has the same shape:
 | `POST /admin/flights/{flightNo}/{depDate}/crew`, `DELETE .../crew/{employeeId}` | admin | planned |
 | `GET, POST /admin/crew`, `PUT, DELETE /admin/crew/{employeeId}` | admin | planned |
 | `GET, POST /admin/extra-services`, `PUT, DELETE /admin/extra-services/{code}` | admin | ready |
-| `GET /admin/reservations` | admin | planned |
-| `GET /admin/reservations/{pnr}` | admin | planned |
-| `POST /admin/reservations/{pnr}/cancel` | admin | planned |
-| `GET /admin/emails` | admin | planned |
+| `GET /admin/reservations` | admin | ready |
+| `GET /admin/reservations/{pnr}` | admin | ready |
+| `POST /admin/reservations/{pnr}/cancel` | admin | ready |
+| `GET /admin/emails` | admin | ready |
 
 ---
 
@@ -488,7 +488,7 @@ All admin endpoints need a token with role `ADMIN` (a customer gets `403`). Dele
 
 For airports, routes, aircraft and extra services: codes are stored in upper case (`msy` becomes `MSY`). `POST` returns `201` and the new row; creating a code that exists returns `409 ALREADY_EXISTS`. On `PUT` the code comes from the path and cannot change (a code in the body is ignored); an unknown code returns `404`. `DELETE` returns `204`. A reference to a missing airport or aircraft type is a field error (`400 VALIDATION_FAILED`).
 
-### `GET /admin/dashboard` · admin · planned
+### `GET /admin/dashboard` · admin · ready
 
 ```json
 {
@@ -508,7 +508,7 @@ For airports, routes, aircraft and extra services: codes are stored in upper cas
 }
 ```
 
-Revenue counts successful payments minus refunds.
+Revenue counts successful payments minus refunds: payments that are still `SUCCEEDED` (a refund turns a payment into `REFUNDED`), by the day they were paid. `revenueByDay` has the last 7 days with today last; `bookings` there and `bookingsToday` count bookings created that day. `todayFlights` are the rows of `GET /admin/flights` for today (with `depDate`). `latestBookings` are the 10 newest bookings, `from`/`to` of their first flight. `failedEmails` counts every `FAILED` email.
 
 ### Airports · admin · ready
 
@@ -635,16 +635,18 @@ Assignments:
 
 `GET /admin/extra-services`, `POST /admin/extra-services`, `PUT /admin/extra-services/{code}`, `DELETE /admin/extra-services/{code}`. A price change never affects tickets already sold. A service that was ever sold cannot be deleted (`409 IN_USE`).
 
-### Reservations · admin · planned
+### Reservations · admin · ready
 
-- `GET /admin/reservations?query=K7R4XM` searches by PNR or account email; without `query`, the latest 50. Rows like `GET /reservations` plus `email`.
+- `GET /admin/reservations?query=K7R4XM` searches by PNR or account email; without `query`, the latest 50. Rows like `GET /reservations` plus `email`. The PNR must match exactly (any case); the email matches any part (`maria` finds `maria.garcia@example.com`). Newest first.
 - `GET /admin/reservations/{pnr}` returns the same detail as the customer endpoint plus `email`.
-- `POST /admin/reservations/{pnr}/cancel` cancels with a full refund at any time before departure and emails the account holder.
+- `POST /admin/reservations/{pnr}/cancel` cancels with a full refund at any time before departure and emails the account holder (`BOOKING_CANCELLED`). No body; returns the detail with `email`. Errors: `409 ALREADY_CANCELLED`, `409 CANCELLATION_CLOSED` (the first flight has left), `404`.
 
-### Emails · admin · planned
+### Emails · admin · ready
 
 `GET /admin/emails?status=FAILED`:
 
 ```json
 [ { "notificationId": 512, "emailType": "BOOKING_CONFIRMED", "deliveryStatus": "FAILED", "recipientEmail": "jamie.lee@example.com", "pnr": "D5N2TA", "sentAt": null } ]
 ```
+
+`status` (`QUEUED`, `SENT`, `FAILED`) is optional; without it, every email. Newest first.

@@ -5,6 +5,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
@@ -32,4 +33,26 @@ public interface IReservationRepository extends JpaRepository<Reservation, Strin
 	@Lock(LockModeType.PESSIMISTIC_WRITE)
 	@Query("select r from Reservation r where r.status = :status and r.createdAt < :createdBefore")
 	List<Reservation> findExpired(ReservationStatus status, LocalDateTime createdBefore);
+
+	// Admin: the newest bookings, with their account (the email is shown)
+	@Query("select r from Reservation r join fetch r.user order by r.createdAt desc, r.pnr")
+	List<Reservation> findLatest(Limit limit);
+
+	// Admin search: the exact PNR, or part of the account email
+	@Query("""
+			select r from Reservation r join fetch r.user u
+			where r.pnr = :pnr or lower(u.email) like :email
+			order by r.createdAt desc, r.pnr""")
+	List<Reservation> search(String pnr, String email);
+
+	// Admin: any booking by PNR, locked (the admin may cancel it)
+	@Lock(LockModeType.PESSIMISTIC_WRITE)
+	@Query("select r from Reservation r join fetch r.user where r.pnr = :pnr")
+	Optional<Reservation> findByPnrForUpdate(String pnr);
+
+	@Query("select r from Reservation r join fetch r.user where r.pnr = :pnr")
+	Optional<Reservation> findWithUser(String pnr);
+
+	// Dashboard: bookings made since a moment
+	List<Reservation> findByCreatedAtGreaterThanEqual(LocalDateTime from);
 }

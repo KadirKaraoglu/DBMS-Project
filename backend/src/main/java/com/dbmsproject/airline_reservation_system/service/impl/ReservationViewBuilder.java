@@ -208,6 +208,15 @@ public class ReservationViewBuilder {
 	 */
 	public List<DtoReservationSummary> buildSummaries(UserAccount user, List<Reservation> reservations,
 			Map<String, List<Flight>> flightsByPnr) {
+		return buildSummaries(Map.of(user.getUserId(), user), reservations, flightsByPnr);
+	}
+
+	/**
+	 * Rows of bookings that may belong to several users (the admin lists). usersById holds the
+	 * account of every booking, loaded as real entities (not lazy proxies), for the same reason as above.
+	 */
+	public List<DtoReservationSummary> buildSummaries(Map<Long, UserAccount> usersById, List<Reservation> reservations,
+			Map<String, List<Flight>> flightsByPnr) {
 		if (reservations.isEmpty()) {
 			return List.of();
 		}
@@ -224,15 +233,21 @@ public class ReservationViewBuilder {
 				refunds.merge(p.getReservation().getPnr(), p.getAmount(), BigDecimal::add);
 			}
 		}
-		// Miles: the account holder's own boarded tickets, for loyalty members only
+		// Miles: the account holder's own boarded tickets, for loyalty members only.
+		// getUserId() on a lazy user proxy does not load it.
+		Map<String, Long> memberHolderByPnr = new HashMap<>();
+		for (Reservation r : reservations) {
+			if (usersById.get(r.getUser().getUserId()) instanceof LoyaltyAccount member && member.getPassenger() != null) {
+				memberHolderByPnr.put(r.getPnr(), member.getPassenger().getPassengerId());
+			}
+		}
 		Map<String, Integer> miles = new HashMap<>();
-		if (user instanceof LoyaltyAccount member && member.getPassenger() != null) {
-			Long holderId = member.getPassenger().getPassengerId();
-			for (Ticket t : ticketRepository.findForReservations(pnrs)) {
+		if (!memberHolderByPnr.isEmpty()) {
+			for (Ticket t : ticketRepository.findForReservations(memberHolderByPnr.keySet())) {
+				String pnr = t.getPassengerReservation().getId().getPnr();
 				if (t.getStatus() == TicketStatus.BOARDED
-						&& t.getPassengerReservation().getId().getPassengerId().equals(holderId)) {
-					miles.merge(t.getPassengerReservation().getId().getPnr(),
-							t.getFlight().getRoute().getDistanceMiles(), Integer::sum);
+						&& t.getPassengerReservation().getId().getPassengerId().equals(memberHolderByPnr.get(pnr))) {
+					miles.merge(pnr, t.getFlight().getRoute().getDistanceMiles(), Integer::sum);
 				}
 			}
 		}

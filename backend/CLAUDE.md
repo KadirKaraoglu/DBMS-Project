@@ -128,6 +128,9 @@ Building blocks the remaining features should reuse:
 - `ReservationViewBuilder.buildDetail(reservation)`: the booking JSON of `GET /reservations/{pnr}`. Admin booking screens return the same, plus the email.
 - `ReservationViewBuilder.isCheckInOpen(...)`, `checkInOpensAt(...)`, `checkInClosesAt(...)`: the check-in window for F7.
 - `AppProperties.loyalty().discountFor(tier)`: the extras discount.
+- `ReservationViewBuilder.buildSummaries(Map<Long, UserAccount>, ...)`: My Trips rows for bookings of several users at once (the admin lists use it).
+- `IFlightCrewAssignmentRepository`: a flight's crew (`findForFlight`) and whether its crew is busy elsewhere (`crewBusy`). `AdminFlightServiceImpl.boardingBlockers` holds the `BOARDING` crew rule; F12 reuses both.
+- `IFlightRepository.aircraftBusy(...)`: whether an aircraft is on an overlapping flight.
 - `HoldExpiryJob`: cancels unpaid bookings after the hold time (every 30 seconds).
 
 ## Project status (2026-11-11)
@@ -136,8 +139,8 @@ Delivery is about **2026-11-30**, so less than three weeks are left. Task detail
 
 ### Where we are
 
-- **Done:** requirements analysis, the database schema (`V1`, 25 tables), every entity, the API contract and shared API structure, seed data part 1 (`V2`), seed data part 2 (`V3`), and features F1-F8 with 21 endpoints. The logo and the screen mockups on the design canvas are approved.
-- **Not started:** the frontend (no page yet), the admin side, the SQL test work, application tests, the security evaluation and **the whole report**.
+- **Done:** requirements analysis, the database schema (`V1`, 25 tables), every entity, the API contract and shared API structure, seed data part 1 (`V2`), seed data part 2 (`V3`), and features F1-F9 with 48 endpoints. The logo and the screen mockups on the design canvas are approved.
+- **Not started:** the frontend (no page yet), admin crew (F12), loyalty (F11), Google sign-in (F10), the report views (`V4`), the SQL test work, application tests, the security evaluation and **the whole report**.
 
 ### How much is left, by grade
 
@@ -145,7 +148,7 @@ Delivery is about **2026-11-30**, so less than three weeks are left. Task detail
 |---|---|---|---|
 | Design and report: Introduction, User Requirements, ERD, Relational Schemas, Future Work, Conclusion, Work Distribution | 55% | The ERD and the schema exist as files | Every report section is still to write (R1-R6). This is the largest part of the grade. |
 | SQL: SQL Implementation, SQL Test | 20% | Schema (`V1`), seed data (`V2`, `V3`) | `V4` views, 10 scenario files, the database diagram compared with the ERD |
-| Application, tests, security | 25% | 21 of 58 endpoints: customer booking, check-in and bags | 37 endpoints (3 customer: loyalty, Google; 34 admin), every frontend page, application tests, security evaluation |
+| Application, tests, security | 25% | 48 of 58 endpoints: everything except loyalty, Google sign-in and admin crew | 10 endpoints (3 customer: loyalty, Google; 7 admin crew), every frontend page, application tests, security evaluation |
 
 ### Who does what
 
