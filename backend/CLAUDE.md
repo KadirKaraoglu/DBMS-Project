@@ -167,7 +167,7 @@ The work is split into four parts. Each part has one owner; the report is writte
 6. S4 report views (`V4`): `v_flight_load`, `v_daily_revenue`, `v_popular_routes`; the dashboard can read them.
 
 **Backend part 2: loyalty, Google sign-in, SQL test, tests and security**
-1. F11 loyalty: `POST /me/loyalty`, `GET /me/loyalty/flights`, and a method that gives miles and raises the tier when a ticket becomes `BOARDED`. Part 1 calls this method from the `DEPARTED` status change; agree on its name early.
+1. F11 loyalty: `POST /me/loyalty`, `GET /me/loyalty/flights`, and the method that gives miles and raises the tier when a ticket becomes `BOARDED`. Agreed name: `ILoyaltyService.creditMiles(List<Ticket> boardedTickets)` (the interface already exists in `service/`, with its rules in the Javadoc). F11 writes `LoyaltyServiceImpl`; part 1 calls it from the `DEPARTED` status change.
 2. F10 Google sign-in: `POST /auth/google` (ID token check with `google-api-client`, already in `pom.xml`).
 3. S2 SQL scenarios: 10 files under `sql/scenarios/`, each with inserts, queries and the expected result, run in MySQL Workbench with screenshots for the report.
 4. S3 database diagram: reverse engineer from `localhost:3307` in Workbench and compare it with the ERD.

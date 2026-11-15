@@ -592,7 +592,7 @@ Errors: `409 AIRCRAFT_BUSY` (the aircraft is on an overlapping flight), `409 FLI
 
 - `DELAYED` needs the new times. `dep_date` never changes.
 - `BOARDING` needs a captain, a first officer and at least one cabin crew member (`409 CREW_INCOMPLETE`).
-- `DEPARTED` turns checked-in tickets into `BOARDED` and gives miles to members.
+- `DEPARTED` turns checked-in tickets into `BOARDED` and gives miles to members. Backend hand-off between F9 and F11: the status change calls `ILoyaltyService.creditMiles(List<Ticket> boardedTickets)` once per flight, in the same transaction (the interface is in `service/`, its implementation comes with F11; until then no miles are given).
 - `CANCELLED` cancels and refunds every booking on the flight and emails the account holders.
 - Allowed order: `SCHEDULED` or `DELAYED` → `BOARDING` → `DEPARTED` → `ARRIVED`; `CANCELLED` from `SCHEDULED`, `DELAYED` or `BOARDING`. Anything else is `409 INVALID_STATUS_CHANGE`.
 
