@@ -2,6 +2,7 @@ package com.dbmsproject.airline_reservation_system.repository;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -32,4 +33,19 @@ public interface IFlightCrewAssignmentRepository extends JpaRepository<FlightCre
 			and not (other.id.flightId.flightNo = :flightNo and other.id.flightId.depDate = :depDate)
 			and f.status <> :cancelled and f.departureTime < :arr and :dep < f.arrivalTime""")
 	boolean crewBusy(String flightNo, LocalDate depDate, LocalDateTime dep, LocalDateTime arr, FlightStatus cancelled);
+
+	// Everyone who is on some flight between dep and arr (this flight's own crew included).
+	// Cancelled flights do not count.
+	@Query("""
+			select distinct a.id.employeeId from FlightCrewAssignment a join a.flight f
+			where f.status <> :cancelled and f.departureTime < :arr and :dep < f.arrivalTime""")
+	List<Long> findBusyEmployees(LocalDateTime dep, LocalDateTime arr, FlightStatus cancelled);
+
+	// One person's assignments on flights in the given statuses, with the flight and its aircraft type
+	@Query("""
+			select a from FlightCrewAssignment a
+			join fetch a.flight f join fetch f.aircraft ac join fetch ac.aircraftType
+			where a.id.employeeId = :employeeId and f.status in :statuses
+			order by f.departureTime""")
+	List<FlightCrewAssignment> findForEmployee(Long employeeId, Collection<FlightStatus> statuses);
 }

@@ -85,9 +85,9 @@ Every error has the same shape:
 | `GET, POST /admin/flights` | admin | ready |
 | `GET, PUT /admin/flights/{flightNo}/{depDate}` | admin | ready |
 | `POST /admin/flights/{flightNo}/{depDate}/status` | admin | ready |
-| `GET /admin/flights/{flightNo}/{depDate}/available-crew` | admin | planned |
-| `POST /admin/flights/{flightNo}/{depDate}/crew`, `DELETE .../crew/{employeeId}` | admin | planned |
-| `GET, POST /admin/crew`, `PUT, DELETE /admin/crew/{employeeId}` | admin | planned |
+| `GET /admin/flights/{flightNo}/{depDate}/available-crew` | admin | ready |
+| `POST /admin/flights/{flightNo}/{depDate}/crew`, `DELETE .../crew/{employeeId}` | admin | ready |
+| `GET, POST /admin/crew`, `PUT, DELETE /admin/crew/{employeeId}` | admin | ready |
 | `GET, POST /admin/extra-services`, `PUT, DELETE /admin/extra-services/{code}` | admin | ready |
 | `GET /admin/reservations` | admin | ready |
 | `GET /admin/reservations/{pnr}` | admin | ready |
@@ -604,7 +604,7 @@ Returns `201` and the flight detail with status `SCHEDULED`. The route of `fligh
 
 Returns the flight detail.
 
-### Crew · admin · planned
+### Crew · admin · ready
 
 ```json
 {
@@ -621,11 +621,17 @@ Returns the flight detail.
 
 `kind` is `PILOT` (with `licenseNo`, `rank` `CAPTAIN` or `FIRST_OFFICER`, `qualifiedTypes`) or `CABIN_CREW` (with `position` `PURSER` or `FLIGHT_ATTENDANT`). `GET /admin/crew`, `POST /admin/crew`, `PUT /admin/crew/{employeeId}`, `DELETE /admin/crew/{employeeId}`.
 
+- The list is sorted by last name. Pilot fields are `null` for cabin crew and the other way round. `employeeId` is generated; `POST` returns `201`.
+- A pilot needs `licenseNo` (unique, stored in upper case: `409 ALREADY_EXISTS`), `rank` and at least one aircraft type; cabin crew needs `position` (field errors otherwise).
+- `PUT` takes the same body; `kind` cannot change (a field error). A change that would break an assignment on a flight that has not landed (new rank, a type removed, new position) returns `409 IN_USE` naming the flight.
+- `DELETE` returns `204`, or `409 IN_USE` while the person is on a flight that has not landed. Assignments on landed or cancelled flights are deleted with the person.
+
 Assignments:
 
-- `GET /admin/flights/{flightNo}/{depDate}/available-crew?dutyRole=FIRST_OFFICER` lists crew who fit: matching rank or position, qualified on the aircraft type, not on an overlapping flight.
-- `POST /admin/flights/{flightNo}/{depDate}/crew` with `{ "employeeId": 7, "dutyRole": "FIRST_OFFICER" }`. `dutyRole`: `CAPTAIN`, `FIRST_OFFICER`, `PURSER`, `FLIGHT_ATTENDANT`. Errors: `409 NOT_QUALIFIED`, `409 CREW_BUSY`, `409 ROLE_MISMATCH`.
-- `DELETE /admin/flights/{flightNo}/{depDate}/crew/{employeeId}` returns `204`.
+- `GET /admin/flights/{flightNo}/{depDate}/available-crew?dutyRole=FIRST_OFFICER` lists crew who fit: matching rank or position, qualified on the aircraft type, not on an overlapping flight (cancelled flights do not count; people already on this flight are left out). `dutyRole` is required. Same objects as `GET /admin/crew`.
+- `POST /admin/flights/{flightNo}/{depDate}/crew` with `{ "employeeId": 7, "dutyRole": "FIRST_OFFICER" }`. `dutyRole`: `CAPTAIN`, `FIRST_OFFICER`, `PURSER`, `FLIGHT_ATTENDANT`. Returns `201` and the flight detail (crew and `boardingBlockers` updated). A pilot flies as their rank, cabin crew as their position. A flight has one captain and one first officer at most; cabin crew has no limit. Errors: `409 NOT_QUALIFIED`, `409 CREW_BUSY`, `409 ROLE_MISMATCH`, `409 ROLE_TAKEN` (the flight already has a captain or first officer), `409 ALREADY_ASSIGNED`, `404` (unknown person or flight).
+- `DELETE /admin/flights/{flightNo}/{depDate}/crew/{employeeId}` returns `204`, or `404` when the person is not on the flight.
+- The crew of a flight changes only while it is `SCHEDULED` or `DELAYED`; from `BOARDING` on, both calls return `409 FLIGHT_NOT_EDITABLE`.
 
 ### Extra services · admin · ready
 
