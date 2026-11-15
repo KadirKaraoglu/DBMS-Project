@@ -75,8 +75,8 @@ Every error has the same shape:
 | `POST /reservations/{pnr}/cancel` | customer | ready |
 | `POST /tickets/{ticketNo}/check-in` | customer | ready |
 | `PUT /tickets/{ticketNo}/seat` | customer | ready |
-| `POST /tickets/{ticketNo}/bags` | customer | planned |
-| `DELETE /tickets/{ticketNo}/bags/{tagNo}` | customer | planned |
+| `POST /tickets/{ticketNo}/bags` | customer | ready |
+| `DELETE /tickets/{ticketNo}/bags/{tagNo}` | customer | ready |
 | `GET /admin/dashboard` | admin | planned |
 | `GET, POST /admin/airports`, `PUT, DELETE /admin/airports/{code}` | admin | planned |
 | `GET, POST /admin/routes`, `PUT, DELETE /admin/routes/{flightNo}` | admin | planned |
@@ -462,17 +462,23 @@ No body. Opens 24 hours before departure, closes 1 hour before. Returns the tick
 
 Only while check-in is open (before or after checking in), only within the same cabin. Returns the ticket; the old seat is free again. Errors: `409 SEAT_TAKEN`, `409 DIFFERENT_CABIN`, `409 CHECK_IN_NOT_OPEN`, `409 CHECK_IN_CLOSED`, `409 TICKET_NOT_ACTIVE`, `404` when the seat does not exist on the aircraft, `400 VALIDATION_FAILED`.
 
-### `POST /tickets/{ticketNo}/bags` · customer · planned
+### `POST /tickets/{ticketNo}/bags` · customer · ready
 
 ```json
 { "bagType": "SUITCASE", "weightKg": 18.5 }
 ```
 
-`bagType`: `SUITCASE`, `DUFFEL_BAG`, `SPORTS_EQUIPMENT`, `OTHER`. Only for a checked-in ticket while check-in is open. Returns `201` and the bag with its generated `tagNo`. Errors: `409 BAG_ALLOWANCE_EXCEEDED`, `409 BAG_TOO_HEAVY` (over 23 kg), `409 NOT_CHECKED_IN`, `409 CHECK_IN_CLOSED`.
+`bagType`: `SUITCASE`, `DUFFEL_BAG`, `SPORTS_EQUIPMENT`, `OTHER`. `weightKg` above 0 with at most 2 decimals. Only for a checked-in ticket while check-in is open. Returns `201` and the bag with its generated `tagNo` (`SH` + 8 characters):
 
-### `DELETE /tickets/{ticketNo}/bags/{tagNo}` · customer · planned
+```json
+{ "tagNo": "SH4K9X2M7Q", "bagType": "SUITCASE", "weightKg": 18.50 }
+```
 
-Removes a bag while check-in is open. Returns `204`.
+The allowance is `bagAllowance` of the ticket: 1 free bag + one per "Extra checked bag" bought. Errors: `409 BAG_ALLOWANCE_EXCEEDED`, `409 BAG_TOO_HEAVY` (over 23 kg), `409 NOT_CHECKED_IN`, `409 CHECK_IN_CLOSED`, `400 VALIDATION_FAILED`, `404` for another user's ticket.
+
+### `DELETE /tickets/{ticketNo}/bags/{tagNo}` · customer · ready
+
+Removes a bag while check-in is open; its place in the allowance is free again. Returns `204`. Errors: `409 CHECK_IN_CLOSED`, `404` when the bag is not on this ticket or the ticket is not the user's.
 
 ---
 
