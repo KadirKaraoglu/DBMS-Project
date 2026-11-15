@@ -34,4 +34,9 @@ public interface IFlightRepository extends JpaRepository<Flight, FlightId> {
 			join fetch f.aircraft ac join fetch ac.aircraftType
 			where f.id.flightNo = :flightNo and f.id.depDate = :depDate""")
 	Optional<Flight> findDetailed(String flightNo, LocalDate depDate);
+
+	// A route or an aircraft with flights cannot be deleted
+	boolean existsById_FlightNo(String flightNo);
+
+	boolean existsByAircraft_RegNo(String regNo);
 }

@@ -78,17 +78,17 @@ Every error has the same shape:
 | `POST /tickets/{ticketNo}/bags` | customer | ready |
 | `DELETE /tickets/{ticketNo}/bags/{tagNo}` | customer | ready |
 | `GET /admin/dashboard` | admin | planned |
-| `GET, POST /admin/airports`, `PUT, DELETE /admin/airports/{code}` | admin | planned |
-| `GET, POST /admin/routes`, `PUT, DELETE /admin/routes/{flightNo}` | admin | planned |
-| `GET /admin/aircraft-types` | admin | planned |
-| `GET, POST /admin/aircraft`, `PUT, DELETE /admin/aircraft/{regNo}` | admin | planned |
+| `GET, POST /admin/airports`, `PUT, DELETE /admin/airports/{code}` | admin | ready |
+| `GET, POST /admin/routes`, `PUT, DELETE /admin/routes/{flightNo}` | admin | ready |
+| `GET /admin/aircraft-types` | admin | ready |
+| `GET, POST /admin/aircraft`, `PUT, DELETE /admin/aircraft/{regNo}` | admin | ready |
 | `GET, POST /admin/flights` | admin | planned |
 | `GET, PUT /admin/flights/{flightNo}/{depDate}` | admin | planned |
 | `POST /admin/flights/{flightNo}/{depDate}/status` | admin | planned |
 | `GET /admin/flights/{flightNo}/{depDate}/available-crew` | admin | planned |
 | `POST /admin/flights/{flightNo}/{depDate}/crew`, `DELETE .../crew/{employeeId}` | admin | planned |
 | `GET, POST /admin/crew`, `PUT, DELETE /admin/crew/{employeeId}` | admin | planned |
-| `GET, POST /admin/extra-services`, `PUT, DELETE /admin/extra-services/{code}` | admin | planned |
+| `GET, POST /admin/extra-services`, `PUT, DELETE /admin/extra-services/{code}` | admin | ready |
 | `GET /admin/reservations` | admin | planned |
 | `GET /admin/reservations/{pnr}` | admin | planned |
 | `POST /admin/reservations/{pnr}/cancel` | admin | planned |
@@ -484,7 +484,9 @@ Removes a bag while check-in is open; its place in the allowance is free again. 
 
 ## Admin
 
-All admin endpoints need a token with role `ADMIN`. Deleting a row that other records still use returns `409 IN_USE` with a readable message ("Routes still use this airport.").
+All admin endpoints need a token with role `ADMIN` (a customer gets `403`). Deleting a row that other records still use returns `409 IN_USE` with a readable message ("Routes still use this airport.").
+
+For airports, routes, aircraft and extra services: codes are stored in upper case (`msy` becomes `MSY`). `POST` returns `201` and the new row; creating a code that exists returns `409 ALREADY_EXISTS`. On `PUT` the code comes from the path and cannot change (a code in the body is ignored); an unknown code returns `404`. `DELETE` returns `204`. A reference to a missing airport or aircraft type is a field error (`400 VALIDATION_FAILED`).
 
 ### `GET /admin/dashboard` · admin · planned
 
@@ -508,22 +510,22 @@ All admin endpoints need a token with role `ADMIN`. Deleting a row that other re
 
 Revenue counts successful payments minus refunds.
 
-### Airports · admin · planned
+### Airports · admin · ready
 
 - `GET /admin/airports` returns the same objects as `GET /airports`.
 - `POST /admin/airports` with `{ "code": "MSY", "name": "Louis Armstrong New Orleans International", "city": "New Orleans", "country": "United States" }`, returns `201`.
 - `PUT /admin/airports/{code}` with the same body (the code cannot change).
 - `DELETE /admin/airports/{code}` returns `204` or `409 IN_USE`.
 
-### Routes · admin · planned
+### Routes · admin · ready
 
 ```json
 { "flightNo": "SH233", "from": "DFW", "to": "LAX", "distanceMiles": 1235 }
 ```
 
-`GET /admin/routes`, `POST /admin/routes`, `PUT /admin/routes/{flightNo}`, `DELETE /admin/routes/{flightNo}`. `from` and `to` must differ. A flight number is one route in one direction.
+`GET /admin/routes`, `POST /admin/routes`, `PUT /admin/routes/{flightNo}`, `DELETE /admin/routes/{flightNo}`. `from` and `to` must differ. A flight number is one route in one direction: 2 letters and up to 4 digits. Once a route has flights, only its distance can change (`409 IN_USE`); it cannot be deleted while it has flights.
 
-### Aircraft · admin · planned
+### Aircraft · admin · ready
 
 `GET /admin/aircraft-types` (read-only; types and seat maps come from the test data):
 
@@ -537,7 +539,7 @@ Aircraft:
 { "regNo": "N301SH", "typeCode": "A320", "inServiceSince": "2019-04-12" }
 ```
 
-`GET /admin/aircraft`, `POST /admin/aircraft`, `PUT /admin/aircraft/{regNo}`, `DELETE /admin/aircraft/{regNo}`.
+`GET /admin/aircraft`, `POST /admin/aircraft`, `PUT /admin/aircraft/{regNo}`, `DELETE /admin/aircraft/{regNo}`. `inServiceSince` cannot be in the future. Once an aircraft has flights, its type cannot change (the seat map comes from the type) and it cannot be deleted (`409 IN_USE`).
 
 ### Flights · admin · planned
 
@@ -621,13 +623,13 @@ Assignments:
 - `POST /admin/flights/{flightNo}/{depDate}/crew` with `{ "employeeId": 7, "dutyRole": "FIRST_OFFICER" }`. `dutyRole`: `CAPTAIN`, `FIRST_OFFICER`, `PURSER`, `FLIGHT_ATTENDANT`. Errors: `409 NOT_QUALIFIED`, `409 CREW_BUSY`, `409 ROLE_MISMATCH`.
 - `DELETE /admin/flights/{flightNo}/{depDate}/crew/{employeeId}` returns `204`.
 
-### Extra services · admin · planned
+### Extra services · admin · ready
 
 ```json
 { "code": "MEAL", "name": "Meal", "unitPrice": 15.00 }
 ```
 
-`GET /admin/extra-services`, `POST /admin/extra-services`, `PUT /admin/extra-services/{code}`, `DELETE /admin/extra-services/{code}`. A price change never affects tickets already sold.
+`GET /admin/extra-services`, `POST /admin/extra-services`, `PUT /admin/extra-services/{code}`, `DELETE /admin/extra-services/{code}`. A price change never affects tickets already sold. A service that was ever sold cannot be deleted (`409 IN_USE`).
 
 ### Reservations · admin · planned
 

@@ -17,4 +17,7 @@ public interface ITicketExtraServiceRepository extends JpaRepository<TicketExtra
 			where e.ticket.passengerReservation.id.pnr = :pnr
 			order by es.serviceCode""")
 	List<TicketExtraService> findForReservation(String pnr);
+
+	// An extra service that was ever sold cannot be deleted
+	boolean existsByExtraService_ServiceCode(String serviceCode);
 }

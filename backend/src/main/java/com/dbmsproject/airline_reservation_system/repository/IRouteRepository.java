@@ -24,4 +24,11 @@ public interface IRouteRepository extends JpaRepository<Route, String> {
 			order by count(t) desc, min(r.flightNo)
 			limit 4""")
 	List<DtoPopularRoute> findPopular(TicketStatus cancelled);
+
+	@Query("select r from Route r join fetch r.departureAirport join fetch r.arrivalAirport order by r.flightNo")
+	List<Route> findAllWithAirports();
+
+	// Is the airport the start or the end of any route? (it cannot be deleted then)
+	@Query("select count(r) > 0 from Route r where r.departureAirport.airportCode = :code or r.arrivalAirport.airportCode = :code")
+	boolean usesAirport(String code);
 }
