@@ -73,8 +73,8 @@ Every error has the same shape:
 | `GET /reservations/{pnr}` | customer | ready |
 | `POST /reservations/{pnr}/payments` | customer | ready |
 | `POST /reservations/{pnr}/cancel` | customer | ready |
-| `POST /tickets/{ticketNo}/check-in` | customer | planned |
-| `PUT /tickets/{ticketNo}/seat` | customer | planned |
+| `POST /tickets/{ticketNo}/check-in` | customer | ready |
+| `PUT /tickets/{ticketNo}/seat` | customer | ready |
 | `POST /tickets/{ticketNo}/bags` | customer | planned |
 | `DELETE /tickets/{ticketNo}/bags/{tagNo}` | customer | planned |
 | `GET /admin/dashboard` | admin | planned |
@@ -450,17 +450,17 @@ No body. `PENDING`: cancelled right away, seats released, nothing to refund ("Re
 
 ## Check-in and baggage
 
-### `POST /tickets/{ticketNo}/check-in` · customer · planned
+### `POST /tickets/{ticketNo}/check-in` · customer · ready
 
-No body. Opens 24 hours before departure, closes 1 hour before. Returns the ticket (same shape as in the reservation detail) with status `CHECKED_IN`. Errors: `409 CHECK_IN_NOT_OPEN`, `409 CHECK_IN_CLOSED`, `409 TICKET_NOT_ACTIVE`.
+No body. Opens 24 hours before departure, closes 1 hour before. Returns the ticket (same shape as in the reservation detail) with status `CHECKED_IN` and `checkInTime`. Checking in a ticket that is already checked in changes nothing and returns it again. Errors: `409 CHECK_IN_NOT_OPEN` (`message` says when it opens), `409 CHECK_IN_CLOSED` (less than 1 hour to departure, or the flight has departed), `409 TICKET_NOT_ACTIVE` (cancelled or boarded ticket, or the booking is not paid yet), `404` for another user's ticket.
 
-### `PUT /tickets/{ticketNo}/seat` · customer · planned
+### `PUT /tickets/{ticketNo}/seat` · customer · ready
 
 ```json
 { "row": 15, "letter": "A" }
 ```
 
-Only while check-in is open, only within the same cabin. Returns the ticket. Errors: `409 SEAT_TAKEN`, `409 DIFFERENT_CABIN`, `409 CHECK_IN_NOT_OPEN`, `409 CHECK_IN_CLOSED`.
+Only while check-in is open (before or after checking in), only within the same cabin. Returns the ticket; the old seat is free again. Errors: `409 SEAT_TAKEN`, `409 DIFFERENT_CABIN`, `409 CHECK_IN_NOT_OPEN`, `409 CHECK_IN_CLOSED`, `409 TICKET_NOT_ACTIVE`, `404` when the seat does not exist on the aircraft, `400 VALIDATION_FAILED`.
 
 ### `POST /tickets/{ticketNo}/bags` · customer · planned
 

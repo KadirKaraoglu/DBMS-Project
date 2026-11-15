@@ -3,13 +3,17 @@ package com.dbmsproject.airline_reservation_system.repository;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import com.dbmsproject.airline_reservation_system.entities.Ticket;
 import com.dbmsproject.airline_reservation_system.entities.TicketStatus;
+
+import jakarta.persistence.LockModeType;
 
 @Repository
 public interface ITicketRepository extends JpaRepository<Ticket, String> {
@@ -42,4 +46,19 @@ public interface ITicketRepository extends JpaRepository<Ticket, String> {
 			where pr.id.pnr in :pnrs
 			order by f.departureTime, t.ticketNo""")
 	List<Ticket> findForReservations(Collection<String> pnrs);
+
+	// One ticket of the user's own bookings, locked until the transaction ends
+	// (two clicks on Check in cannot both go through). Another user's ticket is simply not found.
+	@Lock(LockModeType.PESSIMISTIC_WRITE)
+	@Query("""
+			select t from Ticket t
+			where t.ticketNo = :ticketNo and t.passengerReservation.reservation.user.userId = :userId""")
+	Optional<Ticket> findOwnForUpdate(String ticketNo, Long userId);
+
+	// Is this seat held by an active ticket on the flight? Same columns as uk_ticket_seat.
+	@Query("""
+			select count(t) > 0 from Ticket t
+			where t.flight.id.flightNo = :flightNo and t.flight.id.depDate = :depDate
+			and t.seat.id.rowNo = :rowNo and t.seat.id.colLetter = :colLetter and t.status <> :cancelled""")
+	boolean isSeatTaken(String flightNo, LocalDate depDate, Integer rowNo, String colLetter, TicketStatus cancelled);
 }
