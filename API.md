@@ -82,9 +82,9 @@ Every error has the same shape:
 | `GET, POST /admin/routes`, `PUT, DELETE /admin/routes/{flightNo}` | admin | ready |
 | `GET /admin/aircraft-types` | admin | ready |
 | `GET, POST /admin/aircraft`, `PUT, DELETE /admin/aircraft/{regNo}` | admin | ready |
-| `GET, POST /admin/flights` | admin | planned |
-| `GET, PUT /admin/flights/{flightNo}/{depDate}` | admin | planned |
-| `POST /admin/flights/{flightNo}/{depDate}/status` | admin | planned |
+| `GET, POST /admin/flights` | admin | ready |
+| `GET, PUT /admin/flights/{flightNo}/{depDate}` | admin | ready |
+| `POST /admin/flights/{flightNo}/{depDate}/status` | admin | ready |
 | `GET /admin/flights/{flightNo}/{depDate}/available-crew` | admin | planned |
 | `POST /admin/flights/{flightNo}/{depDate}/crew`, `DELETE .../crew/{employeeId}` | admin | planned |
 | `GET, POST /admin/crew`, `PUT, DELETE /admin/crew/{employeeId}` | admin | planned |
@@ -541,9 +541,13 @@ Aircraft:
 
 `GET /admin/aircraft`, `POST /admin/aircraft`, `PUT /admin/aircraft/{regNo}`, `DELETE /admin/aircraft/{regNo}`. `inServiceSince` cannot be in the future. Once an aircraft has flights, its type cannot change (the seat map comes from the type) and it cannot be deleted (`409 IN_USE`).
 
-### Flights · admin · planned
+### Flights · admin · ready
 
-`GET /admin/flights?date=2026-11-10&flightNo=SH1&status=DELAYED` (all parameters optional) returns rows like `todayFlights` in the dashboard.
+`GET /admin/flights?date=2026-11-10&flightNo=SH1&status=DELAYED` (all parameters optional) returns rows like `todayFlights` in the dashboard, plus `depDate` (needed to open the detail), in departure order. `flightNo` matches the start of the number (`SH1` finds `SH101`-`SH122`). With no parameter at all, today's flights. `seatsSold` counts tickets that are not cancelled; `seatsTotal` is every seat of the aircraft type.
+
+```json
+[ { "flightNo": "SH117", "depDate": "2026-11-15", "from": "DFW", "to": "SEA", "departureTime": "2026-11-15T06:00:00", "status": "SCHEDULED", "seatsSold": 2, "seatsTotal": 162, "loadPercent": 1 } ]
+```
 
 `POST /admin/flights`:
 
@@ -558,7 +562,7 @@ Aircraft:
 }
 ```
 
-Errors: `409 AIRCRAFT_BUSY` (the aircraft is on an overlapping flight), `409 FLIGHT_EXISTS`.
+Returns `201` and the flight detail with status `SCHEDULED`. The route of `flightNo` must exist; `departureTime` must be on `depDate` and in the future, `arrivalTime` after it. `fares` needs at least one cabin of the aircraft type, each once; a cabin without a fare is not sold on this flight. Errors: `409 AIRCRAFT_BUSY` (the aircraft is on an overlapping flight; cancelled flights do not count), `409 FLIGHT_EXISTS`, `400 VALIDATION_FAILED` (field errors on `flightNo`, `departureTime`, `arrivalTime`, `regNo`, `fares`).
 
 `GET /admin/flights/{flightNo}/{depDate}`:
 
@@ -582,9 +586,9 @@ Errors: `409 AIRCRAFT_BUSY` (the aircraft is on an overlapping flight), `409 FLI
 }
 ```
 
-`boardingBlockers` is empty when the flight may go to `BOARDING`.
+`boardingBlockers` is empty when the flight may go to `BOARDING`. `cabins` lists every cabin of the aircraft type; `fare` is `null` for a cabin that is not sold on this flight. `manifest` has the tickets that are not cancelled, by seat. Unknown flight: `404`.
 
-`PUT /admin/flights/{flightNo}/{depDate}` takes `departureTime`, `arrivalTime`, `regNo` and `fares` (same as create). Once tickets are sold, `regNo` can only change to an aircraft of the same type (`409 DIFFERENT_AIRCRAFT_TYPE`).
+`PUT /admin/flights/{flightNo}/{depDate}` takes `departureTime`, `arrivalTime`, `regNo` and `fares` (same as create, same time rules). Once tickets are sold, `regNo` can only change to an aircraft of the same type (`409 DIFFERENT_AIRCRAFT_TYPE`). `fares` replaces the fares: listed cabins get the new fare, cabins left out stop selling; tickets already sold keep their price. Only `SCHEDULED` and `DELAYED` flights can be edited (`409 FLIGHT_NOT_EDITABLE`). Also `409 AIRCRAFT_BUSY`, and `409 CREW_BUSY` when an assigned crew member is on another flight at the new times. No email is sent; use `DELAYED` to tell passengers.
 
 `POST /admin/flights/{flightNo}/{depDate}/status`:
 
@@ -592,10 +596,10 @@ Errors: `409 AIRCRAFT_BUSY` (the aircraft is on an overlapping flight), `409 FLI
 { "status": "DELAYED", "departureTime": "2026-11-10T11:05:00", "arrivalTime": "2026-11-10T14:30:00" }
 ```
 
-- `DELAYED` needs the new times. `dep_date` never changes.
+- `DELAYED` needs the new times, later than the current departure (field errors otherwise); allowed again on a delayed flight. `dep_date` never changes, even when the delay passes midnight. `409 AIRCRAFT_BUSY` or `409 CREW_BUSY` when the new times overlap another flight of the aircraft or crew. Every booking on the flight that is not cancelled gets the delay email.
 - `BOARDING` needs a captain, a first officer and at least one cabin crew member (`409 CREW_INCOMPLETE`).
-- `DEPARTED` turns checked-in tickets into `BOARDED` and gives miles to members. Backend hand-off between F9 and F11: the status change calls `ILoyaltyService.creditMiles(List<Ticket> boardedTickets)` once per flight, in the same transaction (the interface is in `service/`, its implementation comes with F11; until then no miles are given).
-- `CANCELLED` cancels and refunds every booking on the flight and emails the account holders.
+- `DEPARTED` turns checked-in tickets into `BOARDED` and gives miles to members. Tickets that were not checked in stay `ISSUED` (no-show). Backend hand-off between F9 and F11: the status change calls `ILoyaltyService.creditMiles(List<Ticket> boardedTickets)` once per flight, in the same transaction (the interface is in `service/`, its implementation comes with F11; until then no miles are given).
+- `CANCELLED` cancels every booking on the flight (the whole booking, so a round trip loses both flights), refunds successful payments, frees the seats and emails the account holders, unpaid bookings included.
 - Allowed order: `SCHEDULED` or `DELAYED` → `BOARDING` → `DEPARTED` → `ARRIVED`; `CANCELLED` from `SCHEDULED`, `DELAYED` or `BOARDING`. Anything else is `409 INVALID_STATUS_CHANGE`.
 
 Returns the flight detail.

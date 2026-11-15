@@ -61,4 +61,25 @@ public interface ITicketRepository extends JpaRepository<Ticket, String> {
 			where t.flight.id.flightNo = :flightNo and t.flight.id.depDate = :depDate
 			and t.seat.id.rowNo = :rowNo and t.seat.id.colLetter = :colLetter and t.status <> :cancelled""")
 	boolean isSeatTaken(String flightNo, LocalDate depDate, Integer rowNo, String colLetter, TicketStatus cancelled);
+
+	// [flightNo, depDate, cabinCode, tickets] of active tickets for flights between two dates
+	@Query("""
+			select t.flight.id.flightNo, t.flight.id.depDate, s.cabinClass.cabinCode, count(t) from Ticket t join t.seat s
+			where t.flight.id.depDate between :fromDate and :toDate and t.status <> :cancelled
+			group by t.flight.id.flightNo, t.flight.id.depDate, s.cabinClass.cabinCode""")
+	List<Object[]> countSoldByFlightAndCabin(LocalDate fromDate, LocalDate toDate, TicketStatus cancelled);
+
+	// Passenger list of a flight, by seat
+	@Query("""
+			select t from Ticket t
+			join fetch t.passengerReservation pr join fetch pr.passenger
+			join fetch t.seat s join fetch s.cabinClass
+			where t.flight.id.flightNo = :flightNo and t.flight.id.depDate = :depDate and t.status <> :cancelled
+			order by s.id.rowNo, s.id.colLetter""")
+	List<Ticket> findManifest(String flightNo, LocalDate depDate, TicketStatus cancelled);
+
+	@Query("""
+			select t from Ticket t join fetch t.passengerReservation pr join fetch pr.reservation
+			where t.flight.id.flightNo = :flightNo and t.flight.id.depDate = :depDate and t.status = :status""")
+	List<Ticket> findByFlightAndStatus(String flightNo, LocalDate depDate, TicketStatus status);
 }
