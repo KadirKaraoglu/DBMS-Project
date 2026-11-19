@@ -142,14 +142,15 @@ Delivery is about **2026-11-30**, so less than two weeks are left. Task details 
 ### Where we are
 
 - **Done:** requirements analysis, the database schema (`V1`, 25 tables), every entity, the API contract and shared API structure, seed data part 1 (`V2`), seed data part 2 (`V3`), report views (`V4`), and features F1-F12: all 58 endpoints in `API.md` are ready. The logo and the screen mockups on the design canvas are approved.
-- **Not started:** the frontend (it can start now), the SQL test work, application tests, the security evaluation and **the whole report**.
+- **Also done:** the 10 SQL test scenarios (S2, `../sql/scenarios/`).
+- **Not started:** the frontend (it can start now), the database diagram (S3), application tests, the security evaluation and **the whole report**.
 
 ### How much is left, by grade
 
 | Grade group | Weight | Done | Left |
 |---|---|---|---|
 | Design and report: Introduction, User Requirements, ERD, Relational Schemas, Future Work, Conclusion, Work Distribution | 55% | The ERD and the schema exist as files | Every report section is still to write (R1-R6). This is the largest part of the grade. |
-| SQL: SQL Implementation, SQL Test | 20% | Schema (`V1`), seed data (`V2`, `V3`), report views (`V4`) | 10 scenario files, the database diagram compared with the ERD |
+| SQL: SQL Implementation, SQL Test | 20% | Schema (`V1`), seed data (`V2`, `V3`), report views (`V4`), 10 scenario files (`sql/scenarios/`) | Scenario screenshots for the report, the database diagram compared with the ERD |
 | Application, tests, security | 25% | All 58 endpoints | Every frontend page, application tests, security evaluation |
 
 ### Who does what
@@ -174,7 +175,7 @@ The work is split into four parts. Each part has one owner; the report is writte
 **Backend part 2: loyalty, Google sign-in, SQL test, tests and security**
 1. F11 loyalty: `POST /me/loyalty`, `GET /me/loyalty/flights`, and the method that gives miles and raises the tier when a ticket becomes `BOARDED`. Agreed name: `ILoyaltyService.creditMiles(List<Ticket> boardedTickets)` (the interface already exists in `service/`, with its rules in the Javadoc). F11 writes `LoyaltyServiceImpl`; part 1 calls it from the `DEPARTED` status change. **Done.**
 2. F10 Google sign-in: `POST /auth/google` (ID token check with `google-api-client`, already in `pom.xml`). **Done.** Off until `app.google.client-id` is set (README, "Google sign-in").
-3. S2 SQL scenarios: 10 files under `sql/scenarios/`, each with inserts, queries and the expected result, run in MySQL Workbench with screenshots for the report.
+3. S2 SQL scenarios: 10 files under `sql/scenarios/`, each with inserts, queries and the expected result, run in MySQL Workbench with screenshots for the report. **Done** (files and checks); the screenshots are taken for the report. See `../sql/scenarios/README.md`.
 4. S3 database diagram: reverse engineer from `localhost:3307` in Workbench and compare it with the ERD.
 5. Q2 security evaluation: SQL injection, authentication, authorization and password storage tests, with evidence for the report.
 6. Q1 application tests: real end-to-end scenarios with screenshots, including error cases (10 passengers, a taken seat, a failed payment). Done last, once the frontend works.
