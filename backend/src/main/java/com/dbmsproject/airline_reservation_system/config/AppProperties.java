@@ -9,7 +9,8 @@ import com.dbmsproject.airline_reservation_system.entities.LoyaltyTier;
  * Defaults are in application.properties under {@code app.*}; secrets in application-local.properties.
  */
 @ConfigurationProperties(prefix = "app")
-public record AppProperties(String airlineName, Booking booking, Loyalty loyalty, Auth auth, Admin admin, Mail mail) {
+public record AppProperties(String airlineName, Booking booking, Loyalty loyalty, Auth auth, Admin admin, Mail mail,
+		Google google) {
 
 	/**
 	 * @param holdMinutes          how long an unpaid booking holds its seats
@@ -62,5 +63,12 @@ public record AppProperties(String airlineName, Booking booking, Loyalty loyalty
 	 * @param from     sender address (the Gmail account)
 	 */
 	public record Mail(boolean enabled, String from) {
+	}
+
+	/**
+	 * Sign in with Google. The OAuth client ID from Google Cloud Console (type "Web application",
+	 * authorized JavaScript origin http://localhost:5500). Empty: Google sign-in is off.
+	 */
+	public record Google(String clientId) {
 	}
 }

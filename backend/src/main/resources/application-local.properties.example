@@ -13,6 +13,10 @@ app.auth.jwt-secret=
 app.admin.email=admin@example.com
 app.admin.password=AdminPass1
 
+# Sign in with Google: OAuth client ID (Google Cloud Console, type "Web application",
+# authorized JavaScript origin http://localhost:5500). Empty means Google sign-in is off.
+app.google.client-id=
+
 # Gmail SMTP for the demo: set app.mail.enabled=true and use a Gmail app password
 app.mail.enabled=false
 app.mail.from=

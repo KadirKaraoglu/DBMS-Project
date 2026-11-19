@@ -55,13 +55,13 @@ Every error has the same shape:
 |---|---|---|
 | `POST /auth/register` | public | ready |
 | `POST /auth/login` | public | ready |
-| `POST /auth/google` | public | planned |
+| `POST /auth/google` | public | ready |
 | `GET /me` | customer | ready |
 | `PUT /me/passenger` | customer | ready |
 | `PUT /me/password` | customer | ready |
 | `GET /me/passengers` | customer | ready |
-| `POST /me/loyalty` | customer | planned |
-| `GET /me/loyalty/flights` | customer | planned |
+| `POST /me/loyalty` | customer | ready |
+| `GET /me/loyalty/flights` | customer | ready |
 | `GET /airports` | public | ready |
 | `GET /cabin-classes` | public | ready |
 | `GET /extra-services` | public | ready |
@@ -122,13 +122,15 @@ Password: at least 8 characters with at least one letter and one digit. Returns 
 
 The token is valid for 2 hours; there is no refresh. Store it in `sessionStorage`. `role` is `CUSTOMER` or `ADMIN`; send admins to the admin panel. Errors: `401 UNAUTHORIZED` (wrong email or password), `423 ACCOUNT_LOCKED`.
 
-### `POST /auth/google` · public · planned
+### `POST /auth/google` · public · ready
 
 ```json
 { "idToken": "<Google ID token from Google Identity Services>" }
 ```
 
-Same response as login. If an account with the same email exists, the user is signed into it.
+Same response as login. The backend checks the token with Google (signature, expiry, our client ID, verified email). If an account with the same email exists, the user is signed into it, also one made with a password; otherwise a customer account without a password is created (`hasPassword` is `false` in `GET /me`; the user can set one with `PUT /me/password`).
+
+The page needs the same Google client ID as the backend (`app.google.client-id`) to show the Google button. Errors: `VALIDATION_FAILED` (no token), `401 UNAUTHORIZED` (invalid or expired token, or the Google email is not verified), `409 GOOGLE_NOT_CONFIGURED` (no client ID on this server: hide the Google button or show the message).
 
 ### `GET /me` · customer · ready
 
@@ -172,13 +174,19 @@ People the user can add to a booking with one click: the account holder first, t
 ]
 ```
 
-### `POST /me/loyalty` · customer · planned
+### `POST /me/loyalty` · customer · ready
 
-No body. Joins the loyalty program and returns the `loyalty` object of `GET /me`. Errors: `409 PASSENGER_DETAILS_REQUIRED`, `409 ALREADY_MEMBER`.
+No body. Joins the loyalty program and returns `201` with the `loyalty` object of `GET /me`: a new member number (`FF` + 8 digits), the passenger's name as `holderName`, tier `BASIC`, 0 miles. Earlier flights do not earn miles. Errors: `409 PASSENGER_DETAILS_REQUIRED` (fill in `PUT /me/passenger` first), `409 ALREADY_MEMBER`.
 
-### `GET /me/loyalty/flights` · customer · planned
+```json
+{ "memberNo": "FF37036571", "holderName": "Jamie Lee", "tier": "BASIC", "milesBalance": 0, "extrasDiscountPercent": 0 }
+```
 
-Flights that earned miles, newest first.
+Miles are added when the admin sets a flight to `DEPARTED`: the account holder's own checked-in ticket earns the route's distance (tickets of other passengers in the booking do not). The tier rises with the balance (5,000 Silver, 15,000 Gold, 30,000 Platinum) and never drops. Reload `GET /me` to show the new balance.
+
+### `GET /me/loyalty/flights` · customer · ready
+
+The account holder's own flown (`BOARDED`) tickets, newest first; `miles` is the route distance. An empty array for non-members. The schema keeps no join date, so for a member who flew before joining, those earlier flights are listed too although they earned no miles.
 
 ```json
 [
@@ -598,7 +606,7 @@ Returns `201` and the flight detail with status `SCHEDULED`. The route of `fligh
 
 - `DELAYED` needs the new times, later than the current departure (field errors otherwise); allowed again on a delayed flight. `dep_date` never changes, even when the delay passes midnight. `409 AIRCRAFT_BUSY` or `409 CREW_BUSY` when the new times overlap another flight of the aircraft or crew. Every booking on the flight that is not cancelled gets the delay email.
 - `BOARDING` needs a captain, a first officer and at least one cabin crew member (`409 CREW_INCOMPLETE`).
-- `DEPARTED` turns checked-in tickets into `BOARDED` and gives miles to members. Tickets that were not checked in stay `ISSUED` (no-show). Backend hand-off between F9 and F11: the status change calls `ILoyaltyService.creditMiles(List<Ticket> boardedTickets)` once per flight, in the same transaction (the interface is in `service/`, its implementation comes with F11; until then no miles are given).
+- `DEPARTED` turns checked-in tickets into `BOARDED` and gives miles to members. Tickets that were not checked in stay `ISSUED` (no-show). Backend hand-off between F9 and F11: the status change calls `ILoyaltyService.creditMiles(List<Ticket> boardedTickets)` once per flight, in the same transaction (`LoyaltyServiceImpl`, F11).
 - `CANCELLED` cancels every booking on the flight (the whole booking, so a round trip loses both flights), refunds successful payments, frees the seats and emails the account holders, unpaid bookings included.
 - Allowed order: `SCHEDULED` or `DELAYED` → `BOARDING` → `DEPARTED` → `ARRIVED`; `CANCELLED` from `SCHEDULED`, `DELAYED` or `BOARDING`. Anything else is `409 INVALID_STATUS_CHANGE`.
 

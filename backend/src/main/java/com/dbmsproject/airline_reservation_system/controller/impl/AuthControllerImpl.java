@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.dbmsproject.airline_reservation_system.controller.IAuthController;
+import com.dbmsproject.airline_reservation_system.dto.DtoGoogleLoginUI;
 import com.dbmsproject.airline_reservation_system.dto.DtoLogin;
 import com.dbmsproject.airline_reservation_system.dto.DtoLoginUI;
 import com.dbmsproject.airline_reservation_system.dto.DtoRegisterUI;
@@ -38,5 +39,11 @@ public class AuthControllerImpl implements IAuthController {
 	@PostMapping("/login")
 	public DtoLogin login(@Valid @RequestBody DtoLoginUI request) {
 		return authService.login(request);
+	}
+
+	@Override
+	@PostMapping("/google")
+	public DtoLogin loginWithGoogle(@Valid @RequestBody DtoGoogleLoginUI request) {
+		return authService.loginWithGoogle(request);
 	}
 }

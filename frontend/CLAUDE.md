@@ -55,11 +55,13 @@ Endpoints are built in this order. The table tells you which pages can be connec
 | done | Flight search | `/airports`, `/cabin-classes`, `/routes/popular`, `/flights/search` | Home page, search results |
 | done | Booking and payment, booking emails | `/flights/{flightNo}/{depDate}/seats`, `POST /reservations` (with extras), `/reservations/{pnr}/payments`, `/extra-services` | Passengers, seat map, review, countdown, payment, confirmation |
 | done | My Trips and cancellation | `GET /reservations`, `GET /reservations/{pnr}`, `/reservations/{pnr}/cancel` | My Trips, booking detail, Pay now / Release seats |
-| 6 | Check-in, extra services, baggage | `/extra-services`, `/tickets/{ticketNo}/check-in`, `/tickets/{ticketNo}/seat`, `/tickets/{ticketNo}/bags` | Extras step, check-in, seat change, boarding pass, baggage form |
-| 7 | Admin: flights and crew | everything under `/admin` except emails | Admin dashboard, all management screens, flight detail |
-| 8 | Loyalty | `/me/loyalty`, `/me/loyalty/flights` | Loyalty part of the profile |
-| 9 | Emails | `/admin/emails` | Failed emails list, the count on the dashboard |
-| 10 | Google sign-in | `/auth/google` | Google button on the login page |
+| done | Check-in, extra services, baggage | `/extra-services`, `/tickets/{ticketNo}/check-in`, `/tickets/{ticketNo}/seat`, `/tickets/{ticketNo}/bags` | Extras step, check-in, seat change, boarding pass, baggage form |
+| done | Admin: flights and crew | everything under `/admin` except emails | Admin dashboard, all management screens, flight detail |
+| done | Loyalty | `/me/loyalty`, `/me/loyalty/flights` | Loyalty part of the profile |
+| done | Emails | `/admin/emails` | Failed emails list, the count on the dashboard |
+| done | Google sign-in | `/auth/google` | Google button on the login page |
+
+**Every endpoint in `API.md` is ready (2026-11-19): page work starts now.** Follow the page order in "Pages and the endpoints they use".
 
 ### Calling the API
 
@@ -122,7 +124,7 @@ Endpoints are built in this order. The table tells you which pages can be connec
 - Sign-up asks only for email and password. Passenger details are collected on the first booking.
 - Password rule: at least 8 characters, at least one letter and one digit. Validate in the form too, but the API is the final check.
 - No email verification, no "forgot password".
-- **Google sign-in:** the page gets a Google ID token (Google Identity Services) and sends it to the backend, which returns our own JWT. If an account with the same email already exists, the user is signed into that account.
+- **Google sign-in:** the page gets a Google ID token (Google Identity Services) and sends it to the backend, which returns our own JWT. If an account with the same email already exists, the user is signed into that account. The button needs the Google client ID (the same value as the backend's `app.google.client-id`, see README "Google sign-in"); keep it in the frontend config file next to the base URL. A Google client ID is public by design, but do not commit a team member's own ID without asking the team. If the API answers `409 GOOGLE_NOT_CONFIGURED`, show its message; email and password sign-in always works.
 - The JWT is valid for 2 hours. Store it in `sessionStorage` (cleared when the tab closes) and send it as `Authorization: Bearer <token>`. When the API answers `401`, clear the token and send the user to the login page.
 - Logout only deletes the token in the browser.
 - After 5 wrong passwords the account is locked for 15 minutes; show the API's message.
@@ -193,6 +195,7 @@ Endpoints are built in this order. The table tells you which pages can be connec
 - Not automatic: the customer joins with a **Join** button on the profile page. Their passenger details must be filled in first (the card holder name comes from there); otherwise ask them to complete the profile.
 - Shown on the profile: member number (`FF` + 8 digits), tier (Basic, Silver, Gold, Platinum), miles balance, and the list of flights that earned miles.
 - Miles are earned only for the account holder's own ticket, once the flight has departed, equal to the route distance. Flights before joining earn nothing.
+- `POST /me/loyalty` answers `201` with the new membership; then reload `GET /me`. `GET /me/loyalty/flights` lists the holder's own flown tickets (empty for non-members). The database keeps no join date, so flights flown before joining also appear in that list; the balance from `GET /me` is the number to show as earned miles.
 - Tiers rise automatically and never drop: 5,000 miles Silver, 15,000 Gold, 30,000 Platinum.
 - Miles cannot be spent. The only tier benefit is the extra services discount.
 

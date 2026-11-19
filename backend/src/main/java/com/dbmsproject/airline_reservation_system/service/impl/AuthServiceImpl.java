@@ -9,12 +9,14 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.dbmsproject.airline_reservation_system.common.error.ApiException;
+import com.dbmsproject.airline_reservation_system.dto.DtoGoogleLoginUI;
 import com.dbmsproject.airline_reservation_system.dto.DtoLogin;
 import com.dbmsproject.airline_reservation_system.dto.DtoLoginUI;
 import com.dbmsproject.airline_reservation_system.dto.DtoRegisterUI;
 import com.dbmsproject.airline_reservation_system.entities.RoleType;
 import com.dbmsproject.airline_reservation_system.entities.UserAccount;
 import com.dbmsproject.airline_reservation_system.repository.IUserAccountRepository;
+import com.dbmsproject.airline_reservation_system.security.GoogleTokenVerifier;
 import com.dbmsproject.airline_reservation_system.security.JwtService;
 import com.dbmsproject.airline_reservation_system.security.LoginAttemptService;
 import com.dbmsproject.airline_reservation_system.service.IAuthService;
@@ -26,14 +28,16 @@ public class AuthServiceImpl implements IAuthService {
 	private final PasswordEncoder passwordEncoder;
 	private final JwtService jwtService;
 	private final LoginAttemptService loginAttempts;
+	private final GoogleTokenVerifier googleVerifier;
 
 	@Autowired
 	public AuthServiceImpl(IUserAccountRepository userRepository, PasswordEncoder passwordEncoder,
-			JwtService jwtService, LoginAttemptService loginAttempts) {
+			JwtService jwtService, LoginAttemptService loginAttempts, GoogleTokenVerifier googleVerifier) {
 		this.userRepository = userRepository;
 		this.passwordEncoder = passwordEncoder;
 		this.jwtService = jwtService;
 		this.loginAttempts = loginAttempts;
+		this.googleVerifier = googleVerifier;
 	}
 
 	/** Emails are compared without case and spaces: "Alex@Example.com " is the same account. */
@@ -71,6 +75,25 @@ public class AuthServiceImpl implements IAuthService {
 		}
 		loginAttempts.succeeded(email);
 		return toLogin(optional.get());
+	}
+
+	/**
+	 * Google has verified the email, so the account with the same email is signed in (also one made
+	 * with a password). A new email gets a customer account without a password (password_hash null).
+	 */
+	@Override
+	@Transactional
+	public DtoLogin loginWithGoogle(DtoGoogleLoginUI request) {
+		String email = normalizeEmail(googleVerifier.verifiedEmail(request.idToken()));
+		Optional<UserAccount> optional = userRepository.findByEmail(email);
+		if (optional.isPresent()) {
+			return toLogin(optional.get());
+		}
+		UserAccount user = new UserAccount();
+		user.setEmail(email);
+		user.setRole(RoleType.CUSTOMER);
+		userRepository.save(user);
+		return toLogin(user);
 	}
 
 	private DtoLogin toLogin(UserAccount user) {

@@ -258,3 +258,12 @@ Secrets such as the JWT key, the Gmail app password, the Google client ID and th
 - When a new setting is added, its name goes into `application-local.properties.example` without a value, so everyone can see what is needed.
 - Where possible, everyone gets their own test keys. A shared value is never posted in the group chat; share it privately.
 - If a secret is committed by mistake, deleting it is not enough, because it stays in the history. Tell the team right away and change that key.
+
+### Google sign-in (optional)
+
+Without a client ID, `POST /api/auth/google` answers `409 GOOGLE_NOT_CONFIGURED` and everything else works. To turn it on:
+
+1. In Google Cloud Console, create an OAuth client ID of type "Web application" with the authorized JavaScript origin `http://localhost:5500`.
+2. Backend from the IDE: put it into `application-local.properties` as `app.google.client-id=...` and restart the API.
+3. API in Docker: create a file named `.env` in the repository root with `GOOGLE_CLIENT_ID=...` (it is in `.gitignore`), then run `docker compose --profile api up -d --build` again.
+4. The login page uses the same client ID for the Google button.

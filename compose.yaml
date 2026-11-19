@@ -43,6 +43,8 @@ services:
       # Local demo admin account (see README). Docker has no application-local.properties.
       APP_ADMIN_EMAIL: admin@example.com
       APP_ADMIN_PASSWORD: AdminPass1
+      # Google sign-in: GOOGLE_CLIENT_ID in a .env file next to this one (not in git). Empty: off.
+      APP_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
     ports:
       - "127.0.0.1:8080:8080"
     healthcheck:

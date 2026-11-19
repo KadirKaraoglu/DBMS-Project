@@ -132,15 +132,17 @@ Building blocks the remaining features should reuse:
 - `IFlightCrewAssignmentRepository`: a flight's crew (`findForFlight`) and whether its crew is busy elsewhere (`crewBusy`). `AdminFlightServiceImpl.boardingBlockers` holds the `BOARDING` crew rule; F12 reuses both.
 - `IFlightRepository.aircraftBusy(...)`: whether an aircraft is on an overlapping flight.
 - `HoldExpiryJob`: cancels unpaid bookings after the hold time (every 30 seconds).
+- `ILoyaltyService` (F11): `join`, `getMilesFlights`, `creditMiles`. Joining inserts the `loyalty_account` row with a native query, because Hibernate cannot change an existing `UserAccount` into its `LoyaltyAccount` subtype. Load a user with `findById` before an `instanceof LoyaltyAccount` check: a lazy `reservation.getUser()` proxy is always a plain `UserAccount`.
+- `GoogleTokenVerifier` (F10, `security`): checks a Google ID token against `app.google.client-id` and returns the verified email; `409 GOOGLE_NOT_CONFIGURED` while the client ID is empty.
 
-## Project status (2026-11-11)
+## Project status (2026-11-19)
 
-Delivery is about **2026-11-30**, so less than three weeks are left. Task details are in `../is-plani.md`, endpoints in `../API.md`.
+Delivery is about **2026-11-30**, so less than two weeks are left. Task details are in `../is-plani.md`, endpoints in `../API.md`.
 
 ### Where we are
 
-- **Done:** requirements analysis, the database schema (`V1`, 25 tables), every entity, the API contract and shared API structure, seed data part 1 (`V2`), seed data part 2 (`V3`), and features F1-F9 and F12 with 55 endpoints. The logo and the screen mockups on the design canvas are approved.
-- **Not started:** the frontend (no page yet), loyalty (F11), Google sign-in (F10), the SQL test work, application tests, the security evaluation and **the whole report**.
+- **Done:** requirements analysis, the database schema (`V1`, 25 tables), every entity, the API contract and shared API structure, seed data part 1 (`V2`), seed data part 2 (`V3`), report views (`V4`), and features F1-F12: all 58 endpoints in `API.md` are ready. The logo and the screen mockups on the design canvas are approved.
+- **Not started:** the frontend (it can start now), the SQL test work, application tests, the security evaluation and **the whole report**.
 
 ### How much is left, by grade
 
@@ -148,7 +150,7 @@ Delivery is about **2026-11-30**, so less than three weeks are left. Task detail
 |---|---|---|---|
 | Design and report: Introduction, User Requirements, ERD, Relational Schemas, Future Work, Conclusion, Work Distribution | 55% | The ERD and the schema exist as files | Every report section is still to write (R1-R6). This is the largest part of the grade. |
 | SQL: SQL Implementation, SQL Test | 20% | Schema (`V1`), seed data (`V2`, `V3`), report views (`V4`) | 10 scenario files, the database diagram compared with the ERD |
-| Application, tests, security | 25% | 55 of 58 endpoints: everything except loyalty and Google sign-in | 3 endpoints (loyalty, Google), every frontend page, application tests, security evaluation |
+| Application, tests, security | 25% | All 58 endpoints | Every frontend page, application tests, security evaluation |
 
 ### Who does what
 
@@ -170,8 +172,8 @@ The work is split into four parts. Each part has one owner; the report is writte
 6. S4 report views (`V4`): `v_flight_load`, `v_daily_revenue`, `v_popular_routes`; the dashboard can read them.
 
 **Backend part 2: loyalty, Google sign-in, SQL test, tests and security**
-1. F11 loyalty: `POST /me/loyalty`, `GET /me/loyalty/flights`, and the method that gives miles and raises the tier when a ticket becomes `BOARDED`. Agreed name: `ILoyaltyService.creditMiles(List<Ticket> boardedTickets)` (the interface already exists in `service/`, with its rules in the Javadoc). F11 writes `LoyaltyServiceImpl`; part 1 calls it from the `DEPARTED` status change.
-2. F10 Google sign-in: `POST /auth/google` (ID token check with `google-api-client`, already in `pom.xml`).
+1. F11 loyalty: `POST /me/loyalty`, `GET /me/loyalty/flights`, and the method that gives miles and raises the tier when a ticket becomes `BOARDED`. Agreed name: `ILoyaltyService.creditMiles(List<Ticket> boardedTickets)` (the interface already exists in `service/`, with its rules in the Javadoc). F11 writes `LoyaltyServiceImpl`; part 1 calls it from the `DEPARTED` status change. **Done.**
+2. F10 Google sign-in: `POST /auth/google` (ID token check with `google-api-client`, already in `pom.xml`). **Done.** Off until `app.google.client-id` is set (README, "Google sign-in").
 3. S2 SQL scenarios: 10 files under `sql/scenarios/`, each with inserts, queries and the expected result, run in MySQL Workbench with screenshots for the report.
 4. S3 database diagram: reverse engineer from `localhost:3307` in Workbench and compare it with the ERD.
 5. Q2 security evaluation: SQL injection, authentication, authorization and password storage tests, with evidence for the report.

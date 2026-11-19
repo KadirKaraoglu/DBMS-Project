@@ -2,14 +2,18 @@ package com.dbmsproject.airline_reservation_system.service;
 
 import java.util.List;
 
+import com.dbmsproject.airline_reservation_system.dto.DtoLoyaltyFlight;
+import com.dbmsproject.airline_reservation_system.dto.DtoMe;
 import com.dbmsproject.airline_reservation_system.entities.Ticket;
 
-/**
- * Loyalty (F11, Backend part 2). The implementation (LoyaltyServiceImpl) is written in F11; part 2
- * adds its other methods here. This one was agreed early because the admin flight status change
- * (F9, Backend part 1) calls it.
- */
+/** Loyalty program (F11): joining, the flights that earned miles, and crediting miles. */
 public interface ILoyaltyService {
+
+	/** POST /me/loyalty. Needs the passenger details (the card is in that name); starts at BASIC with 0 miles. */
+	DtoMe.Loyalty join(Long userId);
+
+	/** GET /me/loyalty/flights: the member's own boarded tickets, newest first. Empty for non-members. */
+	List<DtoLoyaltyFlight> getMilesFlights(Long userId);
 
 	/**
 	 * Gives miles for tickets that have just become BOARDED. Called by the admin status change to

@@ -82,4 +82,13 @@ public interface ITicketRepository extends JpaRepository<Ticket, String> {
 			select t from Ticket t join fetch t.passengerReservation pr join fetch pr.reservation
 			where t.flight.id.flightNo = :flightNo and t.flight.id.depDate = :depDate and t.status = :status""")
 	List<Ticket> findByFlightAndStatus(String flightNo, LocalDate depDate, TicketStatus status);
+
+	// [flightNo, depDate, from, to, distanceMiles] of the account holder's own tickets in their own bookings
+	// with this status, newest first (loyalty: the flights that earned miles)
+	@Query("""
+			select f.id.flightNo, f.id.depDate, r.departureAirport.airportCode, r.arrivalAirport.airportCode, r.distanceMiles
+			from Ticket t join t.flight f join f.route r join t.passengerReservation pr
+			where pr.reservation.user.userId = :userId and pr.id.passengerId = :passengerId and t.status = :status
+			order by f.departureTime desc""")
+	List<Object[]> findOwnFlights(Long userId, Long passengerId, TicketStatus status);
 }
