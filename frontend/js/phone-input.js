@@ -41,12 +41,12 @@ const PhoneInput = (() => {
   }
 
   /**
-   * Auto-formats 10 digits as XXX-XXX-XXXX
+   * Auto-formats 7-digit local numbers as XXX-XXXX and 10-digit numbers as XXX-XXX-XXXX
    */
   function formatDigits(rawDigits) {
     const digits = String(rawDigits || "").replace(/\D/g, "").slice(0, 10);
     if (digits.length <= 3) return digits;
-    if (digits.length <= 6) return `${digits.slice(0, 3)}-${digits.slice(3)}`;
+    if (digits.length <= 7) return `${digits.slice(0, 3)}-${digits.slice(3)}`;
     return `${digits.slice(0, 3)}-${digits.slice(3, 6)}-${digits.slice(6)}`;
   }
 

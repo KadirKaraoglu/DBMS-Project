@@ -138,36 +138,36 @@
           </div>
         </div>
       </div>
-
-      <!-- Sticky Bottom Summary Bar -->
-      <div class="fixed-bottom bg-white border-top shadow-lg py-3" id="selection-bar" style="z-index: 1030;">
-        <div class="container d-flex flex-wrap align-items-center justify-content-between gap-3">
-          <div class="d-flex align-items-center gap-4">
-            <div>
-              <span class="text-muted small d-block">Running Total (<span id="total-passengers-label">1</span> Passenger)</span>
-              <span class="fs-4 fw-bold text-success" id="running-total-price">$0.00</span>
-            </div>
-            <div class="small border-start ps-3 d-none d-md-block" id="selected-summary-text">
-              Please select your outbound flight.
-            </div>
-          </div>
-          <div>
-            <button class="btn btn-shsu btn-lg px-4" id="continue-booking-btn" disabled>
-              Continue to Passenger Details <i class="bi bi-arrow-right ms-1"></i>
-            </button>
-          </div>
-        </div>
-      </div>
     </div>
   </main>
 
-  <div id="footer-mount" style="padding-bottom: 120px;"></div>
+  <!-- Sticky Bottom Summary Bar -->
+  <div class="sticky-bottom bg-white border-top shadow-lg py-3" id="selection-bar" style="z-index: 1030;">
+    <div class="container d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <div class="d-flex align-items-center gap-4">
+        <div>
+          <span class="text-muted small d-block">Running Total (<span id="total-passengers-label">1</span> Passenger)</span>
+          <span class="fs-4 fw-bold text-success" id="running-total-price">$0.00</span>
+        </div>
+        <div class="small border-start ps-3 d-none d-md-block" id="selected-summary-text">
+          Please select your outbound flight.
+        </div>
+      </div>
+      <div>
+        <button class="btn btn-shsu btn-lg px-4" id="continue-booking-btn" disabled>
+          Continue to Passenger Details <i class="bi bi-arrow-right ms-1"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="footer-mount"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="js/config.js"></script>
   <script src="js/utils.js"></script>
   <script src="js/api.js"></script>
   <script src="js/navbar.js"></script>
-  <script src="js/search-results.js?v=3"></script>
+  <script src="js/search-results.js?v=11"></script>
 </body>
 </html>

@@ -169,7 +169,7 @@
           <td><strong class="font-monospace text-shsu fs-5">${Utils.formatFlightNo(r.flightNo)}</strong></td>
           <td><strong>${r.from}</strong></td>
           <td><strong>${r.to}</strong></td>
-          <td>${r.distanceMiles.toLocaleString()} mi</td>
+          <td>${Number(r.distanceMiles || 0).toLocaleString("en-US")} mi</td>
           <td>
             <button class="btn btn-outline-secondary btn-sm py-0 px-2 me-1" onclick="editRoute('${r.flightNo}')">
               Edit

@@ -140,7 +140,7 @@
   <script src="js/utils.js"></script>
   <script src="js/api.js"></script>
   <script src="js/navbar.js"></script>
-  <script src="js/phone-input.js?v=5"></script>
+  <script src="js/phone-input.js?v=11"></script>
   <script>
     document.addEventListener("DOMContentLoaded", async () => {
       if (!Api.getToken()) {
@@ -274,7 +274,7 @@
             <div class="row align-items-center g-3 my-2">
               <div class="col-md-4">
                 <span class="text-light opacity-75 small d-block">Tier Miles Balance</span>
-                <span class="display-6 fw-bold text-warning">${l.milesBalance.toLocaleString()}</span>
+                <span class="display-6 fw-bold text-warning">${Number(l.milesBalance || 0).toLocaleString("en-US")}</span>
                 <span class="small text-light ms-1">miles</span>
               </div>
               <div class="col-md-8">
