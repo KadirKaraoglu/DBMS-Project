@@ -114,6 +114,42 @@ const Utils = {
   },
 
   /**
+   * Calculates remaining hold seconds between now and an ISO date in Central Time (America/Chicago).
+   * Prevents premature expiration on machines outside Texas / US Central time zone.
+   */
+  getRemainingHoldSeconds(expiresAtIso) {
+    if (!expiresAtIso) return 0;
+    try {
+      const expStr = expiresAtIso.includes("Z") ? expiresAtIso.replace("Z", "") : expiresAtIso;
+      const [dPart, tPart] = expStr.split("T");
+      const [y, mo, da] = dPart.split("-").map(Number);
+      const [h, mi, s = 0] = tPart.split(":").map(Number);
+      const targetUtc = Date.UTC(y, mo - 1, da, h, mi, Math.floor(s));
+
+      const now = new Date();
+      const tz = (window.CONFIG && CONFIG.TIMEZONE) ? CONFIG.TIMEZONE : "America/Chicago";
+      const formatter = new Intl.DateTimeFormat("en-CA", {
+        timeZone: tz,
+        year: "numeric", month: "2-digit", day: "2-digit",
+        hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
+      });
+      const parts = formatter.formatToParts(now);
+      const ny = parseInt(parts.find(x => x.type === "year").value, 10);
+      const nmo = parseInt(parts.find(x => x.type === "month").value, 10);
+      const nda = parseInt(parts.find(x => x.type === "day").value, 10);
+      const nh = parseInt(parts.find(x => x.type === "hour").value, 10);
+      const nmi = parseInt(parts.find(x => x.type === "minute").value, 10);
+      const ns = parseInt(parts.find(x => x.type === "second").value, 10);
+      const currentCtUtc = Date.UTC(ny, nmo - 1, nda, nh, nmi, ns);
+
+      return Math.floor((targetUtc - currentCtUtc) / 1000);
+    } catch (e) {
+      console.warn("Error calculating hold seconds", e);
+      return 0;
+    }
+  },
+
+  /**
    * Creates an alert message banner above a form or inside a container.
    * Accepts either an error string or API error object { message, fieldErrors }.
    */

@@ -76,6 +76,17 @@ document.addEventListener("DOMContentLoaded", async () => {
   summaryFareLabel.textContent = `Flight Fares (${passengersCount} pax)`;
   summaryFareTotal.textContent = Utils.formatCurrency(bookingData.totalFlightFares);
 
+  // Update step nav for Return flight if One-Way
+  if (!bookingData.returnFlight) {
+    if (stepNavs[2]) stepNavs[2].classList.add("d-none");
+  } else {
+    if (stepNavs[2]) {
+      stepNavs[2].classList.remove("d-none");
+      stepNavs[2].classList.add("completed");
+      stepNavs[2].querySelector(".step-number").innerHTML = '<i class="bi bi-check-lg"></i>';
+    }
+  }
+
   // Fetch updated user info & loyalty discount
   try {
     const me = await Api.request("/me");
@@ -195,8 +206,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     for (let i = 0; i < safePaxCount; i++) {
       const isLead = i === 0;
       const phoneMarkup = (window.PhoneInput && typeof PhoneInput.renderMarkup === "function")
-        ? PhoneInput.renderMarkup(i, isLead, "936-668-1234")
-        : `<input type="tel" class="form-control" name="phone_${i}" id="phone_input_${i}" placeholder="936-668-1234" ${isLead ? 'required' : ''}>`;
+        ? PhoneInput.renderMarkup(i, false, "936-668-1234")
+        : `<input type="tel" class="form-control" name="phone_${i}" id="phone_input_${i}" placeholder="936-668-1234">`;
 
       passengersContainer.innerHTML += `
         <div class="card p-3 mb-3 border bg-white shadow-sm">
@@ -233,11 +244,11 @@ document.addEventListener("DOMContentLoaded", async () => {
               <div class="text-muted" style="font-size: 0.72rem; margin-top: 2px;">MM/DD/YYYY (US Format)</div>
             </div>
             <div class="col-md-4">
-              <label class="form-label small fw-bold">Email ${isLead ? '<span class="text-danger">*</span>' : '<small class="text-muted">(Optional)</small>'}</label>
-              <input type="email" class="form-control" name="email_${i}" id="email_${i}" ${isLead ? 'required' : ''}>
+              <label class="form-label small fw-bold">Email <small class="text-muted">(Optional)</small></label>
+              <input type="email" class="form-control" name="email_${i}" id="email_${i}">
             </div>
             <div class="col-md-4">
-              <label class="form-label small fw-bold">Phone Number ${isLead ? '<span class="text-danger">*</span>' : '<small class="text-muted">(Optional)</small>'}</label>
+              <label class="form-label small fw-bold">Phone Number <small class="text-muted">(Optional)</small></label>
               ${phoneMarkup}
             </div>
           </div>
@@ -778,11 +789,12 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   // Step 6 Confirm: POST /reservations
-  const confirmBtn = document.getElementById("confirm-booking-btn");
-  confirmBtn.addEventListener("click", async () => {
-    confirmBtn.disabled = true;
-    confirmBtn.innerHTML = `<span class="spinner-border spinner-border-sm me-2"></span>Creating Booking...`;
-    Utils.clearAlert(alertBox);
+  const confirmBtn = document.getElementById("confirm-reservation-btn") || document.getElementById("confirm-booking-btn");
+  if (confirmBtn) {
+    confirmBtn.addEventListener("click", async () => {
+      confirmBtn.disabled = true;
+      confirmBtn.innerHTML = `<span class="spinner-border spinner-border-sm me-2"></span>Creating Booking...`;
+      Utils.clearAlert(alertBox);
 
     // Build JSON payload strictly matching API.md
     const reservationPayload = {
@@ -868,6 +880,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       }
     }
   });
+}
 
   // Initialize Page
   try {

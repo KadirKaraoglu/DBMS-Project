@@ -130,36 +130,10 @@ document.addEventListener("DOMContentLoaded", async () => {
       return;
     }
 
-    // Central Time parsing
-    // holdExpiresAt e.g. "2026-11-20T14:54:00"
-    const expStr = reservation.holdExpiresAt;
-    const [dPart, tPart] = expStr.split("T");
-    const [y, mo, da] = dPart.split("-").map(Number);
-    const [h, mi, s = 0] = tPart.split(":").map(Number);
-    // Reference timestamp
-    const targetTime = Date.UTC(y, mo - 1, da, h, mi, s);
-
     function update() {
-      // Calculate current Texas time in UTC milliseconds representation
-      const now = new Date();
-      // Formatter in America/Chicago
-      const formatter = new Intl.DateTimeFormat("en-CA", {
-        timeZone: (window.CONFIG && CONFIG.TIMEZONE) ? CONFIG.TIMEZONE : "America/Chicago",
-        year: "numeric", month: "2-digit", day: "2-digit",
-        hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
-      });
-      const p = formatter.formatToParts(now);
-      const ny = parseInt(p.find(x => x.type === "year").value, 10);
-      const nm = parseInt(p.find(x => x.type === "month").value, 10);
-      const nd = parseInt(p.find(x => x.type === "day").value, 10);
-      const nh = parseInt(p.find(x => x.type === "hour").value, 10);
-      const nmi = parseInt(p.find(x => x.type === "minute").value, 10);
-      const ns = parseInt(p.find(x => x.type === "second").value, 10);
-      const currentCtTime = Date.UTC(ny, nm - 1, nd, nh, nmi, ns);
+      const diffSecs = Utils.getRemainingHoldSeconds(reservation.holdExpiresAt);
 
-      const diff = targetTime - currentCtTime;
-
-      if (diff <= 0) {
+      if (diffSecs <= 0) {
         clearInterval(timerInterval);
         timerDisplay.textContent = "00:00";
         paySuccessBtn.disabled = true;
@@ -169,9 +143,8 @@ document.addEventListener("DOMContentLoaded", async () => {
         return;
       }
 
-      const totalSecs = Math.floor(diff / 1000);
-      const mins = Math.floor(totalSecs / 60);
-      const secs = totalSecs % 60;
+      const mins = Math.floor(diffSecs / 60);
+      const secs = diffSecs % 60;
       timerDisplay.textContent = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
     }
 

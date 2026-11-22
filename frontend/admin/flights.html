@@ -56,7 +56,7 @@
             </select>
           </div>
           <div class="col-md-3 d-flex gap-2">
-            <button type="submit" class="btn btn-primary btn-sm flex-grow-1">Filter</button>
+            <button type="submit" class="btn btn-shsu btn-sm flex-grow-1">Filter</button>
             <button type="button" class="btn btn-outline-secondary btn-sm" onclick="resetFilters()">Reset</button>
           </div>
         </form>
@@ -214,7 +214,7 @@
             <td><strong class="font-monospace">${Utils.formatFlightNo(f.flightNo)}</strong></td>
             <td>${Utils.formatDate(f.depDate)}</td>
             <td>${f.from} → ${f.to}</td>
-            <td>${Utils.formatTime(f.departureTime)} CT</td>
+            <td>${Utils.formatTime(f.departureTime)}</td>
             <td><span class="badge-pill-custom ${badgeClass}">${f.status}</span></td>
             <td>
               <span class="fw-bold ${f.loadPercent > 80 ? 'text-success' : 'text-dark'}">${f.seatsSold}/${f.seatsTotal}</span>

@@ -236,7 +236,7 @@
           <tr data-fno="${f.flightNo}" data-route="${f.from}-${f.to}">
             <td><strong class="font-monospace">${Utils.formatFlightNo(f.flightNo)}</strong></td>
             <td>${f.from} → ${f.to}</td>
-            <td>${Utils.formatTime(f.departureTime)} CT</td>
+            <td>${Utils.formatTime(f.departureTime)}</td>
             <td><span class="badge-pill-custom ${badgeClass}">${f.status}</span></td>
             <td>
               <span class="fw-bold ${f.loadPercent > 80 ? 'text-success' : 'text-dark'}">${f.seatsSold}/${f.seatsTotal}</span>

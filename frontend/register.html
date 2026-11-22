@@ -106,6 +106,12 @@
           if (res && res.token) {
             Api.setToken(res.token);
             Api.setCurrentUser(res.user);
+            try {
+              const me = await Api.request("/me");
+              if (me) {
+                Api.setCurrentUser(me);
+              }
+            } catch (ignored) {}
           }
 
           // Check if there was a pending booking flow

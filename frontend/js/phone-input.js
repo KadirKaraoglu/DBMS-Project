@@ -220,6 +220,9 @@ const PhoneInput = (() => {
         } else {
           numInput.value = formatDigits(val);
         }
+      },
+      setFullNumber(val) {
+        this.setValue(val);
       }
     };
   }

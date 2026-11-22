@@ -201,7 +201,7 @@
       tbody.innerHTML = filtered.map(c => {
         const isPilot = c.kind === "PILOT";
         const roleStr = isPilot ? (c.rank === 'CAPTAIN' ? 'Captain' : 'First Officer') : (c.position === 'PURSER' ? 'Purser' : 'Flight Attendant');
-        const badgeKind = isPilot ? 'bg-primary' : 'bg-info text-dark';
+        const badgeKind = isPilot ? 'bg-dark' : 'bg-secondary';
         const ratingStr = isPilot
           ? `<span class="font-monospace small">${c.licenseNo || ''}</span> • Types: ${(c.qualifiedTypes || []).join(", ")}`
           : `<span class="text-muted small">Standard cabin qualified</span>`;

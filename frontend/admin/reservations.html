@@ -36,7 +36,7 @@
             <input type="text" class="form-control" id="search-query-input" placeholder="Search by exact PNR (e.g. K7R4XM) or customer email (e.g. alex.morgan@example.com)...">
           </div>
           <div class="col-md-3 d-flex gap-2">
-            <button type="submit" class="btn btn-primary flex-grow-1">Search</button>
+            <button type="submit" class="btn btn-shsu flex-grow-1">Search</button>
             <button type="button" class="btn btn-outline-secondary" onclick="resetSearch()">Clear</button>
           </div>
         </form>
@@ -211,6 +211,9 @@
       }).join("");
 
       const totalAmount = res.totals ? res.totals.total : 0;
+      let detailBadgeClass = "badge-confirmed";
+      if (res.status === "PENDING" || res.status === "HELD") detailBadgeClass = "badge-pending";
+      else if (res.status === "CANCELLED") detailBadgeClass = "badge-cancelled";
 
       body.innerHTML = `
         <div class="row g-3 mb-3">
@@ -220,7 +223,7 @@
           </div>
           <div class="col-sm-6 text-sm-end">
             <span class="small text-muted d-block">Status & Total</span>
-            <span class="badge bg-primary me-2">${res.status}</span>
+            <span class="badge-pill-custom ${detailBadgeClass} me-2">${res.status}</span>
             <strong class="fs-5 text-success">${Utils.formatCurrency(totalAmount)}</strong>
           </div>
         </div>

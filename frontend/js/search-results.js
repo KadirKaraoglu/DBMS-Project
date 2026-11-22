@@ -40,6 +40,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const sortSelect = document.getElementById("sort-select");
   const timeFilter = document.getElementById("time-filter");
   const cabinFilter = document.getElementById("cabin-filter");
+  const priceFilter = document.getElementById("price-filter");
   const resetFiltersBtn = document.getElementById("reset-filters-btn");
 
   totalPassengersLabel.textContent = passengers;
@@ -72,10 +73,12 @@ document.addEventListener("DOMContentLoaded", async () => {
   sortSelect.addEventListener("change", renderAll);
   timeFilter.addEventListener("change", renderAll);
   cabinFilter.addEventListener("change", renderAll);
+  if (priceFilter) priceFilter.addEventListener("change", renderAll);
   resetFiltersBtn.addEventListener("click", () => {
     sortSelect.value = "time_asc";
     timeFilter.value = "ALL";
     cabinFilter.value = "ALL";
+    if (priceFilter) priceFilter.value = "ALL";
     renderAll();
   });
 
@@ -191,7 +194,17 @@ document.addEventListener("DOMContentLoaded", async () => {
       });
     }
 
-    // 2. Cabin filter
+    // 2. Price range filter
+    const priceVal = priceFilter ? priceFilter.value : "ALL";
+    if (priceVal !== "ALL") {
+      const maxPrice = parseFloat(priceVal);
+      list = list.filter(f => {
+        if (!Array.isArray(f.cabins) || f.cabins.length === 0) return false;
+        return f.cabins.some(c => !c.soldOut && c.seatsLeft >= passengers && c.fare <= maxPrice);
+      });
+    }
+
+    // 3. Cabin filter
     const cabinVal = cabinFilter.value;
     if (cabinVal !== "ALL") {
       list = list.filter(f => {
@@ -201,7 +214,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       });
     }
 
-    // 3. Sorting
+    // 4. Sorting
     const sortVal = sortSelect.value;
     if (sortVal === "time_asc") {
       list.sort((a, b) => a.departureTime.localeCompare(b.departureTime));
@@ -256,7 +269,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                  style="padding: 12px; border-radius: 8px; cursor: ${isSoldOut ? 'not-allowed' : 'pointer'};"
                  ${!isSoldOut ? `onclick="selectFlight('${type}', '${flight.flightNo}', '${c.cabinCode}')"` : ""}>
               <div class="d-flex justify-content-between align-items-center mb-1">
-                <span class="fw-bold ${c.cabinCode === 'BUS' ? 'text-primary' : 'text-dark'}">
+                <span class="fw-bold ${c.cabinCode === 'BUS' ? 'text-shsu' : 'text-dark'}">
                   ${c.cabinName}
                 </span>
                 ${isSoldOut

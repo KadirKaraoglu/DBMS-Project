@@ -83,12 +83,19 @@
       const urlParams = new URLSearchParams(window.location.search);
       const returnUrl = urlParams.get("returnUrl") || "index.html";
 
-      function handleAuthSuccess(res) {
+      async function handleAuthSuccess(res) {
         if (!res || !res.token) {
           throw new Error("Invalid response from server.");
         }
         Api.setToken(res.token);
         Api.setCurrentUser(res.user);
+
+        try {
+          const me = await Api.request("/me");
+          if (me) {
+            Api.setCurrentUser(me);
+          }
+        } catch (ignored) {}
 
         if (res.user && res.user.role === "ADMIN") {
           window.location.href = "admin/dashboard.html";
@@ -114,7 +121,7 @@
             body: JSON.stringify({ email, password })
           });
 
-          handleAuthSuccess(res);
+          await handleAuthSuccess(res);
         } catch (err) {
           submitBtn.disabled = false;
           submitBtn.textContent = "Sign In";
@@ -141,7 +148,7 @@
                     method: "POST",
                     body: JSON.stringify({ idToken: response.credential })
                   });
-                  handleAuthSuccess(res);
+                  await handleAuthSuccess(res);
                 } catch (gErr) {
                   Utils.showAlert("#login-alert-box", gErr, "warning");
                 }

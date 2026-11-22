@@ -200,7 +200,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             <h5 class="fw-bold mb-1">${r.fromCity} to ${r.toCity}</h5>
             <div class="d-flex align-items-center justify-content-between mt-3 pt-2 border-top">
               <span class="fw-bold text-secondary small">${r.from} → ${r.to}</span>
-              <span class="text-primary small fw-semibold">Select <i class="bi bi-arrow-right"></i></span>
+              <span class="text-shsu small fw-semibold">Select <i class="bi bi-arrow-right"></i></span>
             </div>
           </div>
         </div>

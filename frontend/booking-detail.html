@@ -226,7 +226,7 @@
                   <div>
                     <i class="bi bi-calendar3 me-1"></i>${Utils.formatDate(f.depDate)}
                     <span class="mx-2">•</span>
-                    <i class="bi bi-clock me-1"></i>${Utils.formatTime(f.departureTime)} - ${Utils.formatTime(f.arrivalTime)} CT
+                    <i class="bi bi-clock me-1"></i>${Utils.formatTime(f.departureTime)} - ${Utils.formatTime(f.arrivalTime)}
                   </div>
                   ${f.checkInOpensAt && !f.checkInOpen && f.status === 'SCHEDULED' ? `
                     <div class="text-muted fst-italic">
@@ -257,8 +257,7 @@
                 : "None";
 
               let ticketStatusBadge = "bg-secondary";
-              if (t.status === "CHECKED_IN") ticketStatusBadge = "bg-primary";
-              else if (t.status === "BOARDED") ticketStatusBadge = "bg-success";
+              if (t.status === "CHECKED_IN" || t.status === "BOARDED") ticketStatusBadge = "bg-success";
               else if (t.status === "CANCELLED") ticketStatusBadge = "bg-danger";
 
               return `
@@ -335,23 +334,21 @@
 
       function startHoldTimer(expiresAt) {
         if (holdInterval) clearInterval(holdInterval);
-        const targetTime = new Date(expiresAt).getTime();
 
         const update = () => {
-          const now = Date.now();
-          const diff = targetTime - now;
+          const diffSecs = Utils.getRemainingHoldSeconds(expiresAt);
           const el = document.getElementById("hold-countdown");
           if (!el) return;
 
-          if (diff <= 0) {
+          if (diffSecs <= 0) {
             el.textContent = "00:00 (Expired)";
             clearInterval(holdInterval);
             window.location.reload();
             return;
           }
 
-          const mins = Math.floor(diff / 60000);
-          const secs = Math.floor((diff % 60000) / 1000);
+          const mins = Math.floor(diffSecs / 60);
+          const secs = diffSecs % 60;
           el.textContent = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
         };
 

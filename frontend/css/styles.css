@@ -435,3 +435,25 @@ footer {
   color: var(--shsu-orange-dark);
 }
 
+/* --------------------------------------------------------------------------
+   Brand Color Utilities
+   -------------------------------------------------------------------------- */
+.text-shsu {
+  color: var(--shsu-orange-dark) !important;
+}
+
+.bg-shsu {
+  background-color: var(--shsu-orange-dark) !important;
+  color: #ffffff !important;
+}
+
+.border-shsu {
+  border-color: var(--shsu-orange-dark) !important;
+}
+
+.badge-shsu {
+  background-color: var(--shsu-orange-light) !important;
+  color: var(--shsu-orange-dark) !important;
+  font-weight: 600;
+}
+
