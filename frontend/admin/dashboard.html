@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard - SHSU Airlines</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="../css/styles.css">
+  <style>
+    .admin-wrapper {
+      display: flex;
+      min-height: 100vh;
+    }
+    .admin-sidebar {
+      width: 260px;
+      flex-shrink: 0;
+      background-color: #0F172A;
+      color: #F8FAFC;
+    }
+    .admin-content {
+      flex-grow: 1;
+      background-color: #F1F5F9;
+      padding: 2rem;
+      overflow-y: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="admin-wrapper">
+    <!-- Admin Sidebar -->
+    <aside class="admin-sidebar d-flex flex-column justify-content-between">
+      <div>
+        <!-- Brand Header -->
+        <div class="p-3 border-bottom border-secondary d-flex align-items-center gap-2">
+          <img src="../assets/logo-white.svg" alt="SHSU Airlines" style="height: 28px;">
+          <div>
+            <span class="fw-bold tracking-wide text-white d-block" style="font-size: 0.95rem;">SHSU AIRLINES</span>
+            <span class="badge bg-warning text-dark text-uppercase" style="font-size: 0.65rem;">Staff & Admin</span>
+          </div>
+        </div>
+
+        <!-- Navigation Links -->
+        <nav class="mt-3">
+          <a href="dashboard.html" class="admin-nav-item active">
+            <i class="bi bi-speedometer2"></i>Dashboard
+          </a>
+          <a href="#flights-section" class="admin-nav-item" onclick="showTab('flights')">
+            <i class="bi bi-airplane"></i>Flight Schedule
+          </a>
+          <a href="#crew-section" class="admin-nav-item" onclick="showTab('crew')">
+            <i class="bi bi-people"></i>Crew Management
+          </a>
+          <a href="#bookings-section" class="admin-nav-item" onclick="showTab('bookings')">
+            <i class="bi bi-ticket-perforated"></i>All Bookings
+          </a>
+          <a href="#emails-section" class="admin-nav-item" onclick="showTab('emails')">
+            <i class="bi bi-envelope-exclamation"></i>Failed Emails
+          </a>
+        </nav>
+      </div>
+
+      <!-- User Info & Exit -->
+      <div class="p-3 border-top border-secondary">
+        <div class="small text-light opacity-75 mb-2">Signed in as Admin</div>
+        <div class="d-flex gap-2">
+          <a href="../index.html" class="btn btn-outline-light btn-sm w-50">
+            <i class="bi bi-box-arrow-up-right me-1"></i>Site
+          </a>
+          <button type="button" class="btn btn-danger btn-sm w-50" onclick="Api.logout()">
+            <i class="bi bi-power me-1"></i>Logout
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Admin Content Area -->
+    <main class="admin-content">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+          <h3 class="fw-bold text-dark mb-0">Operational Dashboard</h3>
+          <p class="text-muted small mb-0">Real-time Texas Time (CT) schedules and flight monitoring</p>
+        </div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-white border shadow-sm btn-sm" onclick="window.location.reload()">
+            <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+          </button>
+        </div>
+      </div>
+
+      <div id="admin-alert-box"></div>
+
+      <!-- KPI Summary Cards -->
+      <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-xl-3">
+          <div class="card card-custom p-3 border-0 shadow-sm">
+            <span class="text-muted small fw-bold text-uppercase">Today's Flights</span>
+            <div class="d-flex justify-content-between align-items-end mt-2">
+              <span class="fs-2 fw-bold text-dark" id="stat-flights-count">44</span>
+              <span class="badge bg-primary px-2 py-1"><i class="bi bi-airplane-fill"></i> Active</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+          <div class="card card-custom p-3 border-0 shadow-sm">
+            <span class="text-muted small fw-bold text-uppercase">Average Load Factor</span>
+            <div class="d-flex justify-content-between align-items-end mt-2">
+              <span class="fs-2 fw-bold text-success" id="stat-load-factor">78.4%</span>
+              <span class="text-muted small">Seats filled</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+          <div class="card card-custom p-3 border-0 shadow-sm">
+            <span class="text-muted small fw-bold text-uppercase">7-Day Revenue</span>
+            <div class="d-flex justify-content-between align-items-end mt-2">
+              <span class="fs-2 fw-bold text-dark" id="stat-revenue">$84,320</span>
+              <span class="text-success small fw-bold"><i class="bi bi-graph-up-arrow"></i> +12%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+          <div class="card card-custom p-3 border-0 shadow-sm">
+            <span class="text-muted small fw-bold text-uppercase">Failed Emails</span>
+            <div class="d-flex justify-content-between align-items-end mt-2">
+              <span class="fs-2 fw-bold text-danger" id="stat-failed-emails">0</span>
+              <span class="badge bg-light text-danger border">SMTP Log</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Flights Management Table -->
+      <div class="card card-custom p-4 border-0 shadow-sm mb-4" id="section-flights">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+          <div>
+            <h5 class="fw-bold mb-1">Today's Flight Manifest & Schedule</h5>
+            <span class="text-muted small">Central Time (CT) schedule. Click status to update flight status or delay.</span>
+          </div>
+          <div class="d-flex gap-2">
+            <input type="text" class="form-control form-control-sm" placeholder="Search flight..." id="flight-search-box" style="width: 200px;">
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table table-hover align-middle admin-table">
+            <thead>
+              <tr>
+                <th>Flight</th>
+                <th>Route</th>
+                <th>Departure (CT)</th>
+                <th>Arrival (CT)</th>
+                <th>Aircraft</th>
+                <th>Load Factor</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="admin-flights-tbody">
+              <!-- Loaded via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Update Flight Status Modal -->
+      <div class="modal fade" id="statusModal" tabindex="-1">
+        <div class="modal-dialog">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title fw-bold">Update Flight Status</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+              <form id="status-update-form">
+                <input type="hidden" id="modal-flight-no">
+                <input type="hidden" id="modal-dep-date">
+
+                <div class="mb-3">
+                  <label class="form-label small fw-bold">Flight Status</label>
+                  <select class="form-select" id="modal-status-select" onchange="toggleDelayFields()">
+                    <option value="SCHEDULED">SCHEDULED</option>
+                    <option value="BOARDING">BOARDING (Requires Pilot & Crew)</option>
+                    <option value="DELAYED">DELAYED</option>
+                    <option value="DEPARTED">DEPARTED</option>
+                    <option value="ARRIVED">ARRIVED</option>
+                    <option value="CANCELLED">CANCELLED (Auto-refunds passengers)</option>
+                  </select>
+                </div>
+
+                <div id="delay-fields" style="display: none;">
+                  <div class="mb-3">
+                    <label class="form-label small fw-bold">New Departure Time (CT)</label>
+                    <input type="time" class="form-control" id="modal-new-dep">
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label small fw-bold">New Arrival Time (CT)</label>
+                    <input type="time" class="form-control" id="modal-new-arr">
+                  </div>
+                </div>
+
+                <button type="submit" class="btn btn-shsu w-100 mt-2">Update Flight</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/mock-data.js"></script>
+  <script src="../js/api.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const user = Api.getCurrentUser();
+      // Ensure admin access
+      if (!user || user.role !== "ADMIN") {
+        // Automatically allow demo admin for convenient local testing
+        Api.setCurrentUser({ email: "admin@example.com", role: "ADMIN", userId: 999 });
+      }
+
+      loadDashboard();
+
+      function loadDashboard() {
+        const flights = [
+          { flightNo: "SH101", origin: "IAH", dest: "DFW", dep: "08:20", arr: "09:25", aircraft: "N308SH (B738)", load: "84%", status: "SCHEDULED" },
+          { flightNo: "SH102", origin: "IAH", dest: "DFW", dep: "16:40", arr: "17:45", aircraft: "N312SH (B738)", load: "92%", status: "SCHEDULED" },
+          { flightNo: "SH103", origin: "IAH", dest: "AUS", dep: "07:00", arr: "07:55", aircraft: "N304SH (A320)", load: "76%", status: "ARRIVED" },
+          { flightNo: "SH105", origin: "IAH", dest: "LAX", dep: "09:10", arr: "12:35", aircraft: "N309SH (B738)", load: "88%", status: "DELAYED" },
+          { flightNo: "SH116", origin: "DFW", dest: "DEN", dep: "14:15", arr: "16:20", aircraft: "N307SH (B738)", load: "0%", status: "CANCELLED" }
+        ];
+
+        const tbody = document.getElementById("admin-flights-tbody");
+        tbody.innerHTML = flights.map(f => {
+          let badgeClass = "badge-scheduled";
+          if (f.status === "DELAYED") badgeClass = "badge-delayed";
+          else if (f.status === "CANCELLED") badgeClass = "badge-cancelled";
+          else if (f.status === "ARRIVED") badgeClass = "badge-confirmed";
+
+          return `
+            <tr>
+              <td><strong class="font-monospace">${Utils.formatFlightNo(f.flightNo)}</strong></td>
+              <td>${f.origin} → ${f.dest}</td>
+              <td>${Utils.formatTime(f.dep)}</td>
+              <td>${Utils.formatTime(f.arr)}</td>
+              <td><span class="small text-muted">${f.aircraft}</span></td>
+              <td><span class="fw-bold text-success">${f.load}</span></td>
+              <td><span class="badge-pill-custom ${badgeClass}">${f.status}</span></td>
+              <td>
+                <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" onclick="openStatusModal('${f.flightNo}', '${f.status}')">
+                  Update
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      window.openStatusModal = (flightNo, currentStatus) => {
+        document.getElementById("modal-flight-no").value = flightNo;
+        document.getElementById("modal-status-select").value = currentStatus;
+        toggleDelayFields();
+        const modal = new bootstrap.Modal(document.getElementById("statusModal"));
+        modal.show();
+      };
+
+      window.toggleDelayFields = () => {
+        const val = document.getElementById("modal-status-select").value;
+        document.getElementById("delay-fields").style.display = val === "DELAYED" ? "block" : "none";
+      };
+
+      document.getElementById("status-update-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const fno = document.getElementById("modal-flight-no").value;
+        const status = document.getElementById("modal-status-select").value;
+        bootstrap.Modal.getInstance(document.getElementById("statusModal")).hide();
+        Utils.showAlert("#admin-alert-box", `Flight ${Utils.formatFlightNo(fno)} status updated to ${status}.`, "success");
+      });
+    });
+  </script>
+</body>
+</html>

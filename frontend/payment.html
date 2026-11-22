@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payment Simulation - SHSU Airlines</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div id="navbar-mount"></div>
+
+  <main class="py-5">
+    <div class="container" style="max-width: 680px;">
+      <!-- Hold Countdown Banner -->
+      <div class="hold-timer-banner mb-4" id="hold-banner">
+        <div class="d-flex align-items-center gap-2">
+          <i class="bi bi-stopwatch fs-4 text-warning"></i>
+          <div>
+            <strong>Hold Expiration:</strong> Complete payment before your seats are released.
+          </div>
+        </div>
+        <div class="timer-digits text-danger" id="payment-timer-display">15:00</div>
+      </div>
+
+      <div id="payment-alert-box"></div>
+
+      <!-- Payment Card -->
+      <div class="card card-custom p-4 shadow">
+        <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-4">
+          <div>
+            <span class="text-muted small">Booking Reference</span>
+            <h3 class="fw-bold mb-0 text-dark" id="booking-pnr-display">------</h3>
+          </div>
+          <span class="badge-pill-custom badge-pending" id="booking-status-badge">Pending Payment</span>
+        </div>
+
+        <!-- Breakdown -->
+        <h5 class="fw-bold mb-3">Order Breakdown</h5>
+        <div class="bg-light p-3 rounded mb-4 border">
+          <div id="order-breakdown-container">
+            <div class="text-center py-3 text-muted">Loading booking details...</div>
+          </div>
+          <div class="d-flex justify-content-between align-items-center border-top pt-3 mt-3">
+            <span class="fs-5 fw-bold">Total Amount Due</span>
+            <span class="fs-4 fw-bold text-success" id="payment-total-amount">$0.00</span>
+          </div>
+        </div>
+
+        <!-- Simulated Payment Controls -->
+        <div class="alert alert-info border-0 d-flex align-items-center gap-2 mb-4">
+          <i class="bi bi-info-circle-fill fs-5 text-primary"></i>
+          <small>
+            <strong>Class Project Simulation:</strong> No actual credit card or sensitive billing data is accepted. Test the transaction using the options below.
+          </small>
+        </div>
+
+        <div class="d-grid gap-3">
+          <button type="button" class="btn btn-shsu btn-lg py-3 fw-bold d-flex align-items-center justify-content-center gap-2" id="pay-success-btn">
+            <i class="bi bi-credit-card-2-front-fill"></i>
+            <span>Pay <span id="pay-button-amount">$0.00</span> (Simulate Success)</span>
+          </button>
+
+          <button type="button" class="btn btn-outline-danger btn-lg py-2 fw-semibold d-flex align-items-center justify-content-center gap-2" id="pay-fail-btn">
+            <i class="bi bi-x-octagon"></i>
+            <span>Simulate Failure</span>
+          </button>
+        </div>
+
+        <!-- History of Payment Attempts -->
+        <div class="mt-4 pt-4 border-top" id="payment-attempts-container" style="display: none;">
+          <h6 class="fw-bold small text-muted mb-2">Previous Payment Attempts</h6>
+          <div id="payment-attempts-list"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="footer-mount"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/mock-data.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/navbar.js"></script>
+  <script src="js/payment.js"></script>
+</body>
+</html>

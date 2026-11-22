@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Trips - SHSU Airlines</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div id="navbar-mount"></div>
+
+  <main class="py-5">
+    <div class="container" style="max-width: 900px;">
+      <div class="d-flex flex-wrap align-items-center justify-content-between mb-4">
+        <div>
+          <h2 class="fw-bold mb-1">My Trips</h2>
+          <p class="text-muted small mb-0">Manage reservations, complete check-in, or view past flight receipts</p>
+        </div>
+        <a href="index.html" class="btn btn-shsu btn-sm">
+          <i class="bi bi-plus-lg me-1"></i>Book New Flight
+        </a>
+      </div>
+
+      <div id="trips-alert-box"></div>
+
+      <!-- Navigation Tabs -->
+      <ul class="nav nav-tabs mb-4" id="tripsTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+          <button class="nav-link active fw-bold" id="upcoming-tab" data-bs-toggle="tab" data-bs-target="#upcoming-panel" type="button" role="tab">
+            <i class="bi bi-clock-history me-1"></i>Upcoming Trips
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link fw-bold" id="past-tab" data-bs-toggle="tab" data-bs-target="#past-panel" type="button" role="tab">
+            <i class="bi bi-check2-circle me-1"></i>Past Trips
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link fw-bold" id="cancelled-tab" data-bs-toggle="tab" data-bs-target="#cancelled-panel" type="button" role="tab">
+            <i class="bi bi-x-circle me-1"></i>Cancelled
+          </button>
+        </li>
+      </ul>
+
+      <!-- Tabs Content -->
+      <div class="tab-content" id="tripsTabsContent">
+        <!-- Upcoming Panel -->
+        <div class="tab-pane fade show active" id="upcoming-panel" role="tabpanel">
+          <div id="upcoming-trips-list">
+            <div class="text-center py-5 text-muted"><div class="spinner-border text-warning mb-2"></div><br>Loading your bookings...</div>
+          </div>
+        </div>
+
+        <!-- Past Panel -->
+        <div class="tab-pane fade" id="past-panel" role="tabpanel">
+          <div id="past-trips-list">
+            <div class="text-center py-5 text-muted">No past trips recorded.</div>
+          </div>
+        </div>
+
+        <!-- Cancelled Panel -->
+        <div class="tab-pane fade" id="cancelled-panel" role="tabpanel">
+          <div id="cancelled-trips-list">
+            <div class="text-center py-5 text-muted">No cancelled reservations.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="footer-mount"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/mock-data.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/navbar.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", async () => {
+      const user = Api.getCurrentUser();
+      if (!user) {
+        window.location.href = "login.html?returnUrl=my-trips.html";
+        return;
+      }
+
+      const upcomingList = document.getElementById("upcoming-trips-list");
+      const pastList = document.getElementById("past-trips-list");
+      const cancelledList = document.getElementById("cancelled-trips-list");
+
+      try {
+        const reservations = await Api.request("/reservations");
+        renderTrips(reservations);
+      } catch (err) {
+        Utils.showAlert("#trips-alert-box", err.message || "Failed to load reservations.");
+      }
+
+      function renderTrips(list) {
+        if (!list || list.length === 0) {
+          upcomingList.innerHTML = `<div class="card card-custom text-center py-5"><p class="text-muted mb-3">You don't have any reservations yet.</p><a href="index.html" class="btn btn-shsu btn-sm mx-auto">Search Flights</a></div>`;
+          return;
+        }
+
+        const upcoming = [];
+        const past = [];
+        const cancelled = [];
+
+        list.forEach(r => {
+          if (r.status === "CANCELLED") cancelled.push(r);
+          else if (r.status === "CONFIRMED" || r.status === "PENDING") {
+            // Check flight date
+            const firstFlight = r.flights && r.flights[0];
+            if (firstFlight && firstFlight.depDate < MockData.getTodayStr(0)) {
+              past.push(r);
+            } else {
+              upcoming.push(r);
+            }
+          }
+        });
+
+        renderList(upcomingList, upcoming, "upcoming");
+        renderList(pastList, past, "past");
+        renderList(cancelledList, cancelled, "cancelled");
+      }
+
+      function renderList(container, trips, type) {
+        if (trips.length === 0) {
+          container.innerHTML = `<div class="card card-custom text-center py-5 text-muted">No ${type} trips found.</div>`;
+          return;
+        }
+
+        container.innerHTML = trips.map(r => {
+          const firstFlight = r.flights && r.flights[0] ? r.flights[0] : null;
+          const routeStr = firstFlight ? `${firstFlight.originAirport} → ${firstFlight.destinationAirport}` : "Flight Route";
+          const dateStr = firstFlight ? Utils.formatDate(firstFlight.depDate) : Utils.formatDate(r.createdAt.split("T")[0]);
+          const paxCount = r.passengers ? r.passengers.length : 1;
+
+          let badgeClass = "badge-confirmed";
+          let badgeText = "Confirmed";
+          if (r.status === "PENDING") {
+            badgeClass = "badge-pending";
+            badgeText = "Pending Payment";
+          } else if (r.status === "CANCELLED") {
+            badgeClass = "badge-cancelled";
+            badgeText = "Cancelled";
+          }
+
+          let pendingActions = "";
+          if (r.status === "PENDING") {
+            pendingActions = `
+              <div class="d-flex gap-2 mt-3 pt-2 border-top">
+                <a href="payment.html?pnr=${r.pnr}" class="btn btn-shsu btn-sm">Pay Now</a>
+                <button type="button" class="btn btn-outline-danger btn-sm" onclick="cancelPending('${r.pnr}')">Release Seats</button>
+              </div>
+            `;
+          }
+
+          return `
+            <div class="card card-custom p-4 mb-3">
+              <div class="d-flex flex-wrap justify-content-between align-items-center border-bottom pb-2 mb-3">
+                <div class="d-flex align-items-center gap-2">
+                  <span class="fs-5 fw-bold font-monospace text-dark">${r.pnr}</span>
+                  <span class="badge-pill-custom ${badgeClass}">${badgeText}</span>
+                </div>
+                <span class="text-muted small">Booked on ${Utils.formatDateTime(r.createdAt)}</span>
+              </div>
+
+              <div class="row align-items-center g-3">
+                <div class="col-md-7">
+                  <h5 class="fw-bold mb-1">${routeStr}</h5>
+                  <div class="text-muted small mb-2">
+                    <i class="bi bi-calendar-event me-1"></i>${dateStr} • ${paxCount} Passenger${paxCount > 1 ? 's' : ''}
+                  </div>
+                  ${firstFlight ? `<span class="badge bg-secondary">${Utils.formatFlightNo(firstFlight.flightNo)}</span> <span class="badge bg-light text-dark border">${Utils.formatTime(firstFlight.departureTime)} CT</span>` : ''}
+                </div>
+
+                <div class="col-md-5 text-md-end">
+                  <div class="fs-5 fw-bold text-success mb-2">${Utils.formatCurrency(r.totalAmount)}</div>
+                  <a href="booking-detail.html?pnr=${r.pnr}" class="btn btn-outline-secondary btn-sm">
+                    View Details & Itinerary <i class="bi bi-chevron-right ms-1"></i>
+                  </a>
+                </div>
+              </div>
+
+              ${pendingActions}
+            </div>
+          `;
+        }).join("");
+      }
+
+      window.cancelPending = async (pnr) => {
+        if (!confirm(`Are you sure you want to release held seats for booking ${pnr}?`)) return;
+        try {
+          await Api.request(`/reservations/${pnr}/cancel`, { method: "POST" });
+          window.location.reload();
+        } catch (e) {
+          alert(e.message || "Could not cancel booking");
+        }
+      };
+    });
+  </script>
+</body>
+</html>

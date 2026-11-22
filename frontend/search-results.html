@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flight Results - SHSU Airlines</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div id="navbar-mount"></div>
+
+  <main class="py-4">
+    <div class="container">
+      <!-- Search Summary Header -->
+      <div class="card card-custom p-3 mb-4">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+          <div class="d-flex align-items-center gap-3">
+            <a href="index.html" class="btn btn-outline-secondary btn-sm" title="Modify Search">
+              <i class="bi bi-arrow-left me-1"></i>Back
+            </a>
+            <div>
+              <h4 class="fw-bold mb-0" id="route-title">IAH to DFW</h4>
+              <p class="text-muted small mb-0" id="route-subtitle">Round Trip • 1 Passenger • CT Schedules</p>
+            </div>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <a href="index.html" class="btn btn-outline-shsu btn-sm">
+              <i class="bi bi-pencil me-1"></i>Modify Search
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Outbound / Return Tabs (for round trips) -->
+      <div id="trip-tabs-container" class="mb-4 d-none">
+        <ul class="nav nav-pills nav-fill bg-white p-2 border rounded shadow-sm" id="flightTabs" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link active fw-bold py-2" id="outbound-tab" data-bs-toggle="pill" data-bs-target="#outbound-panel" type="button" role="tab">
+              <i class="bi bi-airplane me-1"></i> 1. Select Outbound Flight
+              <span class="badge bg-secondary ms-2" id="outbound-status-badge">Not Selected</span>
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link fw-bold py-2" id="return-tab" data-bs-toggle="pill" data-bs-target="#return-panel" type="button" role="tab">
+              <i class="bi bi-airplane-fill me-1" style="transform: scaleX(-1);"></i> 2. Select Return Flight
+              <span class="badge bg-secondary ms-2" id="return-status-badge">Not Selected</span>
+            </button>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Filters & Sorting Bar -->
+      <div class="card card-custom p-3 mb-4 bg-white">
+        <div class="row g-3 align-items-center">
+          <!-- Sort Options -->
+          <div class="col-md-3">
+            <label class="form-label small fw-bold text-muted mb-1"><i class="bi bi-sort-down me-1"></i>Sort By</label>
+            <select class="form-select form-select-sm" id="sort-select">
+              <option value="time_asc">Departure Time (Earliest first)</option>
+              <option value="price_asc">Price (Lowest first)</option>
+            </select>
+          </div>
+
+          <!-- Time of Day Filter -->
+          <div class="col-md-3">
+            <label class="form-label small fw-bold text-muted mb-1"><i class="bi bi-clock me-1"></i>Time of Day</label>
+            <select class="form-select form-select-sm" id="time-filter">
+              <option value="ALL">All Times</option>
+              <option value="MORNING">Morning (05:00 - 11:59)</option>
+              <option value="AFTERNOON">Afternoon (12:00 - 17:59)</option>
+              <option value="EVENING">Evening (18:00 - 23:59)</option>
+            </select>
+          </div>
+
+          <!-- Cabin Availability Filter -->
+          <div class="col-md-3">
+            <label class="form-label small fw-bold text-muted mb-1"><i class="bi bi-check-circle me-1"></i>Cabin Seats</label>
+            <select class="form-select form-select-sm" id="cabin-filter">
+              <option value="ALL">All Available Cabins</option>
+              <option value="ECO">Economy Seats Left</option>
+              <option value="BUS">Business Seats Left</option>
+            </select>
+          </div>
+
+          <!-- Reset Filters -->
+          <div class="col-md-3 text-md-end pt-3">
+            <button class="btn btn-link text-decoration-none btn-sm text-secondary" id="reset-filters-btn">
+              <i class="bi bi-arrow-counterclockwise me-1"></i>Reset Filters
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Results Area -->
+      <div class="tab-content" id="flightTabsContent">
+        <!-- Outbound Panel -->
+        <div class="tab-pane fade show active" id="outbound-panel" role="tabpanel">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold mb-0 text-secondary" id="outbound-header">Outbound Flights</h5>
+            <div class="btn-group btn-group-sm">
+              <button class="btn btn-outline-secondary" id="outbound-prev-day"><i class="bi bi-chevron-left me-1"></i>Previous Day</button>
+              <button class="btn btn-outline-secondary" id="outbound-next-day">Next Day<i class="bi bi-chevron-right ms-1"></i></button>
+            </div>
+          </div>
+          <div id="outbound-flights-list">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+
+        <!-- Return Panel -->
+        <div class="tab-pane fade" id="return-panel" role="tabpanel">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold mb-0 text-secondary" id="return-header">Return Flights</h5>
+            <div class="btn-group btn-group-sm">
+              <button class="btn btn-outline-secondary" id="return-prev-day"><i class="bi bi-chevron-left me-1"></i>Previous Day</button>
+              <button class="btn btn-outline-secondary" id="return-next-day">Next Day<i class="bi bi-chevron-right ms-1"></i></button>
+            </div>
+          </div>
+          <div id="return-flights-list">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Sticky Bottom Summary Bar -->
+      <div class="fixed-bottom bg-white border-top shadow-lg py-3" id="selection-bar" style="z-index: 1030;">
+        <div class="container d-flex flex-wrap align-items-center justify-content-between gap-3">
+          <div class="d-flex align-items-center gap-4">
+            <div>
+              <span class="text-muted small d-block">Running Total (<span id="total-passengers-label">1</span> Passenger)</span>
+              <span class="fs-4 fw-bold text-success" id="running-total-price">$0.00</span>
+            </div>
+            <div class="small border-start ps-3 d-none d-md-block" id="selected-summary-text">
+              Please select your outbound flight.
+            </div>
+          </div>
+          <div>
+            <button class="btn btn-shsu btn-lg px-4" id="continue-booking-btn" disabled>
+              Continue to Passenger Details <i class="bi bi-arrow-right ms-1"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="footer-mount" style="padding-bottom: 75px;"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/mock-data.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/navbar.js"></script>
+  <script src="js/search-results.js"></script>
+</body>
+</html>

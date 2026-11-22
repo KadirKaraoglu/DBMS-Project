@@ -1,0 +1,437 @@
+/* ==========================================================================
+   SHSU Airlines - Global Stylesheet
+   Strictly adheres to frontend/CLAUDE.md specifications
+   ========================================================================== */
+
+:root {
+  --shsu-orange: #F47B20;
+  --shsu-orange-dark: #C2570C;
+  --shsu-orange-light: #FFF3EB;
+  --shsu-orange-subtle: rgba(244, 123, 32, 0.12);
+  --shsu-text-dark: #212529;
+  --shsu-text-muted: #6C757D;
+  --shsu-bg-light: #F8F9FA;
+  --shsu-border-color: #E9ECEF;
+  --shsu-card-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+  --shsu-radius: 8px;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: var(--shsu-text-dark);
+  background-color: var(--shsu-bg-light);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1 0 auto;
+}
+
+footer {
+  flex-shrink: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Brand & Navbar Styles
+   -------------------------------------------------------------------------- */
+.shsu-navbar {
+  background-color: #ffffff;
+  border-bottom: 2px solid var(--shsu-border-color);
+  padding: 0.75rem 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.brand-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  text-decoration: none;
+}
+
+.brand-logo {
+  height: 32px;
+  width: auto;
+}
+
+.brand-text {
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  font-size: 1.15rem;
+  color: var(--shsu-orange-dark);
+  text-transform: uppercase;
+}
+
+.nav-link {
+  font-weight: 500;
+  color: #495057;
+  padding: 0.5rem 0.85rem !important;
+  border-radius: var(--shsu-radius);
+  transition: all 0.2s ease;
+}
+
+.nav-link:hover, .nav-link.active {
+  color: var(--shsu-orange-dark);
+  background-color: var(--shsu-orange-light);
+}
+
+/* --------------------------------------------------------------------------
+   Buttons & Interactive Elements
+   White text on darker orange #C2570C for WCAG AA 4.5:1 contrast
+   -------------------------------------------------------------------------- */
+.btn-shsu {
+  background-color: var(--shsu-orange-dark);
+  border-color: var(--shsu-orange-dark);
+  color: #ffffff !important;
+  font-weight: 600;
+  padding: 0.6rem 1.4rem;
+  border-radius: var(--shsu-radius);
+  transition: all 0.2s ease-in-out;
+}
+
+.btn-shsu:hover, .btn-shsu:focus {
+  background-color: #A64708;
+  border-color: #A64708;
+  box-shadow: 0 4px 12px rgba(194, 87, 12, 0.25);
+}
+
+.btn-outline-shsu {
+  color: var(--shsu-orange-dark);
+  border: 1.5px solid var(--shsu-orange-dark);
+  background-color: transparent;
+  font-weight: 600;
+  padding: 0.55rem 1.3rem;
+  border-radius: var(--shsu-radius);
+  transition: all 0.2s ease;
+}
+
+.btn-outline-shsu:hover {
+  background-color: var(--shsu-orange-dark);
+  color: #ffffff !important;
+}
+
+.btn-simulate-fail {
+  background-color: #DC3545;
+  border-color: #DC3545;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.btn-simulate-fail:hover {
+  background-color: #BB2D3B;
+  border-color: #B02A37;
+}
+
+/* --------------------------------------------------------------------------
+   Hero & Cards
+   -------------------------------------------------------------------------- */
+.hero-section {
+  background: linear-gradient(135deg, #1C2430 0%, #2A3649 100%);
+  color: #ffffff;
+  padding: 3.5rem 0 4.5rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-section::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 50%;
+  background: radial-gradient(circle, rgba(244, 123, 32, 0.15) 0%, rgba(28, 36, 48, 0) 70%);
+  pointer-events: none;
+}
+
+.search-card {
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: var(--shsu-card-shadow);
+  border: 1px solid var(--shsu-border-color);
+  padding: 1.75rem;
+  margin-top: -2.5rem;
+  position: relative;
+  z-index: 10;
+}
+
+.card-custom {
+  background: #ffffff;
+  border-radius: 10px;
+  border: 1px solid var(--shsu-border-color);
+  box-shadow: var(--shsu-card-shadow);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card-custom:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+/* --------------------------------------------------------------------------
+   Status Badges (Pills)
+   Green: Confirmed, Checked in, Succeeded
+   Yellow: Pending, Delayed
+   Red: Cancelled, Failed
+   Grey: Scheduled, Issued, Sold out
+   -------------------------------------------------------------------------- */
+.badge-pill-custom {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.85rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  border-radius: 50px;
+  letter-spacing: 0.02em;
+}
+
+.badge-confirmed, .badge-checked_in, .badge-succeeded {
+  background-color: #D1E7DD;
+  color: #0F5132;
+}
+
+.badge-pending, .badge-delayed {
+  background-color: #FFF3CD;
+  color: #664D03;
+}
+
+.badge-cancelled, .badge-failed {
+  background-color: #F8D7DA;
+  color: #842029;
+}
+
+.badge-scheduled, .badge-issued {
+  background-color: #E2E3E5;
+  color: #41464B;
+}
+
+.badge-sold_out {
+  background-color: #ECEFF1;
+  color: #78909C;
+  font-weight: 700;
+}
+
+/* --------------------------------------------------------------------------
+   Booking Flow 7-Step Indicator
+   -------------------------------------------------------------------------- */
+.step-indicator {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 0;
+  margin-bottom: 2rem;
+  border-bottom: 1px solid var(--shsu-border-color);
+  background-color: #ffffff;
+}
+
+.step-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--shsu-text-muted);
+}
+
+.step-item.active {
+  color: var(--shsu-orange-dark);
+  font-weight: 700;
+}
+
+.step-item.completed {
+  color: #198754;
+}
+
+.step-number {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background-color: #E9ECEF;
+  color: #495057;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.step-item.active .step-number {
+  background-color: var(--shsu-orange-dark);
+  color: #ffffff;
+}
+
+.step-item.completed .step-number {
+  background-color: #198754;
+  color: #ffffff;
+}
+
+/* --------------------------------------------------------------------------
+   Hold Countdown Banner (15-min hold)
+   -------------------------------------------------------------------------- */
+.hold-timer-banner {
+  background-color: #FFF3CD;
+  border-left: 4px solid #FFC107;
+  padding: 0.85rem 1.25rem;
+  border-radius: var(--shsu-radius);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+}
+
+.timer-digits {
+  font-family: monospace;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #856404;
+}
+
+/* --------------------------------------------------------------------------
+   Flight Result Cards
+   -------------------------------------------------------------------------- */
+.flight-card {
+  background: #ffffff;
+  border-radius: 12px;
+  border: 1px solid var(--shsu-border-color);
+  padding: 1.5rem;
+  margin-bottom: 1.25rem;
+  box-shadow: var(--shsu-card-shadow);
+  transition: all 0.2s ease;
+}
+
+.flight-card:hover {
+  border-color: #CED4DA;
+}
+
+.flight-time {
+  font-size: 1.45rem;
+  font-weight: 700;
+}
+
+.flight-route-visual {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--shsu-text-muted);
+}
+
+.flight-line {
+  flex: 1;
+  height: 2px;
+  background-color: #DEE2E6;
+  position: relative;
+}
+
+.flight-line::after {
+  content: "✈";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(90deg);
+  font-size: 0.85rem;
+  color: var(--shsu-orange);
+}
+
+.cabin-option-box {
+  border: 1.5px solid var(--shsu-border-color);
+  border-radius: var(--shsu-radius);
+  padding: 1rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  height: 100%;
+}
+
+.cabin-option-box:hover:not(.sold-out) {
+  border-color: var(--shsu-orange);
+  background-color: var(--shsu-orange-light);
+}
+
+.cabin-option-box.selected {
+  border-color: var(--shsu-orange-dark);
+  background-color: var(--shsu-orange-light);
+  box-shadow: 0 0 0 2px var(--shsu-orange-dark);
+}
+
+.cabin-option-box.sold-out {
+  background-color: #F8F9FA;
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* --------------------------------------------------------------------------
+   Admin UI Specifics
+   -------------------------------------------------------------------------- */
+.admin-sidebar {
+  background-color: #1E293B;
+  color: #F8FAFC;
+  min-height: calc(100vh - 65px);
+  padding: 1.5rem 0;
+}
+
+.admin-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1.5rem;
+  color: #94A3B8;
+  text-decoration: none;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.admin-nav-item:hover, .admin-nav-item.active {
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.08);
+  border-left: 4px solid var(--shsu-orange);
+}
+
+.admin-table thead th {
+  background-color: #F1F5F9;
+  color: #475569;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  border-bottom: 2px solid #E2E8F0;
+}
+
+/* --------------------------------------------------------------------------
+   International Phone Input Styles
+   -------------------------------------------------------------------------- */
+.international-phone-group .phone-country-btn {
+  background-color: #F8F9FA;
+  border-color: #CED4DA;
+  padding: 0.375rem 0.65rem;
+  font-size: 0.875rem;
+}
+
+.international-phone-group .phone-country-btn:hover,
+.international-phone-group .phone-country-btn:focus {
+  background-color: #E9ECEF;
+  border-color: #ADB5BD;
+  color: #212529;
+}
+
+.phone-country-dropdown {
+  border-radius: 8px;
+  border: 1px solid #DEE2E6;
+  z-index: 1060;
+}
+
+.phone-country-dropdown .phone-search-input {
+  font-size: 0.8rem;
+  border-radius: 6px;
+}
+
+.phone-country-dropdown .dropdown-item {
+  font-size: 0.82rem;
+  transition: background-color 0.15s ease;
+}
+
+.phone-country-dropdown .dropdown-item:hover {
+  background-color: var(--shsu-orange-light);
+  color: var(--shsu-orange-dark);
+}
+
