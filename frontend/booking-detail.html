@@ -26,14 +26,14 @@
 
       <div id="detail-alert-box"></div>
 
-      <!-- Action Bar (Check-in, Cancel, Pay) -->
+      <!-- Action Bar (Check-in, Cancel, Pay, Hold Countdown) -->
       <div class="card card-custom p-3 mb-4 bg-light" id="action-bar-container">
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
           <div>
-            <span class="small fw-bold text-secondary d-block">Manage Itinerary</span>
+            <span class="small fw-bold text-secondary d-block" id="action-bar-title">Manage Itinerary</span>
             <span class="small text-muted" id="action-bar-subtext">Online check-in opens 24h prior to flight departure.</span>
           </div>
-          <div class="d-flex gap-2" id="action-buttons-group">
+          <div class="d-flex flex-wrap gap-2 align-items-center" id="action-buttons-group">
             <!-- Dynamically populated buttons -->
           </div>
         </div>
@@ -53,11 +53,24 @@
 
       <!-- Payment Attempts & Financials -->
       <div class="card card-custom p-4 mb-4">
-        <h5 class="fw-bold mb-3 border-bottom pb-2">Payment History & Total</h5>
-        <div class="d-flex justify-content-between align-items-center mb-3">
-          <span class="text-muted">Total Amount Paid</span>
-          <span class="fs-4 fw-bold text-success" id="detail-total-amount">$0.00</span>
+        <h5 class="fw-bold mb-3 border-bottom pb-2">Payment History & Totals</h5>
+        <div class="bg-light p-3 rounded mb-3 border">
+          <div class="d-flex justify-content-between small text-muted mb-1">
+            <span>Airfare Tickets</span>
+            <span id="detail-tickets-total">$0.00</span>
+          </div>
+          <div class="d-flex justify-content-between small text-muted mb-1">
+            <span id="detail-extras-label">Extra Services</span>
+            <span id="detail-extras-total">$0.00</span>
+          </div>
+          <hr class="my-2">
+          <div class="d-flex justify-content-between align-items-center">
+            <span class="fw-bold">Total Reservation Cost</span>
+            <span class="fs-4 fw-bold text-shsu" id="detail-total-amount">$0.00</span>
+          </div>
         </div>
+
+        <h6 class="fw-bold small text-secondary text-uppercase mb-2">Transactions</h6>
         <div id="detail-payments-list">
           <span class="small text-muted">No transactions recorded.</span>
         </div>
@@ -70,11 +83,16 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="js/config.js"></script>
   <script src="js/utils.js"></script>
-  <script src="js/mock-data.js"></script>
   <script src="js/api.js"></script>
   <script src="js/navbar.js"></script>
   <script>
     document.addEventListener("DOMContentLoaded", async () => {
+      if (!Api.getToken()) {
+        const returnUrl = encodeURIComponent(window.location.pathname + window.location.search);
+        window.location.href = `login.html?returnUrl=${returnUrl}`;
+        return;
+      }
+
       const urlParams = new URLSearchParams(window.location.search);
       const pnr = urlParams.get("pnr");
       if (!pnr) {
@@ -83,6 +101,8 @@
       }
 
       document.getElementById("detail-pnr").textContent = pnr;
+
+      let holdInterval = null;
 
       try {
         const res = await Api.request(`/reservations/${pnr}`);
@@ -105,42 +125,63 @@
           statusBadge.textContent = "Cancelled";
         }
 
-        // Action Buttons
+        // Action Buttons & Hold Timer
         const actionGroup = document.getElementById("action-buttons-group");
+        const actionTitle = document.getElementById("action-bar-title");
+        const actionSubtext = document.getElementById("action-bar-subtext");
         actionGroup.innerHTML = "";
 
         if (res.status === "PENDING") {
-          actionGroup.innerHTML = `
-            <a href="payment.html?pnr=${res.pnr}" class="btn btn-shsu btn-sm">Pay Now</a>
-            <button type="button" class="btn btn-outline-danger btn-sm" onclick="cancelBooking('${res.pnr}')">Release Seats</button>
-          `;
-        } else if (res.status === "CONFIRMED") {
-          // Check if eligible for cancellation (until 24h before first flight)
-          const firstFlight = res.flights && res.flights[0];
-          let canCancel = true;
-          let canCheckIn = false;
-
-          if (firstFlight) {
-            const flightTime = new Date(`${firstFlight.depDate}T${firstFlight.departureTime}:00`).getTime();
-            const now = Date.now();
-            const diffHours = (flightTime - now) / (1000 * 60 * 60);
-
-            // Check-in opens 24h prior, closes 1h prior
-            canCheckIn = diffHours <= 24 && diffHours >= 1;
-            canCancel = diffHours > 24;
+          actionTitle.textContent = "Payment Required";
+          if (res.holdExpiresAt) {
+            actionSubtext.innerHTML = `Seats held for: <strong class="text-danger font-monospace" id="hold-countdown">--:--</strong>. If unpaid, seats will be released automatically.`;
+            startHoldTimer(res.holdExpiresAt);
+          } else {
+            actionSubtext.textContent = "Please complete payment to confirm your seats.";
           }
 
-          // Check if tickets already checked in
-          const firstTicket = res.passengers && res.passengers[0] && res.passengers[0].ticket;
-          const isCheckedIn = firstTicket && firstTicket.status === "CHECKED_IN";
+          actionGroup.innerHTML = `
+            <a href="payment.html?pnr=${res.pnr}" class="btn btn-shsu btn-sm">
+              <i class="bi bi-credit-card me-1"></i>Pay Now
+            </a>
+            ${res.canCancel ? `
+              <button type="button" class="btn btn-outline-danger btn-sm" onclick="cancelBooking('${res.pnr}', true)">
+                Release Seats
+              </button>
+            ` : ''}
+          `;
+        } else if (res.status === "CONFIRMED") {
+          actionTitle.textContent = "Confirmed Trip";
+          actionSubtext.textContent = res.cancellableUntil
+            ? `Cancellable with full refund until ${Utils.formatDateTime(res.cancellableUntil)}.`
+            : "Flight reservation is confirmed.";
 
-          if (isCheckedIn) {
+          // Check if any flight is open for check-in
+          const anyCheckInOpen = res.flights && res.flights.some(f => f.checkInOpen);
+
+          // Check ticket statuses
+          let hasCheckedInTicket = false;
+          let hasIssuedTicket = false;
+          if (res.passengers) {
+            res.passengers.forEach(p => {
+              if (p.tickets) {
+                p.tickets.forEach(t => {
+                  if (t.status === "CHECKED_IN" || t.status === "BOARDED") hasCheckedInTicket = true;
+                  if (t.status === "ISSUED") hasIssuedTicket = true;
+                });
+              }
+            });
+          }
+
+          if (hasCheckedInTicket) {
             actionGroup.innerHTML += `
               <a href="boarding-pass.html?pnr=${res.pnr}" class="btn btn-success btn-sm">
-                <i class="bi bi-qr-code me-1"></i>View Boarding Pass
+                <i class="bi bi-qr-code me-1"></i>Boarding Pass
               </a>
             `;
-          } else if (canCheckIn || true) { // Enabled for convenient demonstration
+          }
+
+          if (anyCheckInOpen && hasIssuedTicket) {
             actionGroup.innerHTML += `
               <a href="check-in.html?pnr=${res.pnr}" class="btn btn-shsu btn-sm">
                 <i class="bi bi-check2-circle me-1"></i>Online Check-in
@@ -148,83 +189,185 @@
             `;
           }
 
-          if (canCancel || true) {
+          if (res.canCancel) {
             actionGroup.innerHTML += `
-              <button type="button" class="btn btn-outline-danger btn-sm" onclick="cancelBooking('${res.pnr}')">
+              <button type="button" class="btn btn-outline-danger btn-sm" onclick="cancelBooking('${res.pnr}', false)">
                 <i class="bi bi-x-circle me-1"></i>Cancel & Refund
               </button>
             `;
           }
+        } else {
+          actionTitle.textContent = "Reservation Cancelled";
+          actionSubtext.textContent = "This booking was cancelled and seats have been released.";
         }
 
         // Flights List
         const flightsContainer = document.getElementById("detail-flights-list");
-        if (res.flights) {
-          flightsContainer.innerHTML = res.flights.map(f => `
-            <div class="card p-3 mb-2 bg-light border">
-              <div class="d-flex justify-content-between align-items-center mb-1">
-                <span class="badge bg-secondary">${Utils.formatFlightNo(f.flightNo)}</span>
-                <span class="text-muted small">${Utils.formatDate(f.depDate)}</span>
-              </div>
-              <div class="d-flex justify-content-between align-items-center">
-                <div>
-                  <strong>${f.originAirport} → ${f.destinationAirport}</strong>
-                  <span class="text-muted small ms-2">${Utils.formatTime(f.departureTime)} - ${Utils.formatTime(f.arrivalTime)}</span>
-                </div>
-                <span class="badge bg-primary">${f.cabinCode === 'BUS' ? 'Business' : 'Economy'}</span>
-              </div>
-            </div>
-          `).join("");
-        }
-
-        // Passengers & Tickets
-        const paxContainer = document.getElementById("detail-passengers-list");
-        if (res.passengers) {
-          paxContainer.innerHTML = res.passengers.map(p => {
-            const ticket = p.ticket || {};
-            const seat = ticket.seat || "Assigned at check-in";
-            const ticketNo = ticket.ticketNo || "001" + Math.floor(1000000000 + Math.random() * 9000000000);
-            const extras = ticket.extras ? ticket.extras.map(e => e.name).join(", ") : "None";
+        if (res.flights && res.flights.length > 0) {
+          flightsContainer.innerHTML = res.flights.map(f => {
+            let statusBadgeClass = "badge-scheduled";
+            if (f.status === "DELAYED") statusBadgeClass = "badge-delayed";
+            else if (f.status === "CANCELLED") statusBadgeClass = "badge-cancelled";
+            else if (f.status === "BOARDING" || f.status === "DEPARTED" || f.status === "ARRIVED") statusBadgeClass = "badge-confirmed";
 
             return `
-              <div class="p-3 mb-2 border rounded bg-white">
+              <div class="card p-3 mb-2 bg-light border">
                 <div class="d-flex justify-content-between align-items-center mb-2">
-                  <h6 class="fw-bold mb-0">${p.firstName} ${p.lastName}</h6>
-                  <span class="badge bg-light text-dark border font-monospace">Ticket #${ticketNo}</span>
+                  <div>
+                    <span class="badge bg-secondary me-2">${Utils.formatFlightNo(f.flightNo)}</span>
+                    <span class="fw-bold">${f.from} → ${f.to}</span>
+                  </div>
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="badge-pill-custom ${statusBadgeClass}">${f.status}</span>
+                    ${f.checkInOpen ? '<span class="badge bg-success">Check-in Open</span>' : ''}
+                  </div>
                 </div>
-                <div class="row g-2 small text-secondary">
-                  <div class="col-sm-4">Seat: <strong>${seat}</strong></div>
-                  <div class="col-sm-4">Status: <strong>${ticket.status || 'ISSUED'}</strong></div>
-                  <div class="col-sm-4">Extras: <strong>${extras}</strong></div>
+                <div class="d-flex flex-wrap justify-content-between align-items-center small text-secondary">
+                  <div>
+                    <i class="bi bi-calendar3 me-1"></i>${Utils.formatDate(f.depDate)}
+                    <span class="mx-2">•</span>
+                    <i class="bi bi-clock me-1"></i>${Utils.formatTime(f.departureTime)} - ${Utils.formatTime(f.arrivalTime)} CT
+                  </div>
+                  ${f.checkInOpensAt && !f.checkInOpen && f.status === 'SCHEDULED' ? `
+                    <div class="text-muted fst-italic">
+                      Check-in opens: ${Utils.formatDateTime(f.checkInOpensAt)}
+                    </div>
+                  ` : ''}
                 </div>
               </div>
             `;
           }).join("");
+        } else {
+          flightsContainer.innerHTML = `<span class="text-muted small">No flight segments found.</span>`;
         }
 
-        // Financials
-        document.getElementById("detail-total-amount").textContent = Utils.formatCurrency(res.totalAmount);
+        // Passengers & Tickets
+        const paxContainer = document.getElementById("detail-passengers-list");
+        if (res.passengers && res.passengers.length > 0) {
+          paxContainer.innerHTML = res.passengers.map(p => {
+            const ticketsHtml = (p.tickets || []).map(t => {
+              const seatText = t.seat ? `${t.seat.row}${t.seat.letter}` : (t.status === "CANCELLED" ? "Released" : "None");
+              const cabinText = t.cabinName || t.cabinCode || "Economy";
+              const extrasText = t.extras && t.extras.length > 0
+                ? t.extras.map(e => `${e.name}${e.quantity > 1 ? ' x' + e.quantity : ''} (${Utils.formatCurrency(e.pricePaid)})`).join(", ")
+                : "None";
+
+              const bagsText = t.bags && t.bags.length > 0
+                ? t.bags.map(b => `<span class="badge bg-white text-dark border me-1">${b.tagNo} (${b.bagType || 'Bag'}, ${b.weightKg} kg)</span>`).join(" ")
+                : "None";
+
+              let ticketStatusBadge = "bg-secondary";
+              if (t.status === "CHECKED_IN") ticketStatusBadge = "bg-primary";
+              else if (t.status === "BOARDED") ticketStatusBadge = "bg-success";
+              else if (t.status === "CANCELLED") ticketStatusBadge = "bg-danger";
+
+              return `
+                <div class="p-3 mb-2 border rounded bg-white">
+                  <div class="d-flex flex-wrap justify-content-between align-items-center mb-2 pb-2 border-bottom">
+                    <div>
+                      <span class="badge bg-dark me-2">${Utils.formatFlightNo(t.flightNo)}</span>
+                      <span class="font-monospace small text-muted">Ticket #${t.ticketNo}</span>
+                    </div>
+                    <div>
+                      <span class="badge ${ticketStatusBadge} me-2">${t.status}</span>
+                      <span class="fw-bold text-shsu">${Utils.formatCurrency(t.pricePaid)}</span>
+                    </div>
+                  </div>
+                  <div class="row g-2 small text-secondary">
+                    <div class="col-sm-3">Seat: <strong class="text-dark">${seatText}</strong> (${cabinText})</div>
+                    <div class="col-sm-4">Extras: <strong class="text-dark">${extrasText}</strong></div>
+                    <div class="col-sm-5">
+                      Bags (${t.bagAllowance} allowed): <div>${bagsText}</div>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join("");
+
+            return `
+              <div class="card p-3 mb-3 bg-light border">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <h6 class="fw-bold mb-0 text-dark">
+                    <i class="bi bi-person me-1"></i>${p.firstName} ${p.lastName}
+                  </h6>
+                  <span class="small text-muted">${(p.tickets || []).length} Flight Ticket(s)</span>
+                </div>
+                ${ticketsHtml}
+              </div>
+            `;
+          }).join("");
+        } else {
+          paxContainer.innerHTML = `<span class="text-muted small">No passenger information available.</span>`;
+        }
+
+        // Financials & Totals
+        if (res.totals) {
+          document.getElementById("detail-tickets-total").textContent = Utils.formatCurrency(res.totals.tickets);
+          document.getElementById("detail-extras-total").textContent = Utils.formatCurrency(res.totals.extras);
+          if (res.totals.extrasDiscountPercent > 0) {
+            document.getElementById("detail-extras-label").textContent = `Extra Services (${res.totals.extrasDiscountPercent}% Loyalty Discount)`;
+          }
+          document.getElementById("detail-total-amount").textContent = Utils.formatCurrency(res.totals.total);
+        }
+
+        // Payments History
         const paymentsContainer = document.getElementById("detail-payments-list");
         if (res.payments && res.payments.length > 0) {
-          paymentsContainer.innerHTML = res.payments.map(p => `
-            <div class="d-flex justify-content-between align-items-center py-2 border-bottom small">
-              <div>
-                <span class="badge ${p.status === 'SUCCEEDED' ? 'bg-success' : p.status === 'REFUNDED' ? 'bg-warning text-dark' : 'bg-danger'} me-2">
-                  ${p.status}
-                </span>
-                <span class="text-muted">${Utils.formatDateTime(p.paidAt)} (${p.method})</span>
+          paymentsContainer.innerHTML = res.payments.map(p => {
+            let statusBadge = "bg-danger";
+            if (p.status === "SUCCEEDED") statusBadge = "bg-success";
+            else if (p.status === "REFUNDED") statusBadge = "bg-warning text-dark";
+
+            return `
+              <div class="d-flex justify-content-between align-items-center py-2 border-bottom small">
+                <div>
+                  <span class="badge ${statusBadge} me-2">${p.status}</span>
+                  <span class="text-muted">${Utils.formatDateTime(p.attemptedAt)} (${p.method})</span>
+                </div>
+                <span class="fw-bold">${Utils.formatCurrency(p.amount)}</span>
               </div>
-              <span class="fw-bold">${Utils.formatCurrency(p.amount)}</span>
-            </div>
-          `).join("");
+            `;
+          }).join("");
+        } else {
+          paymentsContainer.innerHTML = `<span class="small text-muted">No transactions recorded.</span>`;
         }
       }
 
-      window.cancelBooking = async (pnr) => {
-        if (!confirm(`Are you sure you want to cancel booking ${pnr}? Full refund will be credited.`)) return;
+      function startHoldTimer(expiresAt) {
+        if (holdInterval) clearInterval(holdInterval);
+        const targetTime = new Date(expiresAt).getTime();
+
+        const update = () => {
+          const now = Date.now();
+          const diff = targetTime - now;
+          const el = document.getElementById("hold-countdown");
+          if (!el) return;
+
+          if (diff <= 0) {
+            el.textContent = "00:00 (Expired)";
+            clearInterval(holdInterval);
+            window.location.reload();
+            return;
+          }
+
+          const mins = Math.floor(diff / 60000);
+          const secs = Math.floor((diff % 60000) / 1000);
+          el.textContent = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+        };
+
+        update();
+        holdInterval = setInterval(update, 1000);
+      }
+
+      window.cancelBooking = async (pnr, isRelease) => {
+        const confirmMsg = isRelease
+          ? `Release seats for booking ${pnr}? This booking will be cancelled immediately.`
+          : `Are you sure you want to cancel booking ${pnr}? A full refund will be processed.`;
+        if (!confirm(confirmMsg)) return;
+
         try {
           await Api.request(`/reservations/${pnr}/cancel`, { method: "POST" });
-          alert("Booking cancelled and refunded successfully.");
+          alert(isRelease ? "Seats released and booking cancelled." : "Booking cancelled and refunded successfully.");
           window.location.reload();
         } catch (e) {
           alert(e.message || "Failed to cancel reservation.");

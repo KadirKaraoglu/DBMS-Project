@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Crew - Admin - SHSU Airlines</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="../css/styles.css">
+  <style>
+    .admin-wrapper { display: flex; min-height: 100vh; }
+    .admin-content { flex-grow: 1; background-color: #F8FAFC; padding: 2rem; overflow-y: auto; }
+  </style>
+</head>
+<body>
+  <div class="admin-wrapper">
+    <div id="admin-sidebar-mount"></div>
+
+    <main class="admin-content">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+          <h3 class="fw-bold text-dark mb-0">Flight Crew Management</h3>
+          <p class="text-muted small mb-0">Manage pilots, licenses, aircraft type ratings, and cabin crew</p>
+        </div>
+        <button class="btn btn-shsu btn-sm" onclick="openCrewModal()">
+          <i class="bi bi-person-plus me-1"></i>Add Crew Member
+        </button>
+      </div>
+
+      <div id="crew-alert-box"></div>
+
+      <!-- Filters & Search -->
+      <div class="card card-custom p-3 border-0 shadow-sm mb-4">
+        <div class="row g-2 align-items-center">
+          <div class="col-md-8">
+            <input type="text" class="form-control form-control-sm" id="search-crew" placeholder="Search by name, license number, or rank...">
+          </div>
+          <div class="col-md-4">
+            <select class="form-select form-select-sm" id="filter-crew-kind" onchange="renderCrew()">
+              <option value="">All Crew Members</option>
+              <option value="PILOT">Pilots Only</option>
+              <option value="CABIN_CREW">Cabin Crew Only</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Crew Table -->
+      <div class="card card-custom p-4 border-0 shadow-sm">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle admin-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Category</th>
+                <th>Rank / Position</th>
+                <th>License / Type Ratings</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="crew-tbody">
+              <tr><td colspan="6" class="text-center py-4 text-muted">Loading crew roster...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Crew Modal (Add/Edit) -->
+      <div class="modal fade" id="crewModal" tabindex="-1">
+        <div class="modal-dialog">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title fw-bold" id="crew-modal-title">Add Crew Member</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+              <div id="crew-modal-alert"></div>
+              <form id="crew-form">
+                <input type="hidden" id="crew-edit-id" value="">
+
+                <div class="row g-2 mb-3">
+                  <div class="col-6">
+                    <label class="form-label small fw-bold">First Name</label>
+                    <input type="text" class="form-control" id="crew-first-name" required>
+                  </div>
+                  <div class="col-6">
+                    <label class="form-label small fw-bold">Last Name</label>
+                    <input type="text" class="form-control" id="crew-last-name" required>
+                  </div>
+                </div>
+
+                <div class="mb-3">
+                  <label class="form-label small fw-bold">Crew Category</label>
+                  <select class="form-select" id="crew-kind" onchange="toggleCrewKindFields()" required>
+                    <option value="PILOT">Pilot</option>
+                    <option value="CABIN_CREW">Cabin Crew</option>
+                  </select>
+                </div>
+
+                <!-- Pilot Specific Fields -->
+                <div id="pilot-fields">
+                  <div class="mb-3">
+                    <label class="form-label small fw-bold">Rank</label>
+                    <select class="form-select" id="pilot-rank">
+                      <option value="CAPTAIN">Captain</option>
+                      <option value="FIRST_OFFICER">First Officer</option>
+                    </select>
+                  </div>
+
+                  <div class="mb-3">
+                    <label class="form-label small fw-bold">FAA ATP License Number</label>
+                    <input type="text" class="form-control font-monospace" id="pilot-license" placeholder="e.g. ATP-448812" style="text-transform: uppercase;">
+                  </div>
+
+                  <div class="mb-3">
+                    <label class="form-label small fw-bold">Qualified Aircraft Types</label>
+                    <div class="d-flex gap-3">
+                      <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="type-a320" value="A320" checked>
+                        <label class="form-check-label" for="type-a320">Airbus A320</label>
+                      </div>
+                      <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="type-b738" value="B738" checked>
+                        <label class="form-check-label" for="type-b738">Boeing 737-800</label>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Cabin Crew Specific Fields -->
+                <div id="cabin-crew-fields" style="display: none;">
+                  <div class="mb-3">
+                    <label class="form-label small fw-bold">Cabin Position</label>
+                    <select class="form-select" id="cabin-position">
+                      <option value="PURSER">Purser (Lead Flight Attendant)</option>
+                      <option value="FLIGHT_ATTENDANT">Flight Attendant</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="text-end mt-4">
+                  <button type="button" class="btn btn-outline-secondary me-2" data-bs-dismiss="modal">Cancel</button>
+                  <button type="submit" class="btn btn-shsu px-4" id="save-crew-btn">Save Member</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="admin-nav.js"></script>
+  <script>
+    let crewList = [];
+    let modalInstance = null;
+
+    document.addEventListener("DOMContentLoaded", () => {
+      loadCrew();
+
+      document.getElementById("search-crew").addEventListener("input", () => renderCrew());
+      document.getElementById("crew-form").addEventListener("submit", handleSaveCrew);
+    });
+
+    async function loadCrew() {
+      try {
+        crewList = await Api.request("/admin/crew");
+        renderCrew();
+      } catch (err) {
+        Utils.showAlert("#crew-alert-box", err.message || "Failed to load crew roster.");
+      }
+    }
+
+    function renderCrew() {
+      const tbody = document.getElementById("crew-tbody");
+      const search = document.getElementById("search-crew").value.trim().toLowerCase();
+      const kindFilter = document.getElementById("filter-crew-kind").value;
+
+      const filtered = crewList.filter(c => {
+        if (kindFilter && c.kind !== kindFilter) return false;
+        if (!search) return true;
+        const name = `${c.firstName} ${c.lastName}`.toLowerCase();
+        const lic = (c.licenseNo || "").toLowerCase();
+        const role = (c.rank || c.position || "").toLowerCase();
+        return name.includes(search) || lic.includes(search) || role.includes(search);
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-muted">No crew members found.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(c => {
+        const isPilot = c.kind === "PILOT";
+        const roleStr = isPilot ? (c.rank === 'CAPTAIN' ? 'Captain' : 'First Officer') : (c.position === 'PURSER' ? 'Purser' : 'Flight Attendant');
+        const badgeKind = isPilot ? 'bg-primary' : 'bg-info text-dark';
+        const ratingStr = isPilot
+          ? `<span class="font-monospace small">${c.licenseNo || ''}</span> • Types: ${(c.qualifiedTypes || []).join(", ")}`
+          : `<span class="text-muted small">Standard cabin qualified</span>`;
+
+        return `
+          <tr>
+            <td class="font-monospace small text-muted">#${c.employeeId}</td>
+            <td><strong>${c.firstName} ${c.lastName}</strong></td>
+            <td><span class="badge ${badgeKind}">${isPilot ? 'Pilot' : 'Cabin Crew'}</span></td>
+            <td><strong>${roleStr}</strong></td>
+            <td>${ratingStr}</td>
+            <td>
+              <button class="btn btn-outline-secondary btn-sm py-0 px-2 me-1" onclick="editCrew(${c.employeeId})">
+                Edit
+              </button>
+              <button class="btn btn-outline-danger btn-sm py-0 px-2" onclick="deleteCrew(${c.employeeId})">
+                Delete
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    window.toggleCrewKindFields = () => {
+      const kind = document.getElementById("crew-kind").value;
+      const isPilot = kind === "PILOT";
+      document.getElementById("pilot-fields").style.display = isPilot ? "block" : "none";
+      document.getElementById("cabin-crew-fields").style.display = isPilot ? "none" : "block";
+    };
+
+    window.openCrewModal = () => {
+      if (!modalInstance) modalInstance = new bootstrap.Modal(document.getElementById("crewModal"));
+      document.getElementById("crew-edit-id").value = "";
+      document.getElementById("crew-modal-title").textContent = "Add Crew Member";
+      document.getElementById("crew-first-name").value = "";
+      document.getElementById("crew-last-name").value = "";
+      document.getElementById("crew-kind").value = "PILOT";
+      document.getElementById("crew-kind").disabled = false;
+      document.getElementById("pilot-rank").value = "CAPTAIN";
+      document.getElementById("pilot-license").value = "";
+      document.getElementById("type-a320").checked = true;
+      document.getElementById("type-b738").checked = true;
+      document.getElementById("cabin-position").value = "FLIGHT_ATTENDANT";
+      toggleCrewKindFields();
+      modalInstance.show();
+    };
+
+    window.editCrew = (id) => {
+      const c = crewList.find(x => x.employeeId === id);
+      if (!c) return;
+      if (!modalInstance) modalInstance = new bootstrap.Modal(document.getElementById("crewModal"));
+
+      document.getElementById("crew-edit-id").value = c.employeeId;
+      document.getElementById("crew-modal-title").textContent = `Edit Crew Member (#${c.employeeId})`;
+      document.getElementById("crew-first-name").value = c.firstName;
+      document.getElementById("crew-last-name").value = c.lastName;
+      document.getElementById("crew-kind").value = c.kind;
+      document.getElementById("crew-kind").disabled = true; // kind cannot change on PUT
+
+      if (c.kind === "PILOT") {
+        document.getElementById("pilot-rank").value = c.rank || "CAPTAIN";
+        document.getElementById("pilot-license").value = c.licenseNo || "";
+        document.getElementById("type-a320").checked = (c.qualifiedTypes || []).includes("A320");
+        document.getElementById("type-b738").checked = (c.qualifiedTypes || []).includes("B738");
+      } else {
+        document.getElementById("cabin-position").value = c.position || "FLIGHT_ATTENDANT";
+      }
+
+      toggleCrewKindFields();
+      modalInstance.show();
+    };
+
+    async function handleSaveCrew(e) {
+      e.preventDefault();
+      const editId = document.getElementById("crew-edit-id").value;
+      const isEdit = !!editId;
+      const firstName = document.getElementById("crew-first-name").value.trim();
+      const lastName = document.getElementById("crew-last-name").value.trim();
+      const kind = document.getElementById("crew-kind").value;
+
+      const body = { firstName, lastName, kind };
+
+      if (kind === "PILOT") {
+        body.rank = document.getElementById("pilot-rank").value;
+        body.licenseNo = document.getElementById("pilot-license").value.trim().toUpperCase();
+        const types = [];
+        if (document.getElementById("type-a320").checked) types.push("A320");
+        if (document.getElementById("type-b738").checked) types.push("B738");
+        if (types.length === 0) {
+          Utils.showAlert("#crew-modal-alert", "Pilots must be qualified for at least one aircraft type.", "danger");
+          return;
+        }
+        body.qualifiedTypes = types;
+        body.position = null;
+      } else {
+        body.position = document.getElementById("cabin-position").value;
+        body.rank = null;
+        body.licenseNo = null;
+        body.qualifiedTypes = null;
+      }
+
+      const btn = document.getElementById("save-crew-btn");
+      btn.disabled = true;
+
+      try {
+        if (isEdit) {
+          await Api.request(`/admin/crew/${editId}`, {
+            method: "PUT",
+            body: JSON.stringify(body)
+          });
+        } else {
+          await Api.request("/admin/crew", {
+            method: "POST",
+            body: JSON.stringify(body)
+          });
+        }
+
+        modalInstance.hide();
+        Utils.showAlert("#crew-alert-box", `Crew member ${firstName} ${lastName} saved successfully.`, "success");
+        await loadCrew();
+      } catch (err) {
+        Utils.showAlert("#crew-modal-alert", err.message || "Failed to save crew member.", "danger", err.fieldErrors);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    window.deleteCrew = async (id) => {
+      const c = crewList.find(x => x.employeeId === id);
+      const name = c ? `${c.firstName} ${c.lastName}` : `#${id}`;
+      if (!confirm(`Are you sure you want to delete crew member ${name}?`)) return;
+
+      try {
+        await Api.request(`/admin/crew/${id}`, { method: "DELETE" });
+        Utils.showAlert("#crew-alert-box", `Crew member ${name} deleted.`, "info");
+        await loadCrew();
+      } catch (err) {
+        Utils.showAlert("#crew-alert-box", err.message || "Failed to delete crew member.", "danger");
+      }
+    };
+  </script>
+</body>
+</html>

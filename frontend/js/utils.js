@@ -1,15 +1,40 @@
 /**
  * Utility functions for SHSU Airlines
- * Strictly follows CLAUDE.md guidelines:
- * - Central Time formatting without timezone offset conversions
+ * Strictly follows CLAUDE.md & API.md guidelines:
+ * - Central Time formatting without browser timezone drift
  * - USD currency formatting ($1,234.00)
  * - Flight number formatting (SH101 -> SH 101)
+ * - Error banner & inline validation display
  */
 
 const Utils = {
   /**
+   * Calculates Texas Central Time today date string (YYYY-MM-DD).
+   * Does NOT use UTC toISOString to prevent date shift after 6 PM CT.
+   */
+  getTodayStr(offsetDays = 0) {
+    const tz = (window.CONFIG && CONFIG.TIMEZONE) ? CONFIG.TIMEZONE : "America/Chicago";
+    const formatter = new Intl.DateTimeFormat("en-CA", {
+      timeZone: tz,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit"
+    });
+    const parts = formatter.formatToParts(new Date());
+    const year = parseInt(parts.find(p => p.type === "year").value, 10);
+    const month = parseInt(parts.find(p => p.type === "month").value, 10);
+    const day = parseInt(parts.find(p => p.type === "day").value, 10);
+
+    const d = new Date(Date.UTC(year, month - 1, day + offsetDays));
+    const y = d.getUTCFullYear();
+    const m = String(d.getUTCMonth() + 1).padStart(2, "0");
+    const da = String(d.getUTCDate()).padStart(2, "0");
+    return `${y}-${m}-${da}`;
+  },
+
+  /**
    * Formats ISO date-time string (e.g. "2026-11-20T06:15:00" or "2026-11-20T06:15")
-   * without browser timezone shift. Output: "Mon, Nov 20, 2026, 6:15 AM CT"
+   * without browser timezone shift. Output: "Fri, Nov 20, 2026, 6:15 AM CT"
    */
   formatDateTime(isoStr) {
     if (!isoStr) return "";
@@ -20,12 +45,12 @@ const Utils = {
   },
 
   /**
-   * Formats ISO date "YYYY-MM-DD" into "Mon, Nov 20, 2026"
+   * Formats ISO date "YYYY-MM-DD" into "Fri, Nov 20, 2026"
    */
   formatDate(dateStr) {
     if (!dateStr) return "";
-    const [year, month, day] = dateStr.split("-").map(Number);
-    // Use UTC date to avoid local timezone drift
+    const cleanDate = dateStr.includes("T") ? dateStr.split("T")[0] : dateStr;
+    const [year, month, day] = cleanDate.split("-").map(Number);
     const d = new Date(Date.UTC(year, month - 1, day));
     const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
     const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -33,15 +58,20 @@ const Utils = {
   },
 
   /**
-   * Formats time part "HH:MM:SS" or "HH:MM" into "6:15 AM CT"
+   * Formats time string (either "06:15:00", "06:15", or full "2026-11-20T06:15:00")
+   * into "6:15 AM CT"
    */
-  formatTime(timeStr) {
-    if (!timeStr) return "";
-    const [h, m] = timeStr.split(":").map(Number);
+  formatTime(timeOrIso) {
+    if (!timeOrIso) return "";
+    const timeStr = timeOrIso.includes("T") ? timeOrIso.split("T")[1] : timeOrIso;
+    const [hStr, mStr] = timeStr.split(":");
+    const h = parseInt(hStr, 10);
+    const m = parseInt(mStr || "0", 10);
     const period = h >= 12 ? "PM" : "AM";
     const hour12 = h % 12 === 0 ? 12 : h % 12;
     const minPadded = String(m).padStart(2, "0");
-    return `${hour12}:${minPadded} ${period} ${CONFIG.TIMEZONE_LABEL}`;
+    const label = (window.CONFIG && CONFIG.TIMEZONE_LABEL) ? CONFIG.TIMEZONE_LABEL : "CT";
+    return `${hour12}:${minPadded} ${period} ${label}`;
   },
 
   /**
@@ -57,47 +87,67 @@ const Utils = {
    */
   formatFlightNo(flightNo) {
     if (!flightNo) return "";
-    if (flightNo.startsWith("SH") && !flightNo.includes(" ")) {
-      return "SH " + flightNo.substring(2);
+    const clean = String(flightNo).trim();
+    if (clean.startsWith("SH") && !clean.includes(" ")) {
+      return "SH " + clean.substring(2);
     }
-    return flightNo;
+    return clean;
   },
 
   /**
-   * Formats flight duration in minutes into "2h 35m"
+   * Calculates flight duration between departure and arrival ISO strings or times.
+   * Example: "2026-11-20T13:50:00" and "2026-11-20T15:00:00" -> "1h 10m"
    */
-  formatDuration(depTimeStr, arrTimeStr) {
-    if (!depTimeStr || !arrTimeStr) return "";
-    const [dh, dm] = depTimeStr.split(":").map(Number);
-    const [ah, am] = arrTimeStr.split(":").map(Number);
+  formatDuration(depIso, arrIso) {
+    if (!depIso || !arrIso) return "";
+    const depTime = depIso.includes("T") ? depIso.split("T")[1] : depIso;
+    const arrTime = arrIso.includes("T") ? arrIso.split("T")[1] : arrIso;
+
+    const [dh, dm] = depTime.split(":").map(Number);
+    const [ah, am] = arrTime.split(":").map(Number);
+
     let diffMinutes = (ah * 60 + am) - (dh * 60 + dm);
-    if (diffMinutes < 0) diffMinutes += 24 * 60; // next day
+    if (diffMinutes < 0) diffMinutes += 24 * 60; // Next day arrival
     const hours = Math.floor(diffMinutes / 60);
     const mins = diffMinutes % 60;
     return `${hours}h ${mins}m`;
   },
 
   /**
-   * Creates an alert message banner above a form or inside a container
+   * Creates an alert message banner above a form or inside a container.
+   * Accepts either an error string or API error object { message, fieldErrors }.
    */
-  showAlert(container, message, type = "danger", fieldErrors = []) {
+  showAlert(container, errorOrMessage, type = "danger") {
     if (typeof container === "string") {
       container = document.querySelector(container);
     }
     if (!container) return;
 
-    // Clear previous alerts
     this.clearAlert(container);
+
+    let messageText = "An error occurred.";
+    let fieldErrors = [];
+
+    if (typeof errorOrMessage === "string") {
+      messageText = errorOrMessage;
+    } else if (errorOrMessage && typeof errorOrMessage === "object") {
+      messageText = errorOrMessage.message || "An unexpected error occurred.";
+      if (Array.isArray(errorOrMessage.fieldErrors)) {
+        fieldErrors = errorOrMessage.fieldErrors;
+      }
+    }
 
     const alertDiv = document.createElement("div");
     alertDiv.className = `alert alert-${type} alert-dismissible fade show custom-alert shadow-sm`;
     alertDiv.role = "alert";
 
-    let content = `<div><i class="bi bi-exclamation-triangle-fill me-2"></i><strong>${message}</strong></div>`;
-    if (fieldErrors && fieldErrors.length > 0) {
-      content += `<ul class="mb-0 mt-2 ps-3">`;
+    const iconClass = type === "success" ? "bi-check-circle-fill" : "bi-exclamation-triangle-fill";
+    let content = `<div><i class="bi ${iconClass} me-2"></i><strong>${messageText}</strong></div>`;
+
+    if (fieldErrors.length > 0) {
+      content += `<ul class="mb-0 mt-2 ps-3 small">`;
       fieldErrors.forEach(err => {
-        content += `<li>${err.message || err}</li>`;
+        content += `<li>${err.message || err.field || err}</li>`;
       });
       content += `</ul>`;
     }
@@ -121,53 +171,23 @@ const Utils = {
   },
 
   /**
-   * Renders inline validation errors under inputs
+   * Renders inline validation errors under specific form inputs
    */
   showFieldErrors(form, fieldErrors) {
-    if (!form || !fieldErrors) return;
+    if (!form || !Array.isArray(fieldErrors)) return;
     fieldErrors.forEach(err => {
       const field = form.querySelector(`[name="${err.field}"]`) || form.querySelector(`#${err.field}`);
       if (field) {
         field.classList.add("is-invalid");
-        const feedback = document.createElement("div");
-        feedback.className = "invalid-feedback";
-        feedback.innerText = err.message;
-        field.parentNode.appendChild(feedback);
+        let feedback = field.parentNode.querySelector(".invalid-feedback");
+        if (!feedback) {
+          feedback = document.createElement("div");
+          feedback.className = "invalid-feedback";
+          field.parentNode.appendChild(feedback);
+        }
+        feedback.textContent = err.message;
       }
     });
-  },
-
-  /**
-   * Toast notification helper
-   */
-  showToast(title, message, type = "success") {
-    let container = document.getElementById("toast-container");
-    if (!container) {
-      container = document.createElement("div");
-      container.id = "toast-container";
-      container.className = "toast-container position-fixed bottom-0 end-0 p-3";
-      document.body.appendChild(container);
-    }
-
-    const toastId = "toast_" + Date.now();
-    const bgClass = type === "success" ? "text-bg-success" : type === "danger" ? "text-bg-danger" : "text-bg-primary";
-    const toastHtml = `
-      <div id="${toastId}" class="toast align-items-center ${bgClass} border-0" role="alert" aria-live="assertive" aria-atomic="true">
-        <div class="d-flex">
-          <div class="toast-body">
-            <strong>${title}:</strong> ${message}
-          </div>
-          <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
-        </div>
-      </div>
-    `;
-    container.insertAdjacentHTML("beforeend", toastHtml);
-    const toastEl = document.getElementById(toastId);
-    if (window.bootstrap) {
-      const bsToast = new bootstrap.Toast(toastEl, { delay: 4000 });
-      bsToast.show();
-      toastEl.addEventListener("hidden.bs.toast", () => toastEl.remove());
-    }
   }
 };
 

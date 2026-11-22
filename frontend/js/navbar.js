@@ -14,6 +14,8 @@ function renderNavbar() {
 
   const currentUser = Api.getCurrentUser();
   const currentPath = window.location.pathname;
+  const isInsideAdmin = currentPath.includes("/admin/");
+  const assetPrefix = isInsideAdmin ? "../" : "";
 
   let authLinksHtml = "";
   if (currentUser) {
@@ -21,8 +23,9 @@ function renderNavbar() {
       ? `${currentUser.passenger.firstName} ${currentUser.passenger.lastName}`
       : currentUser.email.split("@")[0];
 
-    const loyaltyBadge = currentUser.loyaltyAccount
-      ? `<span class="badge bg-warning text-dark ms-1"><i class="bi bi-star-fill me-1"></i>${currentUser.loyaltyAccount.tier}</span>`
+    const loyalty = currentUser.loyalty || currentUser.loyaltyAccount;
+    const loyaltyBadge = loyalty
+      ? `<span class="badge bg-warning text-dark ms-1"><i class="bi bi-star-fill me-1"></i>${loyalty.tier}</span>`
       : "";
 
     const isAdmin = currentUser.role === "ADMIN";
@@ -36,9 +39,9 @@ function renderNavbar() {
         </button>
         <ul class="dropdown-menu dropdown-menu-end shadow-sm">
           <li class="dropdown-header text-muted small">${currentUser.email}</li>
-          <li><a class="dropdown-item" href="profile.html"><i class="bi bi-person me-2"></i>My Profile</a></li>
-          <li><a class="dropdown-item" href="my-trips.html"><i class="bi bi-ticket-perforated me-2"></i>My Trips</a></li>
-          ${isAdmin ? `<li><hr class="dropdown-divider"></li><li><a class="dropdown-item text-primary" href="admin/dashboard.html"><i class="bi bi-speedometer2 me-2"></i>Admin Dashboard</a></li>` : ""}
+          <li><a class="dropdown-item" href="${assetPrefix}profile.html"><i class="bi bi-person me-2"></i>My Profile</a></li>
+          <li><a class="dropdown-item" href="${assetPrefix}my-trips.html"><i class="bi bi-ticket-perforated me-2"></i>My Trips</a></li>
+          ${isAdmin ? `<li><hr class="dropdown-divider"></li><li><a class="dropdown-item text-primary" href="${assetPrefix}admin/dashboard.html"><i class="bi bi-speedometer2 me-2"></i>Admin Dashboard</a></li>` : ""}
           <li><hr class="dropdown-divider"></li>
           <li><button class="dropdown-item text-danger" onclick="Api.logout()"><i class="bi bi-box-arrow-right me-2"></i>Log Out</button></li>
         </ul>
@@ -47,8 +50,8 @@ function renderNavbar() {
   } else {
     authLinksHtml = `
       <div class="d-flex align-items-center gap-2">
-        <a href="login.html" class="btn btn-outline-shsu btn-sm">Log In</a>
-        <a href="register.html" class="btn btn-shsu btn-sm">Sign Up</a>
+        <a href="${assetPrefix}login.html" class="btn btn-outline-shsu btn-sm">Log In</a>
+        <a href="${assetPrefix}register.html" class="btn btn-shsu btn-sm">Sign Up</a>
       </div>
     `;
   }
@@ -56,8 +59,8 @@ function renderNavbar() {
   mountPoint.innerHTML = `
     <nav class="navbar navbar-expand-lg shsu-navbar sticky-top">
       <div class="container">
-        <a class="brand-wrapper" href="index.html">
-          <img src="assets/logo.svg" alt="SHSU Airlines" class="brand-logo" style="height: 32px;">
+        <a class="brand-wrapper" href="${assetPrefix}index.html">
+          <img src="${assetPrefix}assets/logo.svg" alt="SHSU Airlines" class="brand-logo" style="height: 32px;">
           <span class="brand-text">AIRLINES</span>
         </a>
 
@@ -68,17 +71,17 @@ function renderNavbar() {
         <div class="collapse navbar-collapse" id="shsuNavbarContent">
           <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-4">
             <li class="nav-item">
-              <a class="nav-link ${currentPath.endsWith("index.html") || currentPath.endsWith("/") ? "active" : ""}" href="index.html">
+              <a class="nav-link ${currentPath.endsWith("index.html") || currentPath.endsWith("/") ? "active" : ""}" href="${assetPrefix}index.html">
                 <i class="bi bi-search me-1"></i>Search Flights
               </a>
             </li>
             <li class="nav-item">
-              <a class="nav-link ${currentPath.includes("my-trips") ? "active" : ""}" href="my-trips.html">
+              <a class="nav-link ${currentPath.includes("my-trips") ? "active" : ""}" href="${assetPrefix}my-trips.html">
                 <i class="bi bi-briefcase me-1"></i>My Trips
               </a>
             </li>
             <li class="nav-item">
-              <a class="nav-link ${currentPath.includes("profile") ? "active" : ""}" href="profile.html">
+              <a class="nav-link ${currentPath.includes("profile") ? "active" : ""}" href="${assetPrefix}profile.html">
                 <i class="bi bi-person-badge me-1"></i>Profile & Loyalty
               </a>
             </li>
@@ -97,13 +100,16 @@ function renderFooter() {
   const mountPoint = document.getElementById("footer-mount");
   if (!mountPoint) return;
 
+  const isInsideAdmin = window.location.pathname.includes("/admin/");
+  const assetPrefix = isInsideAdmin ? "../" : "";
+
   mountPoint.innerHTML = `
     <footer class="bg-white border-top py-4 mt-5">
       <div class="container">
         <div class="row align-items-center">
           <div class="col-md-6 text-center text-md-start mb-3 mb-md-0">
             <div class="d-flex align-items-center justify-content-center justify-content-md-start gap-2 mb-2">
-              <img src="assets/logo.svg" alt="SHSU Airlines" style="height: 22px;">
+              <img src="${assetPrefix}assets/logo.svg" alt="SHSU Airlines" style="height: 22px;">
               <span class="fw-bold small text-secondary">SHSU AIRLINES</span>
             </div>
             <p class="text-muted small mb-0">
@@ -120,3 +126,6 @@ function renderFooter() {
     </footer>
   `;
 }
+
+window.renderNavbar = renderNavbar;
+window.renderFooter = renderFooter;

@@ -13,9 +13,11 @@ class NoCacheHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0")
         self.send_header("Pragma", "no-cache")
         self.send_header("Expires", "0")
+        self.send_header("Access-Control-Allow-Origin", "http://localhost:5500")
         super().end_headers()
 
 socketserver.TCPServer.allow_reuse_address = True
-with socketserver.TCPServer(("127.0.0.1", PORT), NoCacheHTTPRequestHandler) as httpd:
-    print(f"SHSU Airlines server running on http://127.0.0.1:{PORT} (No-cache enabled)")
+# Bind to "" (0.0.0.0) so requests to http://localhost:5500 are accepted properly
+with socketserver.TCPServer(("", PORT), NoCacheHTTPRequestHandler) as httpd:
+    print(f"SHSU Airlines frontend server running on http://localhost:{PORT}")
     httpd.serve_forever()

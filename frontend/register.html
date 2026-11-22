@@ -69,7 +69,6 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="js/config.js"></script>
   <script src="js/utils.js"></script>
-  <script src="js/mock-data.js"></script>
   <script src="js/api.js"></script>
   <script src="js/navbar.js"></script>
   <script>
@@ -79,6 +78,8 @@
 
       regForm.addEventListener("submit", async (e) => {
         e.preventDefault();
+        Utils.clearAlert("#register-alert-box");
+
         const email = document.getElementById("reg-email").value.trim();
         const password = document.getElementById("reg-password").value;
         const confirmPass = document.getElementById("reg-password-confirm").value;
@@ -97,10 +98,15 @@
         submitBtn.innerHTML = `<span class="spinner-border spinner-border-sm me-2"></span>Creating account...`;
 
         try {
-          await Api.request("/auth/register", {
+          const res = await Api.request("/auth/register", {
             method: "POST",
             body: JSON.stringify({ email, password })
           });
+
+          if (res && res.token) {
+            Api.setToken(res.token);
+            Api.setCurrentUser(res.user);
+          }
 
           // Check if there was a pending booking flow
           if (sessionStorage.getItem("pending_booking_selection")) {
@@ -111,7 +117,10 @@
         } catch (err) {
           submitBtn.disabled = false;
           submitBtn.textContent = "Create Account";
-          Utils.showAlert("#register-alert-box", err.message || "Registration failed.", "danger", err.fieldErrors);
+          Utils.showAlert("#register-alert-box", err, "danger");
+          if (err.fieldErrors) {
+            Utils.showFieldErrors(regForm, err.fieldErrors);
+          }
         }
       });
     });

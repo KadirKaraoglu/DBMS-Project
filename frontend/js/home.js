@@ -1,5 +1,6 @@
 /**
  * Home Page Logic: Airport autocomplete, popular routes, and search validation
+ * Fully adheres to API.md and frontend/CLAUDE.md
  */
 
 document.addEventListener("DOMContentLoaded", async () => {
@@ -19,12 +20,11 @@ document.addEventListener("DOMContentLoaded", async () => {
   const returnContainer = document.getElementById("return-date-container");
   const tripTypeRadios = document.querySelectorAll('input[name="tripType"]');
   const searchForm = document.getElementById("flight-search-form");
-  const searchBtn = document.getElementById("search-flights-btn");
 
-  // 1. Set default dates
-  const todayStr = MockData.getTodayStr(1);
-  const nextWeekStr = MockData.getTodayStr(5);
-  depDateInput.min = MockData.getTodayStr(0);
+  // 1. Set default dates using Texas Central Time today
+  const todayStr = Utils.getTodayStr(1);
+  const nextWeekStr = Utils.getTodayStr(5);
+  depDateInput.min = Utils.getTodayStr(0);
   depDateInput.value = todayStr;
   returnDateInput.min = todayStr;
   returnDateInput.value = nextWeekStr;
@@ -49,17 +49,18 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
   });
 
-  // 3. Fetch Airports
+  // 3. Fetch Airports from API
   try {
     airportList = await Api.request("/airports");
   } catch (err) {
-    console.warn("Could not load airports from backend, using MockData", err);
-    airportList = MockData.airports;
+    console.error("Could not load airports from backend", err);
+    Utils.showAlert("#search-alert-box", err, "danger");
+    airportList = [];
   }
 
   // Setup Autocomplete
-  setupAutocomplete(originInput, originCode, originSuggestions, airportList);
-  setupAutocomplete(destInput, destCode, destSuggestions, airportList);
+  setupAutocomplete(originInput, originCode, originSuggestions, () => airportList);
+  setupAutocomplete(destInput, destCode, destSuggestions, () => airportList);
 
   // 4. Swap button
   if (swapBtn) {
@@ -79,12 +80,13 @@ document.addEventListener("DOMContentLoaded", async () => {
   // 6. Handle Form Submit
   searchForm.addEventListener("submit", (e) => {
     e.preventDefault();
+    Utils.clearAlert("#search-alert-box");
 
     const origin = originCode.value;
     const dest = destCode.value;
     const depDate = depDateInput.value;
-    const returnDate = returnDateInput.value;
     const tripType = document.querySelector('input[name="tripType"]:checked').value;
+    const returnDate = tripType === "ROUND_TRIP" ? returnDateInput.value : "";
     const passengers = document.getElementById("passengers-count").value;
 
     if (!origin) {
@@ -104,69 +106,70 @@ document.addEventListener("DOMContentLoaded", async () => {
       return;
     }
 
-    // Save search state to sessionStorage
-    const searchParams = {
-      origin,
-      destination: dest,
-      departureDate: depDate,
-      returnDate: tripType === "ROUND_TRIP" ? returnDate : null,
-      tripType,
-      passengers: parseInt(passengers, 10)
-    };
-    sessionStorage.setItem("current_flight_search", JSON.stringify(searchParams));
-
-    // Redirect to search results
+    // Build URL according to API.md: from, to, date, passengers
     const query = new URLSearchParams({
-      origin,
-      dest,
-      depDate,
-      tripType,
-      passengers
+      from: origin,
+      to: dest,
+      date: depDate,
+      passengers: passengers,
+      tripType: tripType
     });
-    if (tripType === "ROUND_TRIP") query.set("returnDate", returnDate);
+
+    if (tripType === "ROUND_TRIP" && returnDate) {
+      query.set("returnDate", returnDate);
+    }
 
     window.location.href = `search-results.html?${query.toString()}`;
   });
 
-  // Helpers
-  function setupAutocomplete(input, hiddenCode, suggestionBox, list) {
+  // Autocomplete logic
+  function setupAutocomplete(input, codeInput, suggestionBox, getAirportsFn) {
+    let activeIndex = -1;
+
     input.addEventListener("input", () => {
-      const q = input.value.trim().toLowerCase();
-      hiddenCode.value = "";
-      if (!q) {
+      const query = input.value.trim().toLowerCase();
+      codeInput.value = ""; // clear hidden code until an airport is selected
+      activeIndex = -1;
+
+      if (!query || query.length < 1) {
+        suggestionBox.innerHTML = "";
         suggestionBox.classList.add("d-none");
         return;
       }
 
-      const matches = list.filter(a =>
-        a.airportCode.toLowerCase().includes(q) ||
-        a.city.toLowerCase().includes(q) ||
-        a.name.toLowerCase().includes(q)
+      const list = getAirportsFn();
+      const filtered = list.filter(a =>
+        (a.city && a.city.toLowerCase().includes(query)) ||
+        (a.code && a.code.toLowerCase().includes(query)) ||
+        (a.name && a.name.toLowerCase().includes(query))
       );
 
-      if (matches.length === 0) {
-        suggestionBox.innerHTML = `<div class="list-group-item text-muted small py-2">No matching airports</div>`;
-      } else {
-        suggestionBox.innerHTML = matches.map(a => `
-          <button type="button" class="list-group-item list-group-item-action py-2 d-flex justify-content-between align-items-center" data-code="${a.airportCode}" data-label="${a.city} - ${a.airportCode}">
-            <div>
-              <span class="fw-bold">${a.city}</span> <small class="text-muted">(${a.name})</small>
-            </div>
-            <span class="badge bg-secondary">${a.airportCode}</span>
-          </button>
-        `).join("");
+      if (filtered.length === 0) {
+        suggestionBox.innerHTML = `<div class="list-group-item text-muted small py-2">No matching airports found</div>`;
+        suggestionBox.classList.remove("d-none");
+        return;
       }
 
+      suggestionBox.innerHTML = filtered.map((a, idx) => `
+        <button type="button" class="list-group-item list-group-item-action py-2 suggestion-item" data-code="${a.code}" data-display="${a.city} - ${a.code}">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <span class="fw-semibold text-dark">${a.city}</span>
+              <small class="text-muted d-block" style="font-size: 0.75rem;">${a.name}</small>
+            </div>
+            <span class="badge bg-light text-secondary border font-monospace">${a.code}</span>
+          </div>
+        </button>
+      `).join("");
       suggestionBox.classList.remove("d-none");
     });
 
+    // Item selection
     suggestionBox.addEventListener("click", (e) => {
-      const item = e.target.closest("button");
+      const item = e.target.closest(".suggestion-item");
       if (!item) return;
-      const code = item.dataset.code;
-      const label = item.dataset.label;
-      input.value = label;
-      hiddenCode.value = code;
+      input.value = item.dataset.display;
+      codeInput.value = item.dataset.code;
       suggestionBox.classList.add("d-none");
     });
 
@@ -182,47 +185,36 @@ document.addEventListener("DOMContentLoaded", async () => {
     const container = document.getElementById("popular-routes-container");
     try {
       const routes = await Api.request("/routes/popular");
-      if (!routes || routes.length === 0) throw new Error("Empty routes");
+      if (!routes || routes.length === 0) {
+        container.innerHTML = `<div class="col-12 text-center text-muted py-3">No popular routes available</div>`;
+        return;
+      }
 
       container.innerHTML = routes.map(r => `
         <div class="col-md-6 col-lg-3">
-          <div class="card card-custom h-100 p-3 cursor-pointer" onclick="selectPopularRoute('${r.originAirport}', '${r.originCity}', '${r.destinationAirport}', '${r.destinationCity}')">
+          <div class="card card-custom h-100 p-3 cursor-pointer" onclick="selectPopularRoute('${r.from}', '${r.fromCity}', '${r.to}', '${r.toCity}')">
             <div class="d-flex justify-content-between align-items-center mb-2">
-              <span class="badge bg-light text-dark border">${r.flightCount} daily flights</span>
-              <span class="text-muted small">from</span>
+              <span class="badge bg-light text-dark border"><i class="bi bi-fire text-warning me-1"></i>${r.ticketsSold} sold</span>
+              <span class="text-muted small">Route</span>
             </div>
-            <h5 class="fw-bold mb-1">${r.originCity} to ${r.destinationCity}</h5>
+            <h5 class="fw-bold mb-1">${r.fromCity} to ${r.toCity}</h5>
             <div class="d-flex align-items-center justify-content-between mt-3 pt-2 border-top">
-              <span class="fw-bold text-secondary small">${r.originAirport} → ${r.destinationAirport}</span>
-              <span class="fs-5 fw-bold text-success">${Utils.formatCurrency(r.fromFare)}</span>
+              <span class="fw-bold text-secondary small">${r.from} → ${r.to}</span>
+              <span class="text-primary small fw-semibold">Select <i class="bi bi-arrow-right"></i></span>
             </div>
           </div>
         </div>
       `).join("");
     } catch (err) {
-      console.warn("Popular routes error", err);
-      container.innerHTML = MockData.popularRoutes.map(r => `
-        <div class="col-md-6 col-lg-3">
-          <div class="card card-custom h-100 p-3 cursor-pointer" onclick="selectPopularRoute('${r.originAirport}', '${r.originCity}', '${r.destinationAirport}', '${r.destinationCity}')">
-            <div class="d-flex justify-content-between align-items-center mb-2">
-              <span class="badge bg-light text-dark border">${r.flightCount} daily flights</span>
-              <span class="text-muted small">from</span>
-            </div>
-            <h5 class="fw-bold mb-1">${r.originCity} to ${r.destinationCity}</h5>
-            <div class="d-flex align-items-center justify-content-between mt-3 pt-2 border-top">
-              <span class="fw-bold text-secondary small">${r.originAirport} → ${r.destinationAirport}</span>
-              <span class="fs-5 fw-bold text-success">${Utils.formatCurrency(r.fromFare)}</span>
-            </div>
-          </div>
-        </div>
-      `).join("");
+      console.error("Popular routes error", err);
+      container.innerHTML = `<div class="col-12 text-center text-muted py-3"><small>Popular routes currently unavailable</small></div>`;
     }
   }
 
   // Expose popular route click helper
-  window.selectPopularRoute = (origCode, origCity, destAirportCode, destCity) => {
-    originInput.value = `${origCity} - ${origCode}`;
-    originCode.value = origCode;
+  window.selectPopularRoute = (origAirportCode, origCity, destAirportCode, destCity) => {
+    originInput.value = `${origCity} - ${origAirportCode}`;
+    originCode.value = origAirportCode;
     destInput.value = `${destCity} - ${destAirportCode}`;
     destCode.value = destAirportCode;
     window.scrollTo({ top: 0, behavior: "smooth" });

@@ -16,7 +16,7 @@
   <div id="navbar-mount"></div>
 
   <main class="py-5">
-    <div class="container" style="max-width: 800px;">
+    <div class="container" style="max-width: 860px;">
       <div class="d-flex align-items-center gap-3 mb-4">
         <a href="my-trips.html" class="btn btn-outline-secondary btn-sm">
           <i class="bi bi-arrow-left me-1"></i>Back to My Trips
@@ -27,72 +27,89 @@
 
       <div id="checkin-alert-box"></div>
 
-      <!-- Step 1: Passenger Selection -->
+      <!-- Step 1: Ticket Selection -->
       <div class="card card-custom p-4 mb-4">
-        <h5 class="fw-bold mb-3 border-bottom pb-2">1. Select Passenger to Check In</h5>
-        <div id="checkin-passengers-list">
-          <div class="text-center py-3 text-muted">Loading passenger tickets...</div>
+        <h5 class="fw-bold mb-3 border-bottom pb-2">1. Select Flight Ticket</h5>
+        <div id="checkin-tickets-list">
+          <div class="text-center py-3 text-muted">Loading booking tickets...</div>
         </div>
       </div>
 
-      <!-- Step 2: Seat Change (Optional) -->
-      <div class="card card-custom p-4 mb-4" id="checkin-seat-section" style="display: none;">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-          <h5 class="fw-bold mb-0">2. Review or Change Seat</h5>
-          <span class="badge bg-light text-dark border">Same cabin only</span>
-        </div>
-        <p class="text-muted small">
-          You may keep your assigned seat (<strong id="current-seat-label">--</strong>) or choose another available seat in your cabin.
-        </p>
-
-        <div class="fuselage-container">
-          <div class="cockpit-label"><i class="bi bi-chevron-up me-1"></i>Cockpit (Front)<i class="bi bi-chevron-up ms-1"></i></div>
-          <div id="checkin-seat-map-rows"></div>
-        </div>
-      </div>
-
-      <!-- Step 3: Baggage Addition -->
-      <div class="card card-custom p-4 mb-4" id="checkin-baggage-section" style="display: none;">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-          <h5 class="fw-bold mb-0">3. Checked Baggage</h5>
-          <span class="badge bg-info text-dark" id="baggage-allowance-label">1 Free Bag Included</span>
-        </div>
-        <p class="text-muted small">
-          Maximum weight: <strong>23 kg (50 lbs)</strong> per bag. The API automatically generates your baggage tag.
-        </p>
-
-        <div id="existing-bags-container" class="mb-3"></div>
-
-        <form id="add-bag-form" class="bg-light p-3 rounded border">
-          <span class="fw-bold small text-secondary d-block mb-2">Add a Checked Bag</span>
-          <div class="row g-2 align-items-end">
-            <div class="col-md-5">
-              <label class="form-label small fw-bold">Bag Type</label>
-              <select class="form-select form-select-sm" id="bag-type-select">
-                <option value="SUITCASE">Suitcase</option>
-                <option value="DUFFEL_BAG">Duffel bag</option>
-                <option value="SPORTS_EQUIPMENT">Sports equipment</option>
-                <option value="OTHER">Other</option>
-              </select>
+      <!-- Active Ticket Details & Management (Seat & Baggage) -->
+      <div id="active-ticket-container" style="display: none;">
+        <!-- Step 2: Seat Selection / Change -->
+        <div class="card card-custom p-4 mb-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+              <h5 class="fw-bold mb-1">2. Seat Selection</h5>
+              <span class="text-muted small">
+                Current assigned seat: <strong id="current-seat-label" class="text-dark">--</strong> (<span id="ticket-cabin-label">Economy</span>).
+                You may change seat within the same cabin.
+              </span>
             </div>
-            <div class="col-md-4">
-              <label class="form-label small fw-bold">Weight (kg)</label>
-              <input type="number" class="form-control form-control-sm" id="bag-weight-input" min="1" max="23" value="18" required>
+            <div id="seat-change-actions"></div>
+          </div>
+
+          <div id="seat-map-alert-box"></div>
+
+          <div class="fuselage-container">
+            <div class="cockpit-label"><i class="bi bi-chevron-up me-1"></i>Cockpit (Front)<i class="bi bi-chevron-up ms-1"></i></div>
+            <div id="checkin-seat-map-rows">
+              <div class="text-center py-4 text-muted">Loading seat map...</div>
             </div>
-            <div class="col-md-3">
-              <button type="submit" class="btn btn-outline-secondary btn-sm w-100">
-                <i class="bi bi-plus-lg me-1"></i>Add Bag
+          </div>
+        </div>
+
+        <!-- Step 3: Baggage Addition (for checked-in tickets) -->
+        <div class="card card-custom p-4 mb-4" id="checkin-baggage-section">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold mb-0">3. Checked Baggage</h5>
+            <span class="badge bg-info text-dark" id="baggage-allowance-label">Allowance: 1 Bag</span>
+          </div>
+          <p class="text-muted small">
+            Maximum weight: <strong>23 kg</strong> per bag. Allowance is 1 free bag plus any purchased extra bags.
+          </p>
+
+          <div id="baggage-alert-box"></div>
+
+          <div id="existing-bags-container" class="mb-3"></div>
+
+          <form id="add-bag-form" class="bg-light p-3 rounded border">
+            <span class="fw-bold small text-secondary d-block mb-2">Register a Checked Bag</span>
+            <div class="row g-2 align-items-end">
+              <div class="col-md-5">
+                <label class="form-label small fw-bold">Bag Type</label>
+                <select class="form-select form-select-sm" id="bag-type-select">
+                  <option value="SUITCASE">Suitcase</option>
+                  <option value="DUFFEL_BAG">Duffel bag</option>
+                  <option value="SPORTS_EQUIPMENT">Sports equipment</option>
+                  <option value="OTHER">Other</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-bold">Weight (kg)</label>
+                <input type="number" class="form-control form-control-sm" id="bag-weight-input" min="0.5" max="23.0" step="0.5" value="18" required>
+              </div>
+              <div class="col-md-3">
+                <button type="submit" class="btn btn-outline-secondary btn-sm w-100" id="add-bag-btn">
+                  <i class="bi bi-plus-lg me-1"></i>Add Bag
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <!-- Check-in Action Bar -->
+        <div class="card card-custom p-3 mb-4 bg-light text-end" id="checkin-action-bar">
+          <div class="d-flex justify-content-between align-items-center">
+            <span class="small text-muted" id="checkin-action-hint">Ready to check in for this flight.</span>
+            <div class="d-flex gap-2">
+              <button type="button" class="btn btn-shsu btn-lg px-4" id="confirm-checkin-btn">
+                <i class="bi bi-check2-circle me-1"></i>Complete Check-In
               </button>
             </div>
           </div>
-        </form>
-      </div>
-
-      <!-- Complete Check-in Button -->
-      <div class="text-end" id="checkin-action-container" style="display: none;">
-        <button type="button" class="btn btn-shsu btn-lg px-4" id="confirm-checkin-btn">
-          <i class="bi bi-check2-circle me-1"></i>Complete Check-In & Get Boarding Pass
-        </button>
+        </div>
       </div>
     </div>
   </main>
@@ -102,11 +119,16 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="js/config.js"></script>
   <script src="js/utils.js"></script>
-  <script src="js/mock-data.js"></script>
   <script src="js/api.js"></script>
   <script src="js/navbar.js"></script>
   <script>
     document.addEventListener("DOMContentLoaded", async () => {
+      if (!Api.getToken()) {
+        const returnUrl = encodeURIComponent(window.location.pathname + window.location.search);
+        window.location.href = `login.html?returnUrl=${returnUrl}`;
+        return;
+      }
+
       const urlParams = new URLSearchParams(window.location.search);
       const pnr = urlParams.get("pnr");
       if (!pnr) {
@@ -117,178 +139,387 @@
       document.getElementById("checkin-pnr").textContent = pnr;
 
       let reservation = null;
-      let selectedTicket = null;
-      let chosenSeat = null;
-      let addedBags = [];
+      let flatTickets = [];
+      let activeTicket = null;
+      let activeFlight = null;
+      let pickedSeatObj = null;
 
       try {
-        reservation = await Api.request(`/reservations/${pnr}`);
-        renderPassengers();
+        await loadReservation();
       } catch (err) {
         Utils.showAlert("#checkin-alert-box", err.message || "Failed to load booking.");
       }
 
-      function renderPassengers() {
-        const container = document.getElementById("checkin-passengers-list");
-        if (!reservation.passengers || reservation.passengers.length === 0) {
-          container.innerHTML = `<p class="text-muted">No passengers found for this booking.</p>`;
+      async function loadReservation() {
+        reservation = await Api.request(`/reservations/${pnr}`);
+        flatTickets = [];
+
+        if (reservation.passengers) {
+          reservation.passengers.forEach(p => {
+            if (p.tickets) {
+              p.tickets.forEach(t => {
+                const flight = (reservation.flights || []).find(f => f.flightNo === t.flightNo && f.depDate === t.depDate) || {};
+                flatTickets.push({
+                  ...t,
+                  passengerName: `${p.firstName} ${p.lastName}`,
+                  passengerId: p.passengerId,
+                  flight
+                });
+              });
+            }
+          });
+        }
+
+        renderTicketsList();
+
+        // If a ticketNo was passed in query param or we already had an activeTicket, keep it selected
+        const targetTicketNo = urlParams.get("ticketNo") || (activeTicket && activeTicket.ticketNo);
+        if (targetTicketNo) {
+          const matchIdx = flatTickets.findIndex(t => t.ticketNo === targetTicketNo);
+          if (matchIdx !== -1) {
+            selectTicket(matchIdx);
+          }
+        }
+      }
+
+      function renderTicketsList() {
+        const container = document.getElementById("checkin-tickets-list");
+        if (flatTickets.length === 0) {
+          container.innerHTML = `<p class="text-muted">No tickets found for this booking.</p>`;
           return;
         }
 
-        container.innerHTML = reservation.passengers.map((p, idx) => {
-          const t = p.ticket || {};
-          const isCheckedIn = t.status === "CHECKED_IN";
+        container.innerHTML = flatTickets.map((t, idx) => {
+          const isSelected = activeTicket && activeTicket.ticketNo === t.ticketNo;
+          const isCheckedIn = t.status === "CHECKED_IN" || t.status === "BOARDED";
+          const flight = t.flight || {};
+          const seatLabel = t.seat ? `${t.seat.row}${t.seat.letter}` : "None";
+          const cabinLabel = t.cabinName || t.cabinCode || "Economy";
+
+          let statusBadge = "bg-secondary";
+          if (isCheckedIn) statusBadge = "bg-success";
+          else if (t.status === "CANCELLED") statusBadge = "bg-danger";
 
           return `
-            <div class="card p-3 mb-2 border ${selectedTicket && selectedTicket.ticketNo === t.ticketNo ? 'border-primary bg-light' : ''}">
-              <div class="d-flex justify-content-between align-items-center">
+            <div class="card p-3 mb-2 border ${isSelected ? 'border-primary bg-light' : 'bg-white'}">
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
                 <div>
-                  <h6 class="fw-bold mb-1">${p.firstName} ${p.lastName}</h6>
-                  <span class="small text-muted">Ticket #${t.ticketNo || '0012345678901'} • Seat: <strong>${t.seat || 'Assigned'}</strong> (${t.cabinCode === 'BUS' ? 'Business' : 'Economy'})</span>
+                  <div class="d-flex align-items-center gap-2 mb-1">
+                    <h6 class="fw-bold mb-0">${t.passengerName}</h6>
+                    <span class="badge ${statusBadge}">${t.status}</span>
+                  </div>
+                  <div class="small text-secondary">
+                    <span class="badge bg-dark me-1">${Utils.formatFlightNo(t.flightNo)}</span>
+                    ${flight.from || ''} → ${flight.to || ''} •
+                    ${Utils.formatDate(t.depDate)} •
+                    Seat: <strong class="text-dark">${seatLabel}</strong> (${cabinLabel})
+                  </div>
                 </div>
-                <div>
-                  ${isCheckedIn
-                    ? `<a href="boarding-pass.html?pnr=${pnr}&ticketNo=${t.ticketNo}" class="btn btn-success btn-sm"><i class="bi bi-qr-code me-1"></i>Boarding Pass</a>`
-                    : `<button type="button" class="btn btn-shsu btn-sm" onclick="selectForCheckin(${idx})">Select for Check-In</button>`
-                  }
+                <div class="d-flex gap-2 align-items-center">
+                  ${isCheckedIn ? `
+                    <a href="boarding-pass.html?pnr=${pnr}&ticketNo=${t.ticketNo}" class="btn btn-outline-success btn-sm">
+                      <i class="bi bi-qr-code me-1"></i>Boarding Pass
+                    </a>
+                  ` : ''}
+                  <button type="button" class="btn ${isSelected ? 'btn-primary' : 'btn-outline-primary'} btn-sm" onclick="selectTicket(${idx})">
+                    ${isCheckedIn ? 'Manage Seat / Bags' : 'Check In'}
+                  </button>
                 </div>
               </div>
+              ${!flight.checkInOpen && !isCheckedIn && t.status === 'ISSUED' ? `
+                <div class="mt-2 small text-muted fst-italic">
+                  <i class="bi bi-clock me-1"></i>Check-in opens: ${Utils.formatDateTime(flight.checkInOpensAt)}
+                </div>
+              ` : ''}
             </div>
           `;
         }).join("");
       }
 
-      window.selectForCheckin = async (paxIdx) => {
-        const pax = reservation.passengers[paxIdx];
-        selectedTicket = pax.ticket;
-        chosenSeat = selectedTicket.seat;
-        document.getElementById("current-seat-label").textContent = chosenSeat;
+      window.selectTicket = async (idx) => {
+        activeTicket = flatTickets[idx];
+        activeFlight = activeTicket.flight || {};
+        pickedSeatObj = null;
 
-        document.getElementById("checkin-seat-section").style.display = "block";
-        document.getElementById("checkin-baggage-section").style.display = "block";
-        document.getElementById("checkin-action-container").style.display = "block";
+        renderTicketsList();
 
-        renderPassengers();
-        await renderCheckinSeatMap();
+        const container = document.getElementById("active-ticket-container");
+        container.style.display = "block";
+
+        const currentSeat = activeTicket.seat ? `${activeTicket.seat.row}${activeTicket.seat.letter}` : "None";
+        document.getElementById("current-seat-label").textContent = currentSeat;
+        document.getElementById("ticket-cabin-label").textContent = activeTicket.cabinName || activeTicket.cabinCode || "Economy";
+
+        // Setup check-in action bar state
+        const isCheckedIn = activeTicket.status === "CHECKED_IN" || activeTicket.status === "BOARDED";
+        const checkinBtn = document.getElementById("confirm-checkin-btn");
+        const actionHint = document.getElementById("checkin-action-hint");
+        const baggageSection = document.getElementById("checkin-baggage-section");
+
+        if (isCheckedIn) {
+          checkinBtn.style.display = "none";
+          actionHint.innerHTML = `
+            <span class="text-success fw-bold"><i class="bi bi-check-circle-fill me-1"></i>Passenger is checked in.</span>
+            <a href="boarding-pass.html?pnr=${pnr}&ticketNo=${activeTicket.ticketNo}" class="btn btn-success btn-sm ms-2">
+              <i class="bi bi-qr-code me-1"></i>View Boarding Pass
+            </a>
+          `;
+          baggageSection.style.display = "block";
+        } else {
+          checkinBtn.style.display = "inline-block";
+          checkinBtn.disabled = !activeFlight.checkInOpen;
+          actionHint.textContent = activeFlight.checkInOpen
+            ? "Ready to check in. Review seat above and click Complete Check-In."
+            : "Check-in is currently closed for this flight.";
+          baggageSection.style.display = "block";
+        }
+
+        renderBaggageSection();
+        await loadCheckinSeatMap();
       };
 
-      async function renderCheckinSeatMap() {
-        const mapContainer = document.getElementById("checkin-seat-map-rows");
-        mapContainer.innerHTML = "";
+      async function loadCheckinSeatMap() {
+        const rowsContainer = document.getElementById("checkin-seat-map-rows");
+        rowsContainer.innerHTML = `<div class="text-center py-4 text-muted"><span class="spinner-border spinner-border-sm me-2"></span>Loading seat map...</div>`;
+        document.getElementById("seat-change-actions").innerHTML = "";
 
-        const seatMap = MockData.generateSeatMap("B738");
-        const targetCabin = selectedTicket.cabinCode || "ECO";
+        try {
+          const mapData = await Api.request(`/flights/${activeTicket.flightNo}/${activeTicket.depDate}/seats`);
+          renderSeatMap(mapData);
+        } catch (err) {
+          rowsContainer.innerHTML = `<div class="alert alert-danger small">${err.message || 'Failed to load seat layout.'}</div>`;
+        }
+      }
 
-        seatMap.rows.forEach(row => {
-          const isBus = row.cabinCode === "BUS";
-          const isCabinMatch = row.cabinCode === targetCabin;
+      function renderSeatMap(mapData) {
+        const rowsContainer = document.getElementById("checkin-seat-map-rows");
+        rowsContainer.innerHTML = "";
+
+        if (!mapData || !mapData.seats || mapData.seats.length === 0) {
+          rowsContainer.innerHTML = `<div class="text-muted text-center py-3">No seats available.</div>`;
+          return;
+        }
+
+        // Group seats by row
+        const rowMap = new Map();
+        mapData.seats.forEach(s => {
+          if (!rowMap.has(s.row)) rowMap.set(s.row, []);
+          rowMap.get(s.row).push(s);
+        });
+
+        const sortedRows = Array.from(rowMap.keys()).sort((a, b) => a - b);
+        const targetCabin = activeTicket.cabinCode || "ECO";
+        const currentSeat = activeTicket.seat ? `${activeTicket.seat.row}${activeTicket.seat.letter}` : null;
+        let lastCabin = null;
+
+        sortedRows.forEach(rowNo => {
+          const rowSeats = rowMap.get(rowNo).sort((a, b) => a.letter.localeCompare(b.letter));
+          const rowCabin = rowSeats[0] ? rowSeats[0].cabinCode : "ECO";
+
+          if (lastCabin && lastCabin !== rowCabin) {
+            rowsContainer.innerHTML += `
+              <div class="cabin-divider">
+                <span>${rowCabin === 'BUS' ? 'Business Class' : 'Economy Class'}</span>
+              </div>
+            `;
+          }
+          lastCabin = rowCabin;
+
           let seatsHtml = "";
-          const letters = isBus ? ["A", "C", "D", "F"] : ["A", "B", "C", "D", "E", "F"];
+          rowSeats.forEach(s => {
+            const seatLabel = `${s.row}${s.letter}`;
+            const isTargetCabin = s.cabinCode === targetCabin;
+            const isCurrent = seatLabel === currentSeat;
+            const isPicked = pickedSeatObj && pickedSeatObj.row === s.row && pickedSeatObj.letter === s.letter;
+            const isOccupied = !s.available && !isCurrent;
 
-          letters.forEach(letter => {
-            const seatNo = `${row.rowNo}${letter}`;
-            const seatObj = row.seats.find(s => s.colLetter === letter);
-            const isOccupied = seatObj ? seatObj.occupied : false;
-            const isSelected = seatNo === chosenSeat;
+            let cls = s.cabinCode === "BUS" ? "business" : "economy";
+            if (isOccupied) cls += " occupied";
+            if (!isTargetCabin) cls += " disabled";
+            if (isPicked || (isCurrent && !pickedSeatObj)) cls += " selected";
 
-            let extraClass = isBus ? "business" : "economy";
-            if (isOccupied && !isSelected) extraClass += " occupied";
-            if (!isCabinMatch) extraClass += " disabled";
-            if (isSelected) extraClass += " selected";
+            const canClick = isTargetCabin && (s.available || isCurrent);
 
             seatsHtml += `
-              <button type="button" class="seat-btn ${extraClass}"
-                ${!isOccupied && isCabinMatch ? `onclick="pickCheckinSeat('${seatNo}')"` : 'disabled'}>
-                ${seatNo}
+              <button type="button" class="seat-btn ${cls}"
+                ${canClick ? `onclick="onSeatClicked(${s.row}, '${s.letter}')"` : 'disabled'}
+                title="${seatLabel} (${s.cabinCode})">
+                ${s.letter}
               </button>
             `;
 
-            if (letter === "C") seatsHtml += `<div class="aisle-gap"></div>`;
+            if (s.letter === "C") {
+              seatsHtml += `<div class="aisle-gap"></div>`;
+            }
           });
 
-          mapContainer.innerHTML += `
+          rowsContainer.innerHTML += `
             <div class="seat-row">
-              <div class="row-number">${row.rowNo}</div>
+              <div class="row-number">${rowNo}</div>
               ${seatsHtml}
-              <div class="row-number">${row.rowNo}</div>
+              <div class="row-number">${rowNo}</div>
             </div>
           `;
         });
       }
 
-      window.pickCheckinSeat = (seatNo) => {
-        chosenSeat = seatNo;
-        document.getElementById("current-seat-label").textContent = chosenSeat;
-        renderCheckinSeatMap();
+      window.onSeatClicked = (row, letter) => {
+        const currentSeat = activeTicket.seat ? `${activeTicket.seat.row}${activeTicket.seat.letter}` : null;
+        const newSeat = `${row}${letter}`;
+
+        if (newSeat === currentSeat) {
+          pickedSeatObj = null;
+        } else {
+          pickedSeatObj = { row, letter };
+        }
+
+        // Update change seat action button
+        const actionsDiv = document.getElementById("seat-change-actions");
+        if (pickedSeatObj) {
+          actionsDiv.innerHTML = `
+            <button type="button" class="btn btn-shsu btn-sm" onclick="applySeatChange()">
+              <i class="bi bi-arrow-repeat me-1"></i>Confirm Seat ${pickedSeatObj.row}${pickedSeatObj.letter}
+            </button>
+          `;
+        } else {
+          actionsDiv.innerHTML = "";
+        }
+
+        // Re-render highlight
+        document.querySelectorAll("#checkin-seat-map-rows .seat-btn").forEach(btn => {
+          btn.classList.remove("selected");
+          const rowNo = btn.parentElement.querySelector(".row-number").textContent.trim();
+          const letterStr = btn.textContent.trim();
+          const sLabel = `${rowNo}${letterStr}`;
+
+          if (pickedSeatObj && sLabel === `${pickedSeatObj.row}${pickedSeatObj.letter}`) {
+            btn.classList.add("selected");
+          } else if (!pickedSeatObj && sLabel === currentSeat) {
+            btn.classList.add("selected");
+          }
+        });
       };
 
-      // Add Bag
-      document.getElementById("add-bag-form").addEventListener("submit", (e) => {
-        e.preventDefault();
-        const type = document.getElementById("bag-type-select").value;
-        const weight = parseFloat(document.getElementById("bag-weight-input").value);
+      window.applySeatChange = async () => {
+        if (!pickedSeatObj || !activeTicket) return;
+        const btn = document.querySelector("#seat-change-actions button");
+        if (btn) btn.disabled = true;
 
-        if (weight > 23) {
-          alert("Maximum allowable baggage weight is 23 kg per bag.");
-          return;
+        try {
+          const updatedTicket = await Api.request(`/tickets/${activeTicket.ticketNo}/seat`, {
+            method: "PUT",
+            body: JSON.stringify({ row: pickedSeatObj.row, letter: pickedSeatObj.letter })
+          });
+
+          Utils.showAlert("#seat-map-alert-box", `Seat changed to ${updatedTicket.seat.row}${updatedTicket.seat.letter} successfully.`, "success");
+          pickedSeatObj = null;
+          await loadReservation();
+        } catch (err) {
+          if (btn) btn.disabled = false;
+          Utils.showAlert("#seat-map-alert-box", err.message || "Failed to change seat.", "danger");
         }
+      };
 
-        const tagNo = "SH-" + Math.floor(100000 + Math.random() * 900000);
-        addedBags.push({ tagNo, bagType: type, weightKg: weight });
+      function renderBaggageSection() {
+        const allowanceLabel = document.getElementById("baggage-allowance-label");
+        const allowance = activeTicket.bagAllowance || 1;
+        const currentBags = activeTicket.bags || [];
 
-        renderBags();
-      });
+        allowanceLabel.textContent = `Allowance: ${currentBags.length} / ${allowance} Bag(s) Registered`;
 
-      function renderBags() {
         const container = document.getElementById("existing-bags-container");
-        if (addedBags.length === 0) {
-          container.innerHTML = `<span class="small text-muted">No checked bags added yet.</span>`;
+        if (currentBags.length === 0) {
+          container.innerHTML = `<span class="small text-muted">No checked bags registered yet.</span>`;
           return;
         }
 
-        container.innerHTML = addedBags.map((b, i) => `
+        container.innerHTML = currentBags.map(b => `
           <div class="d-flex justify-content-between align-items-center p-2 border rounded mb-1 bg-white small">
             <div>
               <i class="bi bi-suitcase-2-fill text-secondary me-2"></i>
-              <strong>${b.bagType}</strong> (${b.weightKg} kg)
+              <strong>${b.bagType || 'Bag'}</strong> (${b.weightKg} kg)
               <span class="badge bg-light text-dark border ms-2">Tag #${b.tagNo}</span>
             </div>
-            <button type="button" class="btn btn-sm text-danger p-0" onclick="removeBag(${i})"><i class="bi bi-trash"></i></button>
+            <button type="button" class="btn btn-sm text-danger p-0" onclick="removeBag('${b.tagNo}')" title="Remove Bag">
+              <i class="bi bi-trash"></i>
+            </button>
           </div>
         `).join("");
       }
 
-      window.removeBag = (idx) => {
-        addedBags.splice(idx, 1);
-        renderBags();
-      };
+      // Add Bag Form Submit
+      document.getElementById("add-bag-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!activeTicket) return;
 
-      // Confirm Check-in
-      document.getElementById("confirm-checkin-btn").addEventListener("click", async () => {
-        const btn = document.getElementById("confirm-checkin-btn");
-        btn.disabled = true;
-        btn.innerHTML = `<span class="spinner-border spinner-border-sm me-2"></span>Completing Check-In...`;
+        const isCheckedIn = activeTicket.status === "CHECKED_IN" || activeTicket.status === "BOARDED";
+        if (!isCheckedIn) {
+          Utils.showAlert("#baggage-alert-box", "Please complete check-in first before adding checked baggage tags.", "warning");
+          return;
+        }
+
+        const bagType = document.getElementById("bag-type-select").value;
+        const weightKg = parseFloat(document.getElementById("bag-weight-input").value);
+        const addBtn = document.getElementById("add-bag-btn");
+        addBtn.disabled = true;
 
         try {
-          // Update seat if changed
-          if (chosenSeat !== selectedTicket.seat) {
-            await Api.request(`/tickets/${selectedTicket.ticketNo}/seat`, {
+          await Api.request(`/tickets/${activeTicket.ticketNo}/bags`, {
+            method: "POST",
+            body: JSON.stringify({ bagType, weightKg })
+          });
+
+          Utils.showAlert("#baggage-alert-box", "Baggage tag registered successfully.", "success");
+          await loadReservation();
+        } catch (err) {
+          Utils.showAlert("#baggage-alert-box", err.message || "Failed to add baggage.", "danger");
+        } finally {
+          addBtn.disabled = false;
+        }
+      });
+
+      window.removeBag = async (tagNo) => {
+        if (!activeTicket || !confirm(`Remove bag tag ${tagNo}?`)) return;
+
+        try {
+          await Api.request(`/tickets/${activeTicket.ticketNo}/bags/${tagNo}`, {
+            method: "DELETE"
+          });
+          Utils.showAlert("#baggage-alert-box", "Baggage tag removed.", "info");
+          await loadReservation();
+        } catch (err) {
+          Utils.showAlert("#baggage-alert-box", err.message || "Failed to remove bag.", "danger");
+        }
+      };
+
+      // Confirm Check-In
+      document.getElementById("confirm-checkin-btn").addEventListener("click", async () => {
+        if (!activeTicket) return;
+        const btn = document.getElementById("confirm-checkin-btn");
+        btn.disabled = true;
+        btn.innerHTML = `<span class="spinner-border spinner-border-sm me-2"></span>Checking In...`;
+
+        try {
+          // If a seat change was picked but not saved yet, apply it
+          if (pickedSeatObj) {
+            await Api.request(`/tickets/${activeTicket.ticketNo}/seat`, {
               method: "PUT",
-              body: JSON.stringify({ seat: chosenSeat })
-            }).catch(() => null);
+              body: JSON.stringify({ row: pickedSeatObj.row, letter: pickedSeatObj.letter })
+            });
+            pickedSeatObj = null;
           }
 
-          // Complete check-in
-          await Api.request(`/tickets/${selectedTicket.ticketNo}/check-in`, {
+          // Call check-in
+          await Api.request(`/tickets/${activeTicket.ticketNo}/check-in`, {
             method: "POST"
-          }).catch(() => null);
+          });
 
-          // Redirect to Boarding Pass
-          window.location.href = `boarding-pass.html?pnr=${pnr}&ticketNo=${selectedTicket.ticketNo}&seat=${chosenSeat}`;
+          Utils.showAlert("#checkin-alert-box", "Check-in completed successfully! You can now view your boarding pass or add bags.", "success");
+          await loadReservation();
         } catch (err) {
           btn.disabled = false;
-          btn.innerHTML = `<i class="bi bi-check2-circle me-1"></i>Complete Check-In & Get Boarding Pass`;
-          Utils.showAlert("#checkin-alert-box", err.message || "Check-in failed. Please try again.");
+          btn.innerHTML = `<i class="bi bi-check2-circle me-1"></i>Complete Check-In`;
+          Utils.showAlert("#checkin-alert-box", err.message || "Check-in failed. Please try again.", "danger");
         }
       });
     });

@@ -46,7 +46,7 @@
     @media print {
       body { background-color: #ffffff !important; }
       #navbar-mount, #footer-mount, .no-print { display: none !important; }
-      .boarding-pass-card { box-shadow: none !important; border: 1px solid #000000 !important; }
+      .boarding-pass-card { box-shadow: none !important; border: 1px solid #000000 !important; page-break-after: always; }
     }
   </style>
 </head>
@@ -64,89 +64,13 @@
         </button>
       </div>
 
-      <!-- Boarding Pass Container -->
-      <div class="boarding-pass-card">
-        <!-- Header with White Logo on Brand Orange -->
-        <div class="bp-header d-flex justify-content-between align-items-center">
-          <div class="d-flex align-items-center gap-2">
-            <img src="assets/logo-white.svg" alt="SHSU Airlines" style="height: 30px;">
-            <span class="fw-bold tracking-wide fs-5">AIRLINES</span>
-          </div>
-          <span class="badge bg-white text-dark fw-bold px-3 py-2 text-uppercase letter-spacing-1">
-            Boarding Pass
-          </span>
-        </div>
+      <div id="boarding-pass-alert-box"></div>
 
-        <div class="row g-0 bp-body">
-          <!-- Main Ticket Section -->
-          <div class="col-md-8 pe-md-4 bp-tear-line">
-            <div class="bp-tear-notch-top d-none d-md-block"></div>
-            <div class="bp-tear-notch-bottom d-none d-md-block"></div>
-
-            <div class="d-flex justify-content-between align-items-start mb-4">
-              <div>
-                <span class="text-muted small text-uppercase fw-semibold d-block">Passenger</span>
-                <h4 class="fw-bold text-dark mb-0" id="bp-pax-name">Alex Morgan</h4>
-              </div>
-              <div class="text-end">
-                <span class="text-muted small text-uppercase fw-semibold d-block">Cabin Class</span>
-                <span class="badge bg-primary fs-6 px-3 py-1" id="bp-cabin">Economy</span>
-              </div>
-            </div>
-
-            <!-- Route Visual -->
-            <div class="row g-3 align-items-center text-center mb-4 py-3 bg-light rounded border">
-              <div class="col-5 text-start ps-4">
-                <span class="display-6 fw-bold text-dark" id="bp-origin">IAH</span>
-                <div class="text-muted small" id="bp-origin-city">Houston</div>
-              </div>
-              <div class="col-2 text-center text-secondary">
-                <i class="bi bi-airplane-fill fs-4 text-warning"></i>
-              </div>
-              <div class="col-5 text-end pe-4">
-                <span class="display-6 fw-bold text-dark" id="bp-destination">DFW</span>
-                <div class="text-muted small" id="bp-dest-city">Dallas</div>
-              </div>
-            </div>
-
-            <!-- Flight Details Grid -->
-            <div class="row g-3 small">
-              <div class="col-3">
-                <span class="text-muted d-block text-uppercase fw-semibold">Flight</span>
-                <strong class="fs-6 text-dark" id="bp-flight-no">SH 101</strong>
-              </div>
-              <div class="col-4">
-                <span class="text-muted d-block text-uppercase fw-semibold">Date</span>
-                <strong class="fs-6 text-dark" id="bp-date">Nov 20, 2026</strong>
-              </div>
-              <div class="col-3">
-                <span class="text-muted d-block text-uppercase fw-semibold">Departure</span>
-                <strong class="fs-6 text-dark" id="bp-dep-time">08:20 AM CT</strong>
-              </div>
-              <div class="col-2 text-end">
-                <span class="text-muted d-block text-uppercase fw-semibold">Seat</span>
-                <strong class="fs-4 text-warning" id="bp-seat">12A</strong>
-              </div>
-            </div>
-          </div>
-
-          <!-- Stub Section with QR Code -->
-          <div class="col-md-4 ps-md-4 text-center d-flex flex-column justify-content-between pt-4 pt-md-0">
-            <div>
-              <span class="text-muted small text-uppercase fw-semibold d-block mb-1">PNR Reference</span>
-              <h5 class="fw-bold font-monospace text-dark mb-3" id="bp-pnr">------</h5>
-
-              <!-- QR Code Render Area -->
-              <div class="p-2 bg-white rounded border d-inline-block shadow-sm mb-2">
-                <div id="qrcode" style="width: 130px; height: 130px;" class="mx-auto"></div>
-              </div>
-              <div class="font-monospace small text-muted" id="bp-ticket-no">0012345678901</div>
-            </div>
-
-            <div class="mt-3 text-muted small border-top pt-2" style="font-size: 0.72rem;">
-              Present this pass at boarding along with government photo ID. No gate is assigned.
-            </div>
-          </div>
+      <!-- Passes Container -->
+      <div id="passes-container">
+        <div class="text-center py-5 text-muted">
+          <div class="spinner-border text-warning" role="status"></div>
+          <p class="mt-2">Loading boarding passes...</p>
         </div>
       </div>
     </div>
@@ -159,58 +83,174 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="js/config.js"></script>
   <script src="js/utils.js"></script>
-  <script src="js/mock-data.js"></script>
   <script src="js/api.js"></script>
   <script src="js/navbar.js"></script>
   <script>
     document.addEventListener("DOMContentLoaded", async () => {
       const urlParams = new URLSearchParams(window.location.search);
-      const pnr = urlParams.get("pnr") || "TK9X2A";
-      const ticketParam = urlParams.get("ticketNo");
-      const seatParam = urlParams.get("seat");
+      const pnr = urlParams.get("pnr");
+      const targetTicketNo = urlParams.get("ticketNo");
+      const container = document.getElementById("passes-container");
 
-      document.getElementById("bp-pnr").textContent = pnr;
+      if (!pnr) {
+        window.location.href = "my-trips.html";
+        return;
+      }
 
       try {
         const res = await Api.request(`/reservations/${pnr}`);
-        const pax = res.passengers && res.passengers[0] ? res.passengers[0] : { firstName: "Alex", lastName: "Morgan" };
-        const flight = res.flights && res.flights[0] ? res.flights[0] : {
-          flightNo: "SH101",
-          depDate: MockData.getTodayStr(1),
-          originAirport: "IAH",
-          originCity: "Houston",
-          destinationAirport: "DFW",
-          destinationCity: "Dallas",
-          departureTime: "08:20",
-          cabinCode: "ECO"
-        };
-        const ticket = pax.ticket || {};
-        const ticketNo = ticketParam || ticket.ticketNo || "001" + Math.floor(1000000000 + Math.random() * 9000000000);
-        const seat = seatParam || ticket.seat || "12A";
+        if (!res) throw new Error("Reservation not found.");
 
-        document.getElementById("bp-pax-name").textContent = `${pax.firstName} ${pax.lastName}`;
-        document.getElementById("bp-cabin").textContent = flight.cabinCode === "BUS" ? "Business" : "Economy";
-        document.getElementById("bp-origin").textContent = flight.originAirport;
-        document.getElementById("bp-origin-city").textContent = flight.originCity || flight.originAirport;
-        document.getElementById("bp-destination").textContent = flight.destinationAirport;
-        document.getElementById("bp-dest-city").textContent = flight.destinationCity || flight.destinationAirport;
-        document.getElementById("bp-flight-no").textContent = Utils.formatFlightNo(flight.flightNo);
-        document.getElementById("bp-date").textContent = Utils.formatDate(flight.depDate);
-        document.getElementById("bp-dep-time").textContent = Utils.formatTime(flight.departureTime);
-        document.getElementById("bp-seat").textContent = seat;
-        document.getElementById("bp-ticket-no").textContent = `Ticket #${ticketNo}`;
+        // Gather all checked in tickets
+        const checkedInCards = [];
 
-        // Generate QR code for ticket number
-        new QRCode(document.getElementById("qrcode"), {
-          text: ticketNo,
-          width: 130,
-          height: 130,
-          colorDark: "#1E293B",
-          colorLight: "#FFFFFF",
-          correctLevel: QRCode.CorrectLevel.M
+        if (Array.isArray(res.passengers)) {
+          res.passengers.forEach(p => {
+            if (Array.isArray(p.tickets)) {
+              p.tickets.forEach(t => {
+                if (targetTicketNo && t.ticketNo !== targetTicketNo) return;
+                if (t.status === "CHECKED_IN" || t.status === "BOARDED") {
+                  // Find matching flight
+                  const flight = (res.flights || []).find(f => f.flightNo === t.flightNo && f.depDate === t.depDate) || {};
+                  checkedInCards.push({
+                    passenger: p,
+                    ticket: t,
+                    flight: flight
+                  });
+                }
+              });
+            }
+          });
+        }
+
+        if (checkedInCards.length === 0) {
+          container.innerHTML = `
+            <div class="card card-custom p-5 text-center bg-white shadow-sm">
+              <i class="bi bi-exclamation-circle text-warning fs-1 mb-2"></i>
+              <h4 class="fw-bold">No Checked-in Tickets Found</h4>
+              <p class="text-muted">You have not completed online check-in for this flight yet.</p>
+              <div class="mt-3">
+                <a href="check-in.html?pnr=${pnr}" class="btn btn-shsu">
+                  <i class="bi bi-box-arrow-in-right me-1"></i>Go to Online Check-In
+                </a>
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = "";
+
+        checkedInCards.forEach((card, idx) => {
+          const p = card.passenger;
+          const t = card.ticket;
+          const f = card.flight;
+
+          const seatStr = t.seat ? `${t.seat.row}${t.seat.letter}` : "Unassigned";
+          const qrId = `qrcode_${idx}`;
+
+          const cardHtml = `
+            <div class="boarding-pass-card mb-4">
+              <!-- Header with White Logo on Brand Orange -->
+              <div class="bp-header d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center gap-2">
+                  <img src="assets/logo-white.svg" alt="SHSU Airlines" style="height: 30px;">
+                  <span class="fw-bold tracking-wide fs-5">AIRLINES</span>
+                </div>
+                <span class="badge bg-white text-dark fw-bold px-3 py-2 text-uppercase letter-spacing-1">
+                  Boarding Pass
+                </span>
+              </div>
+
+              <div class="row g-0 bp-body">
+                <!-- Main Ticket Section -->
+                <div class="col-md-8 pe-md-4 bp-tear-line">
+                  <div class="bp-tear-notch-top d-none d-md-block"></div>
+                  <div class="bp-tear-notch-bottom d-none d-md-block"></div>
+
+                  <div class="d-flex justify-content-between align-items-start mb-4">
+                    <div>
+                      <span class="text-muted small text-uppercase fw-semibold d-block">Passenger</span>
+                      <h4 class="fw-bold text-dark mb-0">${p.firstName} ${p.lastName}</h4>
+                    </div>
+                    <div class="text-end">
+                      <span class="text-muted small text-uppercase fw-semibold d-block">Cabin Class</span>
+                      <span class="badge ${t.cabinCode === 'BUS' ? 'bg-primary' : 'bg-secondary'} fs-6 px-3 py-1">${t.cabinName}</span>
+                    </div>
+                  </div>
+
+                  <!-- Route Visual -->
+                  <div class="row g-3 align-items-center text-center mb-4 py-3 bg-light rounded border">
+                    <div class="col-5 text-start ps-4">
+                      <span class="display-6 fw-bold text-dark">${f.from || ""}</span>
+                    </div>
+                    <div class="col-2 text-center text-secondary">
+                      <i class="bi bi-airplane-fill fs-4 text-warning"></i>
+                    </div>
+                    <div class="col-5 text-end pe-4">
+                      <span class="display-6 fw-bold text-dark">${f.to || ""}</span>
+                    </div>
+                  </div>
+
+                  <!-- Flight Details Grid -->
+                  <div class="row g-3 small">
+                    <div class="col-3">
+                      <span class="text-muted d-block text-uppercase fw-semibold">Flight</span>
+                      <strong class="fs-6 text-dark">${Utils.formatFlightNo(t.flightNo)}</strong>
+                    </div>
+                    <div class="col-4">
+                      <span class="text-muted d-block text-uppercase fw-semibold">Date</span>
+                      <strong class="fs-6 text-dark">${Utils.formatDate(t.depDate)}</strong>
+                    </div>
+                    <div class="col-3">
+                      <span class="text-muted d-block text-uppercase fw-semibold">Departure</span>
+                      <strong class="fs-6 text-dark">${Utils.formatTime(f.departureTime)}</strong>
+                    </div>
+                    <div class="col-2 text-end">
+                      <span class="text-muted d-block text-uppercase fw-semibold">Seat</span>
+                      <strong class="fs-4 text-warning">${seatStr}</strong>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Stub Section with QR Code -->
+                <div class="col-md-4 ps-md-4 text-center d-flex flex-column justify-content-between pt-4 pt-md-0">
+                  <div>
+                    <span class="text-muted small text-uppercase fw-semibold d-block mb-1">PNR Reference</span>
+                    <h5 class="fw-bold font-monospace text-dark mb-3">${res.pnr}</h5>
+
+                    <!-- QR Code Render Area -->
+                    <div class="p-2 bg-white rounded border d-inline-block shadow-sm mb-2">
+                      <div id="${qrId}" style="width: 130px; height: 130px;" class="mx-auto"></div>
+                    </div>
+                    <div class="font-monospace small text-muted">Ticket #${t.ticketNo}</div>
+                  </div>
+
+                  <div class="mt-3 text-muted small border-top pt-2" style="font-size: 0.72rem;">
+                    Present this pass at boarding with valid government ID. Gate is announced at the terminal.
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+
+          container.insertAdjacentHTML("beforeend", cardHtml);
+
+          // Generate real QR code for the 13-digit ticket number
+          if (window.QRCode) {
+            new QRCode(document.getElementById(qrId), {
+              text: t.ticketNo,
+              width: 130,
+              height: 130,
+              colorDark: "#1E293B",
+              colorLight: "#FFFFFF",
+              correctLevel: QRCode.CorrectLevel.M
+            });
+          }
         });
       } catch (err) {
-        console.warn("Could not load reservation for boarding pass", err);
+        Utils.showAlert("#boarding-pass-alert-box", err);
+        container.innerHTML = "";
       }
     });
   </script>

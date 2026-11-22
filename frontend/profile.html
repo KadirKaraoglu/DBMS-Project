@@ -31,7 +31,7 @@
         </div>
 
         <div id="loyalty-body">
-          <!-- Populated via JS based on enrollment -->
+          <div class="text-light opacity-75 small">Loading loyalty information...</div>
         </div>
       </div>
 
@@ -40,6 +40,7 @@
         <div class="col-md-6">
           <div class="card card-custom p-4 h-100">
             <h5 class="fw-bold mb-3 border-bottom pb-2">Personal Details</h5>
+            <div id="pax-alert-box"></div>
             <form id="passenger-info-form">
               <div class="mb-3">
                 <label class="form-label small fw-bold">Email Address</label>
@@ -64,9 +65,9 @@
                   <button class="btn btn-outline-secondary" type="button" id="prof-dob-btn" title="Choose from calendar">
                     <i class="bi bi-calendar3"></i>
                   </button>
-                  <input type="date" id="prof-dob-picker" class="d-none" max="2026-11-20">
+                  <input type="date" id="prof-dob-picker" class="d-none">
                 </div>
-                <div class="text-muted" style="font-size: 0.72rem; margin-top: 2px;">MM/DD/YYYY (US Format)</div>
+                <div class="text-muted" style="font-size: 0.72rem; margin-top: 2px;">MM/DD/YYYY (US Format, must be in the past)</div>
               </div>
 
               <div class="mb-3">
@@ -85,8 +86,9 @@
         <div class="col-md-6">
           <div class="card card-custom p-4 h-100">
             <h5 class="fw-bold mb-3 border-bottom pb-2">Change Password</h5>
+            <div id="pass-alert-box"></div>
             <form id="password-change-form">
-              <div class="mb-3">
+              <div class="mb-3" id="current-pass-group">
                 <label class="form-label small fw-bold">Current Password</label>
                 <input type="password" class="form-control" id="prof-current-pass" required>
               </div>
@@ -136,44 +138,33 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="js/config.js"></script>
   <script src="js/utils.js"></script>
-  <script src="js/mock-data.js"></script>
   <script src="js/api.js"></script>
   <script src="js/navbar.js"></script>
   <script src="js/phone-input.js?v=5"></script>
   <script>
     document.addEventListener("DOMContentLoaded", async () => {
-      let user = Api.getCurrentUser();
-      if (!user) {
-        window.location.href = "login.html?returnUrl=profile.html";
+      if (!Api.getToken()) {
+        const returnUrl = encodeURIComponent(window.location.pathname + window.location.search);
+        window.location.href = `login.html?returnUrl=${returnUrl}`;
         return;
       }
 
-      // Mount Phone Input
+      let meData = null;
+
+      // Phone Input Init
       const phoneMount = document.getElementById("prof-phone-mount");
       phoneMount.innerHTML = PhoneInput.renderMarkup("profile", false, "936-668-1234");
-      const initialPhone = user.passenger && user.passenger.phone ? user.passenger.phone : "";
-      window.profPhoneInput = PhoneInput.attach("profile", initialPhone);
+      window.profPhoneInput = PhoneInput.attach("profile", "");
 
-      // Populate user info
-      document.getElementById("prof-email").value = user.email;
-      if (user.passenger) {
-        document.getElementById("prof-first-name").value = user.passenger.firstName || "";
-        document.getElementById("prof-last-name").value = user.passenger.lastName || "";
-        if (user.passenger.dateOfBirth) {
-          const rawDob = user.passenger.dateOfBirth;
-          if (rawDob.includes("-")) {
-            const [y, m, d] = rawDob.split("-");
-            document.getElementById("prof-dob").value = `${m}/${d}/${y}`;
-          } else {
-            document.getElementById("prof-dob").value = rawDob;
-          }
-        }
+      // Setup DOB calendar max date to today
+      const profDobPicker = document.getElementById("prof-dob-picker");
+      if (profDobPicker) {
+        profDobPicker.max = Utils.getTodayStr();
       }
 
-      // Attach DOB mask & calendar picker
+      // DOB Mask
       const profDobInput = document.getElementById("prof-dob");
       const profDobBtn = document.getElementById("prof-dob-btn");
-      const profDobPicker = document.getElementById("prof-dob-picker");
 
       if (profDobInput) {
         profDobInput.addEventListener("input", (e) => {
@@ -210,15 +201,55 @@
         });
       }
 
-      renderLoyaltySection();
+      await loadProfile();
+
+      async function loadProfile() {
+        try {
+          meData = await Api.request("/me");
+          Api.setCurrentUser(meData);
+          populateForm();
+          renderLoyaltySection();
+        } catch (err) {
+          Utils.showAlert("#profile-alert-box", err.message || "Failed to load profile.");
+        }
+      }
+
+      function populateForm() {
+        document.getElementById("prof-email").value = meData.email || "";
+
+        if (meData.passenger) {
+          document.getElementById("prof-first-name").value = meData.passenger.firstName || "";
+          document.getElementById("prof-last-name").value = meData.passenger.lastName || "";
+
+          if (meData.passenger.dateOfBirth) {
+            const raw = meData.passenger.dateOfBirth;
+            if (raw.includes("-")) {
+              const [y, m, d] = raw.split("-");
+              document.getElementById("prof-dob").value = `${m}/${d}/${y}`;
+            } else {
+              document.getElementById("prof-dob").value = raw;
+            }
+          }
+
+          if (meData.passenger.phone && window.profPhoneInput) {
+            window.profPhoneInput.setFullNumber(meData.passenger.phone);
+          }
+        }
+
+        if (meData.hasPassword === false) {
+          const curPassInput = document.getElementById("prof-current-pass");
+          curPassInput.required = false;
+          curPassInput.placeholder = "Not required for Google sign-in accounts";
+        }
+      }
 
       function renderLoyaltySection() {
         const body = document.getElementById("loyalty-body");
         const title = document.getElementById("loyalty-status-title");
         const memNo = document.getElementById("loyalty-member-no");
 
-        if (user.loyaltyAccount) {
-          const l = user.loyaltyAccount;
+        if (meData.loyalty) {
+          const l = meData.loyalty;
           title.textContent = `${l.tier} Member`;
           memNo.textContent = `Member #${l.memberNo}`;
 
@@ -255,7 +286,7 @@
                   <div class="progress-bar bg-warning" role="progressbar" style="width: ${Math.min(progressPercent, 100)}%;"></div>
                 </div>
                 <div class="small text-light opacity-75 mt-2">
-                  <i class="bi bi-tag-fill me-1 text-warning"></i>Enjoy member discounts on extra baggage, priority boarding, and in-flight meals!
+                  <i class="bi bi-tag-fill me-1 text-warning"></i>Enjoy ${l.extrasDiscountPercent}% discount on extra services (meals, priority boarding, Wi-Fi)!
                 </div>
               </div>
             </div>
@@ -267,35 +298,27 @@
           memNo.textContent = "Free Enrollment";
           body.innerHTML = `
             <p class="text-light opacity-75 mb-3">
-              Earn miles on every flown mile with SHSU Airlines. Upgrade tiers (Silver, Gold, Platinum) and receive up to 30% discount on extra services.
+              Earn miles on every flown route with SHSU Airlines. Upgrade tiers (Silver, Gold, Platinum) and receive up to 30% discount on extra services.
             </p>
-            <button type="button" class="btn btn-warning fw-bold px-4 text-dark" onclick="joinLoyalty()">
+            <button type="button" class="btn btn-warning fw-bold px-4 text-dark" id="enroll-btn" onclick="joinLoyalty()">
               <i class="bi bi-star-fill me-1"></i>Enroll Now
             </button>
           `;
+          document.getElementById("loyalty-flights-card").style.display = "none";
         }
       }
 
       window.joinLoyalty = async () => {
-        if (!user.passenger || !user.passenger.firstName) {
-          alert("Please fill in and save your Personal Details first before joining the loyalty program.");
-          document.getElementById("prof-first-name").focus();
-          return;
-        }
+        const btn = document.getElementById("enroll-btn");
+        if (btn) btn.disabled = true;
 
         try {
-          const newLoyalty = {
-            memberNo: "FF" + Math.floor(10000000 + Math.random() * 90000000),
-            tier: "BASIC",
-            milesBalance: 0
-          };
-          user.loyaltyAccount = newLoyalty;
-          Api.setCurrentUser(user);
-          await Api.request("/me/loyalty", { method: "POST" }).catch(() => null);
+          await Api.request("/me/loyalty", { method: "POST" });
           Utils.showAlert("#profile-alert-box", "Welcome to Miles & Smiles! You are now enrolled.", "success");
-          renderLoyaltySection();
+          await loadProfile();
         } catch (e) {
-          alert("Could not enroll in loyalty program.");
+          if (btn) btn.disabled = false;
+          Utils.showAlert("#profile-alert-box", e.message || "Could not enroll in loyalty program. Please make sure personal details are saved first.", "danger");
         }
       };
 
@@ -315,22 +338,14 @@
             <tr>
               <td><strong>${Utils.formatFlightNo(f.flightNo)}</strong></td>
               <td>${Utils.formatDate(f.depDate)}</td>
-              <td>${f.originAirport} → ${f.destinationAirport}</td>
-              <td>${f.distanceMiles} mi</td>
-              <td><strong class="text-success">+${f.distanceMiles} miles</strong></td>
+              <td>${f.from} → ${f.to}</td>
+              <td>${f.miles} mi</td>
+              <td><strong class="text-success">+${f.miles} miles</strong></td>
             </tr>
           `).join("");
         } catch (e) {
           card.style.display = "block";
-          tbody.innerHTML = `
-            <tr>
-              <td><strong>SH 101</strong></td>
-              <td>Oct 24, 2026</td>
-              <td>IAH → DFW</td>
-              <td>224 mi</td>
-              <td><strong class="text-success">+224 miles</strong></td>
-            </tr>
-          `;
+          tbody.innerHTML = `<tr><td colspan="5" class="text-center text-muted py-3">Could not load flight history.</td></tr>`;
         }
       }
 
@@ -340,6 +355,7 @@
         const firstName = document.getElementById("prof-first-name").value.trim();
         const lastName = document.getElementById("prof-last-name").value.trim();
         const rawDob = document.getElementById("prof-dob").value.trim();
+
         let dateOfBirth = rawDob;
         if (rawDob.includes("/")) {
           const parts = rawDob.split("/");
@@ -348,20 +364,24 @@
             dateOfBirth = `${y.padStart(4, "20")}-${m.padStart(2, "0")}-${d.padStart(2, "0")}`;
           }
         }
+
         const phone = window.profPhoneInput ? window.profPhoneInput.getFullNumber() : "";
+        const saveBtn = document.getElementById("save-profile-btn");
+        saveBtn.disabled = true;
 
         try {
-          const updatedPax = { firstName, lastName, dateOfBirth, phone, email: user.email };
-          user.passenger = updatedPax;
-          Api.setCurrentUser(user);
+          const updatedPax = { firstName, lastName, dateOfBirth, phone };
           await Api.request("/me/passenger", {
             method: "PUT",
             body: JSON.stringify(updatedPax)
-          }).catch(() => null);
+          });
 
-          Utils.showAlert("#profile-alert-box", "Personal details updated successfully.", "success");
+          Utils.showAlert("#pax-alert-box", "Personal details updated successfully.", "success");
+          await loadProfile();
         } catch (err) {
-          Utils.showAlert("#profile-alert-box", err.message || "Failed to update profile.");
+          Utils.showAlert("#pax-alert-box", err.message || "Failed to update profile.", "danger", err.fieldErrors);
+        } finally {
+          saveBtn.disabled = false;
         }
       });
 
@@ -373,24 +393,35 @@
         const confirmPassword = document.getElementById("prof-confirm-pass").value;
 
         if (newPassword !== confirmPassword) {
-          Utils.showAlert("#profile-alert-box", "New passwords do not match.", "danger");
+          Utils.showAlert("#pass-alert-box", "New passwords do not match.", "danger");
           return;
         }
 
         if (newPassword.length < 8 || !/\d/.test(newPassword) || !/[a-zA-Z]/.test(newPassword)) {
-          Utils.showAlert("#profile-alert-box", "New password must be at least 8 characters with a letter and a digit.", "danger");
+          Utils.showAlert("#pass-alert-box", "New password must be at least 8 characters with a letter and a digit.", "danger");
           return;
         }
 
+        const saveBtn = document.getElementById("save-password-btn");
+        saveBtn.disabled = true;
+
         try {
+          const payload = { newPassword };
+          if (meData.hasPassword !== false) {
+            payload.currentPassword = currentPassword;
+          }
+
           await Api.request("/me/password", {
             method: "PUT",
-            body: JSON.stringify({ currentPassword, newPassword })
+            body: JSON.stringify(payload)
           });
-          Utils.showAlert("#profile-alert-box", "Password changed successfully.", "success");
+
+          Utils.showAlert("#pass-alert-box", "Password changed successfully.", "success");
           document.getElementById("password-change-form").reset();
         } catch (err) {
-          Utils.showAlert("#profile-alert-box", err.message || "Failed to change password.", "danger", err.fieldErrors);
+          Utils.showAlert("#pass-alert-box", err.message || "Failed to change password.", "danger", err.fieldErrors);
+        } finally {
+          saveBtn.disabled = false;
         }
       });
     });

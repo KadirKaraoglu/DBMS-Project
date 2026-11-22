@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Reservations - Admin - SHSU Airlines</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="../css/styles.css">
+  <style>
+    .admin-wrapper { display: flex; min-height: 100vh; }
+    .admin-content { flex-grow: 1; background-color: #F8FAFC; padding: 2rem; overflow-y: auto; }
+  </style>
+</head>
+<body>
+  <div class="admin-wrapper">
+    <div id="admin-sidebar-mount"></div>
+
+    <main class="admin-content">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+          <h3 class="fw-bold text-dark mb-0">Reservations & Bookings</h3>
+          <p class="text-muted small mb-0">Search bookings by PNR or customer email, view itineraries, and process cancellations</p>
+        </div>
+      </div>
+
+      <div id="reservations-alert-box"></div>
+
+      <!-- Search Box -->
+      <div class="card card-custom p-3 border-0 shadow-sm mb-4">
+        <form id="search-reservations-form" class="row g-2 align-items-center">
+          <div class="col-md-9">
+            <input type="text" class="form-control" id="search-query-input" placeholder="Search by exact PNR (e.g. K7R4XM) or customer email (e.g. alex.morgan@example.com)...">
+          </div>
+          <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-primary flex-grow-1">Search</button>
+            <button type="button" class="btn btn-outline-secondary" onclick="resetSearch()">Clear</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Bookings Table -->
+      <div class="card card-custom p-4 border-0 shadow-sm">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle admin-table">
+            <thead>
+              <tr>
+                <th>PNR</th>
+                <th>Account Email</th>
+                <th>Route</th>
+                <th>Type</th>
+                <th>Departure (CT)</th>
+                <th>Pax</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="reservations-tbody">
+              <tr><td colspan="8" class="text-center py-4 text-muted">Loading reservations...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Detail Modal -->
+      <div class="modal fade" id="reservationDetailModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title fw-bold">
+                Booking <span class="font-monospace text-shsu" id="modal-pnr">------</span>
+              </h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="modal-detail-body">
+              <div class="text-center py-4 text-muted">Loading booking details...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="admin-nav.js"></script>
+  <script>
+    let detailModalInstance = null;
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const q = urlParams.get("query") || "";
+      if (q) {
+        document.getElementById("search-query-input").value = q;
+      }
+      loadReservations(q);
+
+      document.getElementById("search-reservations-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const val = document.getElementById("search-query-input").value.trim();
+        loadReservations(val);
+      });
+    });
+
+    async function loadReservations(query = "") {
+      const tbody = document.getElementById("reservations-tbody");
+      tbody.innerHTML = `<tr><td colspan="8" class="text-center py-4 text-muted"><span class="spinner-border spinner-border-sm me-2"></span>Searching reservations...</td></tr>`;
+
+      try {
+        const url = query ? `/admin/reservations?query=${encodeURIComponent(query)}` : `/admin/reservations`;
+        const list = await Api.request(url);
+        renderReservations(list);
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="8" class="text-center py-4 text-danger">${err.message || 'Failed to load reservations.'}</td></tr>`;
+      }
+    }
+
+    function renderReservations(list) {
+      const tbody = document.getElementById("reservations-tbody");
+      if (!list || list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="text-center py-4 text-muted">No reservations found matching your criteria.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map(r => {
+        let badgeClass = "badge-confirmed";
+        if (r.status === "PENDING") badgeClass = "badge-pending";
+        else if (r.status === "CANCELLED") badgeClass = "badge-cancelled";
+
+        return `
+          <tr>
+            <td><strong class="font-monospace text-shsu fs-6">${r.pnr}</strong></td>
+            <td><span class="small">${r.email || 'N/A'}</span></td>
+            <td><strong>${r.from} → ${r.to}</strong></td>
+            <td><span class="badge bg-light text-dark border">${r.tripType === 'ROUND_TRIP' ? 'Round Trip' : 'One Way'}</span></td>
+            <td>${Utils.formatDateTime(r.firstDeparture)}</td>
+            <td>${r.passengerCount} pax</td>
+            <td><span class="badge-pill-custom ${badgeClass}">${r.status}</span></td>
+            <td>
+              <button class="btn btn-outline-secondary btn-sm py-0 px-2 me-1" onclick="viewDetail('${r.pnr}')">
+                Inspect
+              </button>
+              ${r.status !== 'CANCELLED' ? `
+                <button class="btn btn-outline-danger btn-sm py-0 px-2" onclick="cancelReservation('${r.pnr}')">
+                  Cancel
+                </button>
+              ` : ''}
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function resetSearch() {
+      document.getElementById("search-query-input").value = "";
+      loadReservations("");
+    }
+
+    window.viewDetail = async (pnr) => {
+      if (!detailModalInstance) detailModalInstance = new bootstrap.Modal(document.getElementById("reservationDetailModal"));
+      document.getElementById("modal-pnr").textContent = pnr;
+      const body = document.getElementById("modal-detail-body");
+      body.innerHTML = `<div class="text-center py-4 text-muted"><span class="spinner-border spinner-border-sm me-2"></span>Loading details...</div>`;
+      detailModalInstance.show();
+
+      try {
+        const res = await Api.request(`/admin/reservations/${pnr}`);
+        renderModalContent(res);
+      } catch (err) {
+        body.innerHTML = `<div class="alert alert-danger small">${err.message || 'Failed to load booking detail.'}</div>`;
+      }
+    };
+
+    function renderModalContent(res) {
+      const body = document.getElementById("modal-detail-body");
+
+      const flightsHtml = (res.flights || []).map(f => `
+        <div class="p-2 mb-2 bg-light rounded border small">
+          <div class="d-flex justify-content-between align-items-center">
+            <strong>${Utils.formatFlightNo(f.flightNo)}: ${f.from} → ${f.to}</strong>
+            <span class="badge bg-secondary">${f.status}</span>
+          </div>
+          <div class="text-muted">
+            Departure: ${Utils.formatDateTime(f.departureTime)} • Arrival: ${Utils.formatDateTime(f.arrivalTime)}
+          </div>
+        </div>
+      `).join("");
+
+      const paxHtml = (res.passengers || []).map(p => {
+        const tickets = (p.tickets || []).map(t => {
+          const seatStr = t.seat ? `${t.seat.row}${t.seat.letter}` : 'None';
+          return `
+            <div class="d-flex justify-content-between align-items-center py-1 border-bottom small">
+              <span>Flight ${Utils.formatFlightNo(t.flightNo)} • Seat <strong>${seatStr}</strong> (${t.cabinName || t.cabinCode})</span>
+              <span class="badge bg-light text-dark border">#${t.ticketNo} • ${t.status}</span>
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <div class="p-2 mb-2 bg-white rounded border">
+            <h6 class="fw-bold mb-1">${p.firstName} ${p.lastName}</h6>
+            ${tickets}
+          </div>
+        `;
+      }).join("");
+
+      const totalAmount = res.totals ? res.totals.total : 0;
+
+      body.innerHTML = `
+        <div class="row g-3 mb-3">
+          <div class="col-sm-6">
+            <span class="small text-muted d-block">Account Email</span>
+            <strong>${res.email || 'N/A'}</strong>
+          </div>
+          <div class="col-sm-6 text-sm-end">
+            <span class="small text-muted d-block">Status & Total</span>
+            <span class="badge bg-primary me-2">${res.status}</span>
+            <strong class="fs-5 text-success">${Utils.formatCurrency(totalAmount)}</strong>
+          </div>
+        </div>
+
+        <h6 class="fw-bold border-bottom pb-1 mb-2">Flights</h6>
+        ${flightsHtml}
+
+        <h6 class="fw-bold border-bottom pb-1 mb-2 mt-3">Passengers & Tickets</h6>
+        ${paxHtml}
+
+        ${res.status !== 'CANCELLED' ? `
+          <div class="text-end mt-4 pt-3 border-top">
+            <button class="btn btn-danger btn-sm" onclick="cancelReservation('${res.pnr}', true)">
+              <i class="bi bi-x-circle me-1"></i>Cancel Reservation & Full Refund
+            </button>
+          </div>
+        ` : ''}
+      `;
+    }
+
+    window.cancelReservation = async (pnr, fromModal = false) => {
+      if (!confirm(`Are you sure you want to cancel booking ${pnr}? This will release all seats and refund payments.`)) return;
+
+      try {
+        await Api.request(`/admin/reservations/${pnr}/cancel`, { method: "POST" });
+        Utils.showAlert("#reservations-alert-box", `Booking ${pnr} cancelled and refunded successfully.`, "success");
+        if (fromModal && detailModalInstance) {
+          detailModalInstance.hide();
+        }
+        const val = document.getElementById("search-query-input").value.trim();
+        await loadReservations(val);
+      } catch (err) {
+        Utils.showAlert("#reservations-alert-box", err.message || "Failed to cancel reservation.", "danger");
+      }
+    };
+  </script>
+</body>
+</html>

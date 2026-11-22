@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flight Details - Admin - SHSU Airlines</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="../css/styles.css">
+  <style>
+    .admin-wrapper { display: flex; min-height: 100vh; }
+    .admin-content { flex-grow: 1; background-color: #F8FAFC; padding: 2rem; overflow-y: auto; }
+  </style>
+</head>
+<body>
+  <div class="admin-wrapper">
+    <div id="admin-sidebar-mount"></div>
+
+    <main class="admin-content">
+      <div class="d-flex align-items-center gap-3 mb-4">
+        <a href="flights.html" class="btn btn-outline-secondary btn-sm">
+          <i class="bi bi-arrow-left me-1"></i>Back to Flights
+        </a>
+        <h3 class="fw-bold text-dark mb-0">
+          Flight <span class="font-monospace text-shsu" id="detail-flight-no">---</span>
+          <span class="text-muted fw-normal fs-5" id="detail-date-badge">(--)</span>
+        </h3>
+        <span class="badge-pill-custom badge-scheduled ms-auto" id="detail-status-badge">SCHEDULED</span>
+      </div>
+
+      <div id="flight-detail-alert-box"></div>
+
+      <!-- Boarding Blockers Alert -->
+      <div id="boarding-blockers-container" style="display: none;">
+        <div class="alert alert-warning border-warning d-flex align-items-center gap-2 mb-4">
+          <i class="bi bi-exclamation-triangle-fill fs-5 text-warning"></i>
+          <div>
+            <strong>Boarding Requirements:</strong>
+            <span id="boarding-blockers-text"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action & Status Bar -->
+      <div class="card card-custom p-3 mb-4 bg-light border">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+          <div>
+            <span class="small fw-bold text-secondary d-block">Operational Controls</span>
+            <span class="small text-muted" id="status-instructions">Update flight status as departure approaches.</span>
+          </div>
+          <div class="d-flex flex-wrap gap-2">
+            <button class="btn btn-primary btn-sm" onclick="openStatusModal()">
+              <i class="bi bi-arrow-repeat me-1"></i>Change Flight Status
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Flight Summary Cards -->
+      <div class="row g-3 mb-4">
+        <div class="col-md-3">
+          <div class="card card-custom p-3 border-0 shadow-sm">
+            <span class="text-muted small fw-bold text-uppercase">Route & Distance</span>
+            <div class="fs-5 fw-bold text-dark mt-1" id="detail-route">-- → --</div>
+            <span class="small text-muted" id="detail-distance">0 miles</span>
+          </div>
+        </div>
+
+        <div class="col-md-3">
+          <div class="card card-custom p-3 border-0 shadow-sm">
+            <span class="text-muted small fw-bold text-uppercase">Aircraft</span>
+            <div class="fs-5 fw-bold text-dark mt-1" id="detail-aircraft-reg">--</div>
+            <span class="small text-muted" id="detail-aircraft-model">--</span>
+          </div>
+        </div>
+
+        <div class="col-md-3">
+          <div class="card card-custom p-3 border-0 shadow-sm">
+            <span class="text-muted small fw-bold text-uppercase">Departure (CT)</span>
+            <div class="fs-5 fw-bold text-dark mt-1" id="detail-dep-time">--:--</div>
+            <span class="small text-muted" id="detail-arr-time">Arrives: --:--</span>
+          </div>
+        </div>
+
+        <div class="col-md-3">
+          <div class="card card-custom p-3 border-0 shadow-sm">
+            <span class="text-muted small fw-bold text-uppercase">Cabins & Fares</span>
+            <div id="detail-cabins-summary" class="small mt-1"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-4 mb-4">
+        <!-- Assigned Crew Section -->
+        <div class="col-lg-5">
+          <div class="card card-custom p-4 border-0 shadow-sm h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h5 class="fw-bold mb-0">Assigned Crew</h5>
+              <button class="btn btn-outline-primary btn-sm" onclick="openAssignCrewModal()">
+                <i class="bi bi-person-plus me-1"></i>Assign Crew
+              </button>
+            </div>
+            <div id="crew-list-container">
+              <div class="text-center py-3 text-muted">Loading crew assignments...</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Passenger Manifest Table -->
+        <div class="col-lg-7">
+          <div class="card card-custom p-4 border-0 shadow-sm h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h5 class="fw-bold mb-0">Passenger Manifest (<span id="manifest-count">0</span>)</h5>
+            </div>
+            <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+              <table class="table table-hover align-middle admin-table">
+                <thead>
+                  <tr>
+                    <th>Seat</th>
+                    <th>Passenger</th>
+                    <th>Cabin</th>
+                    <th>PNR</th>
+                    <th>Status</th>
+                    <th>Bags</th>
+                  </tr>
+                </thead>
+                <tbody id="manifest-tbody">
+                  <tr><td colspan="6" class="text-center py-3 text-muted">Loading manifest...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Status Update Modal -->
+      <div class="modal fade" id="statusModal" tabindex="-1">
+        <div class="modal-dialog">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title fw-bold">Update Flight Status</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+              <div id="status-modal-alert"></div>
+              <form id="status-form">
+                <div class="mb-3">
+                  <label class="form-label small fw-bold">New Status</label>
+                  <select class="form-select" id="new-status-select" onchange="toggleDelayInputs()">
+                    <option value="SCHEDULED">SCHEDULED</option>
+                    <option value="BOARDING">BOARDING</option>
+                    <option value="DELAYED">DELAYED</option>
+                    <option value="DEPARTED">DEPARTED</option>
+                    <option value="ARRIVED">ARRIVED</option>
+                    <option value="CANCELLED">CANCELLED (Refunds all passengers)</option>
+                  </select>
+                </div>
+
+                <div id="delay-time-inputs" style="display: none;">
+                  <div class="alert alert-info small py-2">
+                    Enter rescheduled Central Time (CT) departure and arrival.
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label small fw-bold">New Departure Time</label>
+                    <input type="time" class="form-control" id="delay-dep-time">
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label small fw-bold">New Arrival Time</label>
+                    <input type="time" class="form-control" id="delay-arr-time">
+                  </div>
+                </div>
+
+                <div class="text-end mt-3">
+                  <button type="button" class="btn btn-outline-secondary me-2" data-bs-dismiss="modal">Cancel</button>
+                  <button type="submit" class="btn btn-shsu px-4" id="save-status-btn">Update Status</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Assign Crew Modal -->
+      <div class="modal fade" id="assignCrewModal" tabindex="-1">
+        <div class="modal-dialog">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title fw-bold">Assign Crew Member</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+              <div id="assign-crew-alert"></div>
+              <form id="assign-crew-form">
+                <div class="mb-3">
+                  <label class="form-label small fw-bold">Duty Role</label>
+                  <select class="form-select" id="crew-duty-role" onchange="loadAvailableCrew()">
+                    <option value="CAPTAIN">CAPTAIN (Pilot)</option>
+                    <option value="FIRST_OFFICER">FIRST OFFICER (Pilot)</option>
+                    <option value="PURSER">PURSER (Cabin Crew)</option>
+                    <option value="FLIGHT_ATTENDANT">FLIGHT ATTENDANT (Cabin Crew)</option>
+                  </select>
+                </div>
+
+                <div class="mb-3">
+                  <label class="form-label small fw-bold">Available Qualified Employee</label>
+                  <select class="form-select" id="available-crew-select" required>
+                    <option value="">Select Employee...</option>
+                  </select>
+                  <div class="form-text small" id="crew-lookup-help">Checking available crew for this aircraft...</div>
+                </div>
+
+                <div class="text-end mt-3">
+                  <button type="button" class="btn btn-outline-secondary me-2" data-bs-dismiss="modal">Cancel</button>
+                  <button type="submit" class="btn btn-shsu px-4" id="assign-crew-btn">Assign to Flight</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="admin-nav.js"></script>
+  <script>
+    let flightData = null;
+    let flightNo = null;
+    let depDate = null;
+    let statusModalInstance = null;
+    let crewModalInstance = null;
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      flightNo = urlParams.get("flightNo");
+      depDate = urlParams.get("depDate");
+
+      if (!flightNo || !depDate) {
+        window.location.href = "flights.html";
+        return;
+      }
+
+      loadFlightDetail();
+
+      document.getElementById("status-form").addEventListener("submit", handleStatusUpdate);
+      document.getElementById("assign-crew-form").addEventListener("submit", handleAssignCrew);
+    });
+
+    async function loadFlightDetail() {
+      try {
+        flightData = await Api.request(`/admin/flights/${flightNo}/${depDate}`);
+        renderFlightDetail(flightData);
+      } catch (err) {
+        Utils.showAlert("#flight-detail-alert-box", err.message || "Failed to load flight detail.");
+      }
+    }
+
+    function renderFlightDetail(f) {
+      document.getElementById("detail-flight-no").textContent = Utils.formatFlightNo(f.flightNo);
+      document.getElementById("detail-date-badge").textContent = `(${Utils.formatDate(f.depDate)})`;
+
+      const statusBadge = document.getElementById("detail-status-badge");
+      statusBadge.textContent = f.status;
+      let badgeClass = "badge-scheduled";
+      if (f.status === "DELAYED") badgeClass = "badge-delayed";
+      else if (f.status === "CANCELLED") badgeClass = "badge-cancelled";
+      else if (f.status === "BOARDING" || f.status === "DEPARTED" || f.status === "ARRIVED") badgeClass = "badge-confirmed";
+      statusBadge.className = `badge-pill-custom ${badgeClass} ms-auto`;
+
+      // Boarding Blockers
+      const blockersContainer = document.getElementById("boarding-blockers-container");
+      if (f.boardingBlockers && f.boardingBlockers.length > 0) {
+        blockersContainer.style.display = "block";
+        document.getElementById("boarding-blockers-text").textContent = f.boardingBlockers.join("; ");
+      } else {
+        blockersContainer.style.display = "none";
+      }
+
+      // Summary Cards
+      document.getElementById("detail-route").textContent = `${f.from} → ${f.to}`;
+      document.getElementById("detail-distance").textContent = `${f.distanceMiles || 0} miles`;
+
+      if (f.aircraft) {
+        document.getElementById("detail-aircraft-reg").textContent = f.aircraft.regNo;
+        document.getElementById("detail-aircraft-model").textContent = `${f.aircraft.model || ''} (${f.aircraft.typeCode})`;
+      }
+
+      document.getElementById("detail-dep-time").textContent = `${Utils.formatTime(f.departureTime)} CT`;
+      document.getElementById("detail-arr-time").textContent = `Arrives: ${Utils.formatTime(f.arrivalTime)} CT`;
+
+      // Cabins
+      const cabinsDiv = document.getElementById("detail-cabins-summary");
+      if (f.cabins && f.cabins.length > 0) {
+        cabinsDiv.innerHTML = f.cabins.map(c => `
+          <div>
+            <strong>${c.cabinName || c.cabinCode}:</strong>
+            ${c.fare != null ? Utils.formatCurrency(c.fare) : 'Not Sold'}
+            <span class="text-muted">(${c.seatsSold || 0}/${c.seatsTotal || 0} sold)</span>
+          </div>
+        `).join("");
+      } else {
+        cabinsDiv.innerHTML = `<span class="text-muted">No cabin info</span>`;
+      }
+
+      // Crew
+      renderCrewList(f.crew || []);
+
+      // Manifest
+      renderManifest(f.manifest || []);
+    }
+
+    function renderCrewList(crew) {
+      const container = document.getElementById("crew-list-container");
+      if (crew.length === 0) {
+        container.innerHTML = `<div class="text-muted small py-3">No crew members assigned yet.</div>`;
+        return;
+      }
+
+      container.innerHTML = crew.map(c => `
+        <div class="d-flex justify-content-between align-items-center p-2 mb-2 bg-light rounded border">
+          <div>
+            <span class="badge bg-secondary me-2">${c.dutyRole}</span>
+            <strong>${c.firstName} ${c.lastName}</strong>
+          </div>
+          <button type="button" class="btn btn-sm text-danger p-0" onclick="removeCrew(${c.employeeId})" title="Remove crew assignment">
+            <i class="bi bi-trash"></i>
+          </button>
+        </div>
+      `).join("");
+    }
+
+    function renderManifest(manifest) {
+      document.getElementById("manifest-count").textContent = manifest.length;
+      const tbody = document.getElementById("manifest-tbody");
+      if (manifest.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-3 text-muted">No passengers booked on this flight.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = manifest.map(m => {
+        let statusBadge = "bg-secondary";
+        if (m.status === "CHECKED_IN") statusBadge = "bg-primary";
+        else if (m.status === "BOARDED") statusBadge = "bg-success";
+
+        return `
+          <tr>
+            <td><strong class="font-monospace text-shsu">${m.seat || '--'}</strong></td>
+            <td><strong>${m.firstName} ${m.lastName}</strong></td>
+            <td>${m.cabinCode}</td>
+            <td><span class="font-monospace small">${m.pnr}</span></td>
+            <td><span class="badge ${statusBadge}">${m.status}</span></td>
+            <td>${m.bags || 0}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    window.openStatusModal = () => {
+      if (!statusModalInstance) {
+        statusModalInstance = new bootstrap.Modal(document.getElementById("statusModal"));
+      }
+      document.getElementById("new-status-select").value = flightData.status;
+      toggleDelayInputs();
+      statusModalInstance.show();
+    };
+
+    window.toggleDelayInputs = () => {
+      const isDelay = document.getElementById("new-status-select").value === "DELAYED";
+      document.getElementById("delay-time-inputs").style.display = isDelay ? "block" : "none";
+    };
+
+    async function handleStatusUpdate(e) {
+      e.preventDefault();
+      const status = document.getElementById("new-status-select").value;
+      const btn = document.getElementById("save-status-btn");
+      btn.disabled = true;
+
+      const body = { status };
+      if (status === "DELAYED") {
+        const depTime = document.getElementById("delay-dep-time").value;
+        const arrTime = document.getElementById("delay-arr-time").value;
+        if (!depTime || !arrTime) {
+          Utils.showAlert("#status-modal-alert", "Please specify new departure and arrival times for the delay.", "warning");
+          btn.disabled = false;
+          return;
+        }
+        body.departureTime = `${depDate}T${depTime}:00`;
+        body.arrivalTime = `${depDate}T${arrTime}:00`;
+      }
+
+      try {
+        await Api.request(`/admin/flights/${flightNo}/${depDate}/status`, {
+          method: "POST",
+          body: JSON.stringify(body)
+        });
+
+        statusModalInstance.hide();
+        Utils.showAlert("#flight-detail-alert-box", `Flight status updated to ${status}.`, "success");
+        await loadFlightDetail();
+      } catch (err) {
+        Utils.showAlert("#status-modal-alert", err.message || "Failed to update status.", "danger", err.fieldErrors);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    window.openAssignCrewModal = () => {
+      if (!crewModalInstance) {
+        crewModalInstance = new bootstrap.Modal(document.getElementById("assignCrewModal"));
+      }
+      loadAvailableCrew();
+      crewModalInstance.show();
+    };
+
+    async function loadAvailableCrew() {
+      const dutyRole = document.getElementById("crew-duty-role").value;
+      const select = document.getElementById("available-crew-select");
+      const help = document.getElementById("crew-lookup-help");
+      select.innerHTML = `<option value="">Loading qualified crew...</option>`;
+
+      try {
+        const available = await Api.request(`/admin/flights/${flightNo}/${depDate}/available-crew?dutyRole=${dutyRole}`);
+        if (!available || available.length === 0) {
+          select.innerHTML = `<option value="">No available crew found for this role</option>`;
+          help.textContent = "No crew member available with matching qualification without overlapping flights.";
+          return;
+        }
+
+        select.innerHTML = `<option value="">Select Employee...</option>` +
+          available.map(c => `
+            <option value="${c.employeeId}">
+              ${c.firstName} ${c.lastName} (${c.rank || c.position || c.kind})
+            </option>
+          `).join("");
+        help.textContent = `${available.length} crew member(s) available for assignment.`;
+      } catch (err) {
+        select.innerHTML = `<option value="">Error loading crew</option>`;
+        help.textContent = err.message || "Could not retrieve available crew.";
+      }
+    }
+
+    async function handleAssignCrew(e) {
+      e.preventDefault();
+      const dutyRole = document.getElementById("crew-duty-role").value;
+      const employeeId = parseInt(document.getElementById("available-crew-select").value);
+      if (!employeeId) return;
+
+      const btn = document.getElementById("assign-crew-btn");
+      btn.disabled = true;
+
+      try {
+        await Api.request(`/admin/flights/${flightNo}/${depDate}/crew`, {
+          method: "POST",
+          body: JSON.stringify({ employeeId, dutyRole })
+        });
+
+        crewModalInstance.hide();
+        Utils.showAlert("#flight-detail-alert-box", "Crew member assigned successfully.", "success");
+        await loadFlightDetail();
+      } catch (err) {
+        Utils.showAlert("#assign-crew-alert", err.message || "Failed to assign crew.", "danger");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    window.removeCrew = async (employeeId) => {
+      if (!confirm("Are you sure you want to remove this crew member from this flight?")) return;
+
+      try {
+        await Api.request(`/admin/flights/${flightNo}/${depDate}/crew/${employeeId}`, {
+          method: "DELETE"
+        });
+        Utils.showAlert("#flight-detail-alert-box", "Crew assignment removed.", "info");
+        await loadFlightDetail();
+      } catch (err) {
+        Utils.showAlert("#flight-detail-alert-box", err.message || "Failed to remove crew assignment.", "danger");
+      }
+    };
+  </script>
+</body>
+</html>

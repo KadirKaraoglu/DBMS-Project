@@ -28,46 +28,30 @@
 
       <div id="trips-alert-box"></div>
 
-      <!-- Navigation Tabs -->
+      <!-- Navigation Tabs (per API.md: ?tab=upcoming / past / cancelled) -->
       <ul class="nav nav-tabs mb-4" id="tripsTabs" role="tablist">
         <li class="nav-item" role="presentation">
-          <button class="nav-link active fw-bold" id="upcoming-tab" data-bs-toggle="tab" data-bs-target="#upcoming-panel" type="button" role="tab">
+          <button class="nav-link active fw-bold" id="tab-upcoming" type="button" onclick="switchTab('upcoming')">
             <i class="bi bi-clock-history me-1"></i>Upcoming Trips
           </button>
         </li>
         <li class="nav-item" role="presentation">
-          <button class="nav-link fw-bold" id="past-tab" data-bs-toggle="tab" data-bs-target="#past-panel" type="button" role="tab">
+          <button class="nav-link fw-bold" id="tab-past" type="button" onclick="switchTab('past')">
             <i class="bi bi-check2-circle me-1"></i>Past Trips
           </button>
         </li>
         <li class="nav-item" role="presentation">
-          <button class="nav-link fw-bold" id="cancelled-tab" data-bs-toggle="tab" data-bs-target="#cancelled-panel" type="button" role="tab">
+          <button class="nav-link fw-bold" id="tab-cancelled" type="button" onclick="switchTab('cancelled')">
             <i class="bi bi-x-circle me-1"></i>Cancelled
           </button>
         </li>
       </ul>
 
-      <!-- Tabs Content -->
-      <div class="tab-content" id="tripsTabsContent">
-        <!-- Upcoming Panel -->
-        <div class="tab-pane fade show active" id="upcoming-panel" role="tabpanel">
-          <div id="upcoming-trips-list">
-            <div class="text-center py-5 text-muted"><div class="spinner-border text-warning mb-2"></div><br>Loading your bookings...</div>
-          </div>
-        </div>
-
-        <!-- Past Panel -->
-        <div class="tab-pane fade" id="past-panel" role="tabpanel">
-          <div id="past-trips-list">
-            <div class="text-center py-5 text-muted">No past trips recorded.</div>
-          </div>
-        </div>
-
-        <!-- Cancelled Panel -->
-        <div class="tab-pane fade" id="cancelled-panel" role="tabpanel">
-          <div id="cancelled-trips-list">
-            <div class="text-center py-5 text-muted">No cancelled reservations.</div>
-          </div>
+      <!-- List Container -->
+      <div id="trips-container">
+        <div class="text-center py-5 text-muted">
+          <div class="spinner-border text-warning mb-2"></div>
+          <br>Loading your bookings...
         </div>
       </div>
     </div>
@@ -78,131 +62,224 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="js/config.js"></script>
   <script src="js/utils.js"></script>
-  <script src="js/mock-data.js"></script>
   <script src="js/api.js"></script>
   <script src="js/navbar.js"></script>
   <script>
+    let currentTab = "upcoming";
+    let holdTimers = [];
+
     document.addEventListener("DOMContentLoaded", async () => {
       const user = Api.getCurrentUser();
       if (!user) {
-        window.location.href = "login.html?returnUrl=my-trips.html";
+        window.location.href = `login.html?returnUrl=${encodeURIComponent("my-trips.html")}`;
         return;
       }
 
-      const upcomingList = document.getElementById("upcoming-trips-list");
-      const pastList = document.getElementById("past-trips-list");
-      const cancelledList = document.getElementById("cancelled-trips-list");
+      await loadTrips("upcoming");
+    });
+
+    async function switchTab(tabName) {
+      currentTab = tabName;
+      document.querySelectorAll("#tripsTabs .nav-link").forEach(btn => btn.classList.remove("active"));
+      const activeBtn = document.getElementById(`tab-${tabName}`);
+      if (activeBtn) activeBtn.classList.add("active");
+      await loadTrips(tabName);
+    }
+
+    async function loadTrips(tabName) {
+      const container = document.getElementById("trips-container");
+      container.innerHTML = `<div class="text-center py-5 text-muted"><div class="spinner-border text-warning mb-2"></div><br>Loading bookings...</div>`;
+      Utils.clearAlert("#trips-alert-box");
+
+      // Clear any running timers
+      holdTimers.forEach(t => clearInterval(t));
+      holdTimers = [];
 
       try {
-        const reservations = await Api.request("/reservations");
-        renderTrips(reservations);
+        const reservations = await Api.request(`/reservations?tab=${tabName}`);
+        renderTrips(reservations, tabName);
       } catch (err) {
-        Utils.showAlert("#trips-alert-box", err.message || "Failed to load reservations.");
+        Utils.showAlert("#trips-alert-box", err);
+        container.innerHTML = "";
+      }
+    }
+
+    function renderTrips(list, tabName) {
+      const container = document.getElementById("trips-container");
+
+      if (!list || list.length === 0) {
+        const emptyMsg = tabName === "upcoming"
+          ? "You don't have any upcoming reservations."
+          : tabName === "past"
+            ? "No past trips on record."
+            : "No cancelled reservations.";
+
+        container.innerHTML = `
+          <div class="card card-custom text-center py-5 bg-white border shadow-sm">
+            <i class="bi bi-calendar-x text-muted fs-1 mb-2"></i>
+            <p class="text-muted mb-3">${emptyMsg}</p>
+            ${tabName === "upcoming" ? '<a href="index.html" class="btn btn-shsu btn-sm mx-auto">Search Flights</a>' : ''}
+          </div>
+        `;
+        return;
       }
 
-      function renderTrips(list) {
-        if (!list || list.length === 0) {
-          upcomingList.innerHTML = `<div class="card card-custom text-center py-5"><p class="text-muted mb-3">You don't have any reservations yet.</p><a href="index.html" class="btn btn-shsu btn-sm mx-auto">Search Flights</a></div>`;
-          return;
+      container.innerHTML = list.map((res, idx) => {
+        const isPending = res.status === "PENDING";
+        const isConfirmed = res.status === "CONFIRMED";
+        const isCancelled = res.status === "CANCELLED";
+
+        let statusBadge = "";
+        if (isConfirmed) {
+          statusBadge = `<span class="badge bg-success"><i class="bi bi-check-circle-fill me-1"></i>Confirmed</span>`;
+        } else if (isPending) {
+          statusBadge = `<span class="badge bg-warning text-dark"><i class="bi bi-hourglass-split me-1"></i>Pending Payment</span>`;
+        } else {
+          statusBadge = `<span class="badge bg-danger">Cancelled</span>`;
         }
 
-        const upcoming = [];
-        const past = [];
-        const cancelled = [];
+        const dateRangeStr = res.lastDeparture && res.lastDeparture !== res.firstDeparture
+          ? `${Utils.formatDateTime(res.firstDeparture)} — ${Utils.formatDateTime(res.lastDeparture)}`
+          : Utils.formatDateTime(res.firstDeparture);
 
-        list.forEach(r => {
-          if (r.status === "CANCELLED") cancelled.push(r);
-          else if (r.status === "CONFIRMED" || r.status === "PENDING") {
-            // Check flight date
-            const firstFlight = r.flights && r.flights[0];
-            if (firstFlight && firstFlight.depDate < MockData.getTodayStr(0)) {
-              past.push(r);
-            } else {
-              upcoming.push(r);
-            }
-          }
-        });
-
-        renderList(upcomingList, upcoming, "upcoming");
-        renderList(pastList, past, "past");
-        renderList(cancelledList, cancelled, "cancelled");
-      }
-
-      function renderList(container, trips, type) {
-        if (trips.length === 0) {
-          container.innerHTML = `<div class="card card-custom text-center py-5 text-muted">No ${type} trips found.</div>`;
-          return;
-        }
-
-        container.innerHTML = trips.map(r => {
-          const firstFlight = r.flights && r.flights[0] ? r.flights[0] : null;
-          const routeStr = firstFlight ? `${firstFlight.originAirport} → ${firstFlight.destinationAirport}` : "Flight Route";
-          const dateStr = firstFlight ? Utils.formatDate(firstFlight.depDate) : Utils.formatDate(r.createdAt.split("T")[0]);
-          const paxCount = r.passengers ? r.passengers.length : 1;
-
-          let badgeClass = "badge-confirmed";
-          let badgeText = "Confirmed";
-          if (r.status === "PENDING") {
-            badgeClass = "badge-pending";
-            badgeText = "Pending Payment";
-          } else if (r.status === "CANCELLED") {
-            badgeClass = "badge-cancelled";
-            badgeText = "Cancelled";
-          }
-
-          let pendingActions = "";
-          if (r.status === "PENDING") {
-            pendingActions = `
-              <div class="d-flex gap-2 mt-3 pt-2 border-top">
-                <a href="payment.html?pnr=${r.pnr}" class="btn btn-shsu btn-sm">Pay Now</a>
-                <button type="button" class="btn btn-outline-danger btn-sm" onclick="cancelPending('${r.pnr}')">Release Seats</button>
+        // Actions
+        let actionsHtml = "";
+        if (isPending) {
+          const timerId = `hold_timer_${idx}`;
+          actionsHtml = `
+            <div class="d-flex flex-wrap align-items-center justify-content-between w-100 mt-3 pt-3 border-top">
+              <div class="d-flex align-items-center gap-2 text-danger small">
+                <i class="bi bi-stopwatch"></i>
+                <span>Hold expires in: <strong id="${timerId}" class="font-monospace">--:--</strong></span>
               </div>
-            `;
-          }
-
-          return `
-            <div class="card card-custom p-4 mb-3">
-              <div class="d-flex flex-wrap justify-content-between align-items-center border-bottom pb-2 mb-3">
-                <div class="d-flex align-items-center gap-2">
-                  <span class="fs-5 fw-bold font-monospace text-dark">${r.pnr}</span>
-                  <span class="badge-pill-custom ${badgeClass}">${badgeText}</span>
-                </div>
-                <span class="text-muted small">Booked on ${Utils.formatDateTime(r.createdAt)}</span>
+              <div class="d-flex gap-2">
+                <button type="button" class="btn btn-outline-danger btn-sm" onclick="releaseSeats('${res.pnr}')">
+                  <i class="bi bi-x-circle me-1"></i>Release Seats
+                </button>
+                <a href="payment.html?pnr=${res.pnr}" class="btn btn-shsu btn-sm">
+                  <i class="bi bi-credit-card me-1"></i>Pay Now
+                </a>
               </div>
-
-              <div class="row align-items-center g-3">
-                <div class="col-md-7">
-                  <h5 class="fw-bold mb-1">${routeStr}</h5>
-                  <div class="text-muted small mb-2">
-                    <i class="bi bi-calendar-event me-1"></i>${dateStr} • ${paxCount} Passenger${paxCount > 1 ? 's' : ''}
-                  </div>
-                  ${firstFlight ? `<span class="badge bg-secondary">${Utils.formatFlightNo(firstFlight.flightNo)}</span> <span class="badge bg-light text-dark border">${Utils.formatTime(firstFlight.departureTime)} CT</span>` : ''}
-                </div>
-
-                <div class="col-md-5 text-md-end">
-                  <div class="fs-5 fw-bold text-success mb-2">${Utils.formatCurrency(r.totalAmount)}</div>
-                  <a href="booking-detail.html?pnr=${r.pnr}" class="btn btn-outline-secondary btn-sm">
-                    View Details & Itinerary <i class="bi bi-chevron-right ms-1"></i>
-                  </a>
-                </div>
-              </div>
-
-              ${pendingActions}
             </div>
           `;
-        }).join("");
+
+          // Setup timer
+          if (res.holdExpiresAt) {
+            setupCardTimer(timerId, res.holdExpiresAt, res.pnr);
+          }
+        } else if (isConfirmed) {
+          actionsHtml = `
+            <div class="d-flex flex-wrap align-items-center justify-content-between w-100 mt-3 pt-3 border-top">
+              <div class="small text-muted">
+                ${res.checkInOpen ? '<span class="text-success fw-bold"><i class="bi bi-check-circle me-1"></i>Online Check-In is Open!</span>' : 'Online check-in opens 24h before flight.'}
+              </div>
+              <div class="d-flex gap-2">
+                ${res.checkInOpen ? `
+                  <a href="check-in.html?pnr=${res.pnr}" class="btn btn-success btn-sm">
+                    <i class="bi bi-box-arrow-in-right me-1"></i>Check In
+                  </a>
+                ` : ''}
+                <a href="booking-detail.html?pnr=${res.pnr}" class="btn btn-outline-secondary btn-sm">
+                  View Details <i class="bi bi-chevron-right ms-1"></i>
+                </a>
+              </div>
+            </div>
+          `;
+        } else {
+          // Cancelled
+          actionsHtml = `
+            <div class="d-flex flex-wrap align-items-center justify-content-between w-100 mt-3 pt-3 border-top">
+              <div class="small text-muted">
+                ${res.refundedAmount ? `<span class="text-success fw-semibold">Refunded: ${Utils.formatCurrency(res.refundedAmount)}</span>` : 'Seats released (no payment charged).'}
+              </div>
+              <a href="booking-detail.html?pnr=${res.pnr}" class="btn btn-outline-secondary btn-sm">
+                View Details <i class="bi bi-chevron-right ms-1"></i>
+              </a>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="card card-custom p-4 mb-3 border bg-white shadow-sm">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+              <div class="d-flex align-items-center gap-2">
+                <span class="fs-5 fw-bold font-monospace text-dark">${res.pnr}</span>
+                <span class="badge bg-light text-secondary border">${res.tripType === 'ROUND_TRIP' ? 'Round Trip' : 'One Way'}</span>
+              </div>
+              <div>${statusBadge}</div>
+            </div>
+
+            <div class="row g-2 align-items-center mb-2">
+              <div class="col-md-6">
+                <div class="fs-4 fw-bold text-dark">${res.from} → ${res.to}</div>
+                <div class="small text-muted">${dateRangeStr}</div>
+              </div>
+              <div class="col-md-6 text-md-end">
+                <span class="badge bg-light text-muted border">${res.passengerCount} Passenger${res.passengerCount > 1 ? 's' : ''}</span>
+                ${res.milesEarned ? `<span class="badge bg-success ms-1">+${res.milesEarned} Miles</span>` : ''}
+              </div>
+            </div>
+
+            ${actionsHtml}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function setupCardTimer(elementId, holdExpiresAt, pnr) {
+      const expStr = holdExpiresAt;
+      const [dPart, tPart] = expStr.split("T");
+      const [y, mo, da] = dPart.split("-").map(Number);
+      const [h, mi, s = 0] = tPart.split(":").map(Number);
+      const targetTime = Date.UTC(y, mo - 1, da, h, mi, s);
+
+      function update() {
+        const el = document.getElementById(elementId);
+        if (!el) return;
+
+        const formatter = new Intl.DateTimeFormat("en-CA", {
+          timeZone: "America/Chicago",
+          year: "numeric", month: "2-digit", day: "2-digit",
+          hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
+        });
+        const p = formatter.formatToParts(new Date());
+        const ny = parseInt(p.find(x => x.type === "year").value, 10);
+        const nm = parseInt(p.find(x => x.type === "month").value, 10);
+        const nd = parseInt(p.find(x => x.type === "day").value, 10);
+        const nh = parseInt(p.find(x => x.type === "hour").value, 10);
+        const nmi = parseInt(p.find(x => x.type === "minute").value, 10);
+        const ns = parseInt(p.find(x => x.type === "second").value, 10);
+        const currentCtTime = Date.UTC(ny, nm - 1, nd, nh, nmi, ns);
+
+        const diff = targetTime - currentCtTime;
+        if (diff <= 0) {
+          el.textContent = "00:00";
+          return;
+        }
+
+        const totalSecs = Math.floor(diff / 1000);
+        const mins = Math.floor(totalSecs / 60);
+        const secs = totalSecs % 60;
+        el.textContent = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
       }
 
-      window.cancelPending = async (pnr) => {
-        if (!confirm(`Are you sure you want to release held seats for booking ${pnr}?`)) return;
-        try {
-          await Api.request(`/reservations/${pnr}/cancel`, { method: "POST" });
-          window.location.reload();
-        } catch (e) {
-          alert(e.message || "Could not cancel booking");
-        }
-      };
-    });
+      update();
+      const interval = setInterval(update, 1000);
+      holdTimers.push(interval);
+    }
+
+    // Release Seats (calls POST /reservations/{pnr}/cancel)
+    window.releaseSeats = async (pnr) => {
+      if (!confirm(`Are you sure you want to release held seats for booking ${pnr}?`)) return;
+
+      try {
+        await Api.request(`/reservations/${pnr}/cancel`, { method: "POST" });
+        Utils.showAlert("#trips-alert-box", `Held seats for ${pnr} released successfully.`, "success");
+        await loadTrips(currentTab);
+      } catch (err) {
+        Utils.showAlert("#trips-alert-box", err);
+      }
+    };
   </script>
 </body>
 </html>
