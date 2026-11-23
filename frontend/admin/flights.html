@@ -192,7 +192,7 @@
         const flights = await Api.request(`/admin/flights${queryStr}`);
         renderFlightsTable(flights);
       } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-danger">${err.message || 'Failed to load flights.'}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-danger">${Utils.escapeHtml(err.message || 'Failed to load flights.')}</td></tr>`;
       }
     }
 

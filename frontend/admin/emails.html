@@ -101,7 +101,7 @@
         emailsList = await Api.request(url);
         renderEmails();
       } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-danger">${err.message || 'Failed to load email logs.'}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-danger">${Utils.escapeHtml(err.message || 'Failed to load email logs.')}</td></tr>`;
       }
     }
 
@@ -131,7 +131,7 @@
             <td class="font-monospace small text-muted">#${m.notificationId}</td>
             <td><strong>${m.emailType}</strong></td>
             <td><span class="badge-pill-custom ${badgeClass}">${m.deliveryStatus}</span></td>
-            <td><strong>${m.recipientEmail}</strong></td>
+            <td><strong>${Utils.escapeHtml(m.recipientEmail)}</strong></td>
             <td>
               ${m.pnr ? `<a href="reservations.html?query=${m.pnr}" class="font-monospace fw-bold text-shsu text-decoration-none">${m.pnr}</a>` : '<span class="text-muted">--</span>'}
             </td>

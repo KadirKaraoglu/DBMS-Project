@@ -147,8 +147,8 @@
       tbody.innerHTML = filtered.map(a => `
         <tr>
           <td><strong class="font-monospace text-shsu fs-5">${a.code}</strong></td>
-          <td><strong>${a.name}</strong></td>
-          <td>${a.city}</td>
+          <td><strong>${Utils.escapeHtml(a.name)}</strong></td>
+          <td>${Utils.escapeHtml(a.city)}</td>
           <td>${a.country}</td>
           <td>
             <button class="btn btn-outline-secondary btn-sm py-0 px-2 me-1" onclick="editAirport('${a.code}')">

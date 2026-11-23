@@ -171,11 +171,11 @@
                   <div class="d-flex justify-content-between align-items-start mb-4">
                     <div>
                       <span class="text-muted small text-uppercase fw-semibold d-block">Passenger</span>
-                      <h4 class="fw-bold text-dark mb-0">${p.firstName} ${p.lastName}</h4>
+                      <h4 class="fw-bold text-dark mb-0">${Utils.escapeHtml(p.firstName)} ${Utils.escapeHtml(p.lastName)}</h4>
                     </div>
                     <div class="text-end">
                       <span class="text-muted small text-uppercase fw-semibold d-block">Cabin Class</span>
-                      <span class="badge ${t.cabinCode === 'BUS' ? 'bg-dark' : 'bg-secondary'} fs-6 px-3 py-1">${t.cabinName}</span>
+                      <span class="badge ${t.cabinCode === 'BUS' ? 'bg-dark' : 'bg-secondary'} fs-6 px-3 py-1">${Utils.escapeHtml(t.cabinName)}</span>
                     </div>
                   </div>
 

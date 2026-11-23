@@ -133,7 +133,7 @@
         airportsList = await Api.request("/admin/airports");
         const fromSel = document.getElementById("route-from");
         const toSel = document.getElementById("route-to");
-        const opts = airportsList.map(a => `<option value="${a.code}">${a.code} - ${a.city} (${a.name})</option>`).join("");
+        const opts = airportsList.map(a => `<option value="${a.code}">${a.code} - ${Utils.escapeHtml(a.city)} (${Utils.escapeHtml(a.name)})</option>`).join("");
         fromSel.innerHTML = `<option value="">Select Origin...</option>` + opts;
         toSel.innerHTML = `<option value="">Select Destination...</option>` + opts;
       } catch (e) {

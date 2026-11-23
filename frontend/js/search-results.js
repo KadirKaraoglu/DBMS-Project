@@ -123,7 +123,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       outboundFlights = [];
       outboundList.innerHTML = `
         <div class="alert alert-danger my-3">
-          <i class="bi bi-exclamation-triangle-fill me-2"></i><strong>${err.message || "Failed to search outbound flights."}</strong>
+          <i class="bi bi-exclamation-triangle-fill me-2"></i><strong>${Utils.escapeHtml(err.message || "Failed to search outbound flights.")}</strong>
         </div>
       `;
       return;
@@ -160,7 +160,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       returnFlights = [];
       returnList.innerHTML = `
         <div class="alert alert-danger my-3">
-          <i class="bi bi-exclamation-triangle-fill me-2"></i><strong>${err.message || "Failed to search return flights."}</strong>
+          <i class="bi bi-exclamation-triangle-fill me-2"></i><strong>${Utils.escapeHtml(err.message || "Failed to search return flights.")}</strong>
         </div>
       `;
       return;
@@ -270,7 +270,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                  ${!isSoldOut ? `onclick="selectFlight('${type}', '${flight.flightNo}', '${c.cabinCode}')"` : ""}>
               <div class="d-flex justify-content-between align-items-center mb-1">
                 <span class="fw-bold ${c.cabinCode === 'BUS' ? 'text-shsu' : 'text-dark'}">
-                  ${c.cabinName}
+                  ${Utils.escapeHtml(c.cabinName)}
                 </span>
                 ${isSoldOut
                   ? `<span class="badge bg-secondary">Sold Out</span>`
@@ -305,7 +305,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 <div class="text-start">
                   <div class="fs-5 fw-bold text-dark">${Utils.formatTime(flight.departureTime)}</div>
                   <div class="fw-bold text-secondary small">${flight.from}</div>
-                  <div class="text-muted small">${fromCity}</div>
+                  <div class="text-muted small">${Utils.escapeHtml(fromCity)}</div>
                 </div>
 
                 <div class="px-3 flex-grow-1">
@@ -316,7 +316,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 <div class="text-end">
                   <div class="fs-5 fw-bold text-dark">${Utils.formatTime(flight.arrivalTime)}</div>
                   <div class="fw-bold text-secondary small">${flight.to}</div>
-                  <div class="text-muted small">${toCity}</div>
+                  <div class="text-muted small">${Utils.escapeHtml(toCity)}</div>
                 </div>
               </div>
             </div>
@@ -383,13 +383,13 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     if (selectedOutbound) {
       totalPerPerson += selectedOutbound.fare;
-      summaryParts.push(`Outbound: <strong>${Utils.formatFlightNo(selectedOutbound.flight.flightNo)}</strong> (${selectedOutbound.cabinName} - ${Utils.formatCurrency(selectedOutbound.fare)})`);
+      summaryParts.push(`Outbound: <strong>${Utils.formatFlightNo(selectedOutbound.flight.flightNo)}</strong> (${Utils.escapeHtml(selectedOutbound.cabinName)} - ${Utils.formatCurrency(selectedOutbound.fare)})`);
     }
 
     if (tripType === "ROUND_TRIP") {
       if (selectedReturn) {
         totalPerPerson += selectedReturn.fare;
-        summaryParts.push(`Return: <strong>${Utils.formatFlightNo(selectedReturn.flight.flightNo)}</strong> (${selectedReturn.cabinName} - ${Utils.formatCurrency(selectedReturn.fare)})`);
+        summaryParts.push(`Return: <strong>${Utils.formatFlightNo(selectedReturn.flight.flightNo)}</strong> (${Utils.escapeHtml(selectedReturn.cabinName)} - ${Utils.formatCurrency(selectedReturn.fare)})`);
       } else {
         summaryParts.push(`<span class="text-warning">Please select a return flight</span>`);
       }

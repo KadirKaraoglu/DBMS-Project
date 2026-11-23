@@ -60,8 +60,8 @@
 
         <!-- User Info & Exit -->
         <div class="p-3 border-top border-secondary">
-          <div class="small text-light opacity-75 mb-1 text-truncate" title="${user.email || 'Admin'}">
-            <i class="bi bi-person-circle me-1"></i>${user.email || 'admin@example.com'}
+          <div class="small text-light opacity-75 mb-1 text-truncate" title="${Utils.escapeHtml(user.email || 'Admin')}">
+            <i class="bi bi-person-circle me-1"></i>${Utils.escapeHtml(user.email || 'admin@example.com')}
           </div>
           <div class="d-flex gap-2 mt-2">
             <a href="../index.html" class="btn btn-outline-light btn-sm w-50">

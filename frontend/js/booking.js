@@ -154,7 +154,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     box.classList.remove("d-none");
     chipsContainer.innerHTML = savedPassengersList.map((p, idx) => `
       <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill" onclick="autofillSavedPassenger(${idx})">
-        <i class="bi bi-person-plus me-1"></i>${p.firstName} ${p.lastName} ${p.isAccountHolder ? '(You)' : ''}
+        <i class="bi bi-person-plus me-1"></i>${Utils.escapeHtml(p.firstName)} ${Utils.escapeHtml(p.lastName)} ${p.isAccountHolder ? '(You)' : ''}
       </button>
     `).join("");
   }
@@ -441,7 +441,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       const outSeatStr = assignedOut ? `${assignedOut.row}${assignedOut.letter}` : "No seat";
       const retSeatStr = assignedRet ? `${assignedRet.row}${assignedRet.letter}` : "No seat";
 
-      let label = `${p.firstName} (Out: ${outSeatStr}`;
+      let label = `${Utils.escapeHtml(p.firstName)} (Out: ${outSeatStr}`;
       if (bookingData.returnFlight) {
         label += ` / Ret: ${retSeatStr}`;
       }
@@ -508,7 +508,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       // Divider when cabin changes
       if (r.cabinCode !== lastCabin) {
         const cabinName = r.cabinCode === "BUS" ? "Business Class" : "Economy Class";
-        mapContainer.innerHTML += `<div class="cabin-divider my-2 text-center text-secondary fw-bold small border-bottom pb-1"><span>${cabinName}</span></div>`;
+        mapContainer.innerHTML += `<div class="cabin-divider my-2 text-center text-secondary fw-bold small border-bottom pb-1"><span>${Utils.escapeHtml(cabinName)}</span></div>`;
         lastCabin = r.cabinCode;
       }
 
@@ -659,7 +659,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                        ${isChecked ? 'checked' : ''}
                        onchange="toggleExtra(${pidx}, '${fl.flightNo}', '${fl.depDate}', '${srv.code}', ${discountedPrice}, '${srv.name}')">
                 <label class="form-check-label small" for="extra_${srv.code}_${fl.flightNo}_${pidx}">
-                  ${p.firstName} ${p.lastName} <small class="text-muted">(${fl.label})</small>
+                  ${Utils.escapeHtml(p.firstName)} ${Utils.escapeHtml(p.lastName)} <small class="text-muted">(${fl.label})</small>
                 </label>
               </div>
             </div>
@@ -678,7 +678,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         <div class="card p-3 mb-3 border shadow-sm bg-white">
           <div class="d-flex justify-content-between align-items-center">
             <div>
-              <h5 class="fw-bold mb-1">${srv.name}</h5>
+              <h5 class="fw-bold mb-1">${Utils.escapeHtml(srv.name)}</h5>
               <span class="text-muted small">Available per passenger per flight</span>
             </div>
             <div class="text-end">
@@ -755,7 +755,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
       return `
         <tr>
-          <td><strong>${p.firstName} ${p.lastName}</strong><br><small class="text-muted">${p.email || 'No email'}</small></td>
+          <td><strong>${Utils.escapeHtml(p.firstName)} ${Utils.escapeHtml(p.lastName)}</strong><br><small class="text-muted">${Utils.escapeHtml(p.email || 'No email')}</small></td>
           <td>${p.dateOfBirth}</td>
           <td>${seatsStr}</td>
           <td><small class="text-secondary">${paxExtras}</small></td>

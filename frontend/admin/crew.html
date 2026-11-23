@@ -203,13 +203,13 @@
         const roleStr = isPilot ? (c.rank === 'CAPTAIN' ? 'Captain' : 'First Officer') : (c.position === 'PURSER' ? 'Purser' : 'Flight Attendant');
         const badgeKind = isPilot ? 'bg-dark' : 'bg-secondary';
         const ratingStr = isPilot
-          ? `<span class="font-monospace small">${c.licenseNo || ''}</span> • Types: ${(c.qualifiedTypes || []).join(", ")}`
+          ? `<span class="font-monospace small">${Utils.escapeHtml(c.licenseNo || '')}</span> • Types: ${(c.qualifiedTypes || []).join(", ")}`
           : `<span class="text-muted small">Standard cabin qualified</span>`;
 
         return `
           <tr>
             <td class="font-monospace small text-muted">#${c.employeeId}</td>
-            <td><strong>${c.firstName} ${c.lastName}</strong></td>
+            <td><strong>${Utils.escapeHtml(c.firstName)} ${Utils.escapeHtml(c.lastName)}</strong></td>
             <td><span class="badge ${badgeKind}">${isPilot ? 'Pilot' : 'Cabin Crew'}</span></td>
             <td><strong>${roleStr}</strong></td>
             <td>${ratingStr}</td>

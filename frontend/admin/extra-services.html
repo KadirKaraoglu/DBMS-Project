@@ -125,7 +125,7 @@
       tbody.innerHTML = servicesList.map(s => `
         <tr>
           <td><strong class="font-monospace text-shsu fs-5">${s.code}</strong></td>
-          <td><strong>${s.name}</strong></td>
+          <td><strong>${Utils.escapeHtml(s.name)}</strong></td>
           <td><span class="fw-bold text-success fs-6">${Utils.formatCurrency(s.unitPrice)}</span></td>
           <td>
             <button class="btn btn-outline-secondary btn-sm py-0 px-2 me-1" onclick="editService('${s.code}')">

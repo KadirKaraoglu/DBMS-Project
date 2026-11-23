@@ -299,7 +299,7 @@
       if (f.cabins && f.cabins.length > 0) {
         cabinsDiv.innerHTML = f.cabins.map(c => `
           <div>
-            <strong>${c.cabinName || c.cabinCode}:</strong>
+            <strong>${Utils.escapeHtml(c.cabinName || c.cabinCode)}:</strong>
             ${c.fare != null ? Utils.formatCurrency(c.fare) : 'Not Sold'}
             <span class="text-muted">(${c.seatsSold || 0}/${c.seatsTotal || 0} sold)</span>
           </div>
@@ -326,7 +326,7 @@
         <div class="d-flex justify-content-between align-items-center p-2 mb-2 bg-light rounded border">
           <div>
             <span class="badge bg-secondary me-2">${c.dutyRole}</span>
-            <strong>${c.firstName} ${c.lastName}</strong>
+            <strong>${Utils.escapeHtml(c.firstName)} ${Utils.escapeHtml(c.lastName)}</strong>
           </div>
           <button type="button" class="btn btn-sm text-danger p-0" onclick="removeCrew(${c.employeeId})" title="Remove crew assignment">
             <i class="bi bi-trash"></i>
@@ -351,7 +351,7 @@
         return `
           <tr>
             <td><strong class="font-monospace text-shsu">${m.seat || '--'}</strong></td>
-            <td><strong>${m.firstName} ${m.lastName}</strong></td>
+            <td><strong>${Utils.escapeHtml(m.firstName)} ${Utils.escapeHtml(m.lastName)}</strong></td>
             <td>${m.cabinCode}</td>
             <td><span class="font-monospace small">${m.pnr}</span></td>
             <td><span class="badge ${statusBadge}">${m.status}</span></td>
@@ -435,7 +435,7 @@
         select.innerHTML = `<option value="">Select Employee...</option>` +
           available.map(c => `
             <option value="${c.employeeId}">
-              ${c.firstName} ${c.lastName} (${c.rank || c.position || c.kind})
+              ${Utils.escapeHtml(c.firstName)} ${Utils.escapeHtml(c.lastName)} (${c.rank || c.position || c.kind})
             </option>
           `).join("");
         help.textContent = `${available.length} crew member(s) available for assignment.`;

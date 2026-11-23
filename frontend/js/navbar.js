@@ -34,11 +34,11 @@ function renderNavbar() {
       <div class="dropdown">
         <button class="btn btn-outline-secondary dropdown-toggle d-flex align-items-center gap-2 py-1 px-3" type="button" data-bs-toggle="dropdown" aria-expanded="false">
           <i class="bi bi-person-circle fs-5 text-secondary"></i>
-          <span class="fw-semibold" id="navbar-user-name">${displayName}</span>
+          <span class="fw-semibold" id="navbar-user-name">${Utils.escapeHtml(displayName)}</span>
           <span id="navbar-user-badge">${loyaltyBadge}</span>
         </button>
         <ul class="dropdown-menu dropdown-menu-end shadow-sm">
-          <li class="dropdown-header text-muted small">${currentUser.email}</li>
+          <li class="dropdown-header text-muted small">${Utils.escapeHtml(currentUser.email)}</li>
           <li><a class="dropdown-item" href="${assetPrefix}profile.html"><i class="bi bi-person me-2"></i>My Profile</a></li>
           <li><a class="dropdown-item" href="${assetPrefix}my-trips.html"><i class="bi bi-ticket-perforated me-2"></i>My Trips</a></li>
           ${isAdmin ? `<li><hr class="dropdown-divider"></li><li><a class="dropdown-item text-shsu" href="${assetPrefix}admin/dashboard.html"><i class="bi bi-speedometer2 me-2"></i>Admin Dashboard</a></li>` : ""}

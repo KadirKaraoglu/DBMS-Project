@@ -70,6 +70,7 @@ Endpoints are built in this order. The table tells you which pages can be connec
 - `401 UNAUTHORIZED`: clear the token and go to the login page (remember the page the user was on). A wrong current password on the password form is not a 401: it comes as `400 VALIDATION_FAILED` with a field error under `currentPassword`. `403 FORBIDDEN`: a customer reached an admin page; send them home. `423 ACCOUNT_LOCKED`: show `message`, it says when to try again. `409`: a business rule (for example `SEAT_TAKEN`); show `message` and let the user fix their choice.
 - Date-times arrive as `"2026-11-20T06:15:00"` with no time zone. They are already Central Time: parse the parts yourself and format them as `Mon, Nov 20, 2026` and `6:15 AM CT`. Do not pass them through `new Date()` with a time zone conversion.
 - Money arrives as a number (`119.00`); show it as `$119.00`, with thousands separators (`$1,234.00`).
+- **Escape every API value that goes into HTML** (`innerHTML`, template strings) with `Utils.escapeHtml(value)`: names, emails, cities, messages. Use `textContent` where no HTML is needed. `Utils.showAlert` already escapes its message. Without this, a name like `<img src=x onerror=...>` runs as code in the admin's browser.
 - A flight is identified by flight number and date in URLs: `/flights/SH101/2026-11-20`.
 - The 15-minute hold: the booking response has `holdExpiresAt`; count down to it. When it reaches zero, reload the booking; the API will show it as cancelled.
 

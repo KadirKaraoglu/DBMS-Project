@@ -151,11 +151,11 @@ document.addEventListener("DOMContentLoaded", async () => {
       }
 
       suggestionBox.innerHTML = filtered.map((a, idx) => `
-        <button type="button" class="list-group-item list-group-item-action py-2 suggestion-item" data-code="${a.code}" data-display="${a.city} - ${a.code}">
+        <button type="button" class="list-group-item list-group-item-action py-2 suggestion-item" data-code="${a.code}" data-display="${Utils.escapeHtml(a.city)} - ${a.code}">
           <div class="d-flex justify-content-between align-items-center">
             <div>
-              <span class="fw-semibold text-dark">${a.city}</span>
-              <small class="text-muted d-block" style="font-size: 0.75rem;">${a.name}</small>
+              <span class="fw-semibold text-dark">${Utils.escapeHtml(a.city)}</span>
+              <small class="text-muted d-block" style="font-size: 0.75rem;">${Utils.escapeHtml(a.name)}</small>
             </div>
             <span class="badge bg-light text-secondary border font-monospace">${a.code}</span>
           </div>
@@ -197,7 +197,7 @@ document.addEventListener("DOMContentLoaded", async () => {
               <span class="badge bg-light text-dark border"><i class="bi bi-fire text-warning me-1"></i>${r.ticketsSold} sold</span>
               <span class="text-muted small">Route</span>
             </div>
-            <h5 class="fw-bold mb-1">${r.fromCity} to ${r.toCity}</h5>
+            <h5 class="fw-bold mb-1">${Utils.escapeHtml(r.fromCity)} to ${Utils.escapeHtml(r.toCity)}</h5>
             <div class="d-flex align-items-center justify-content-between mt-3 pt-2 border-top">
               <span class="fw-bold text-secondary small">${r.from} → ${r.to}</span>
               <span class="text-shsu small fw-semibold">Select <i class="bi bi-arrow-right"></i></span>

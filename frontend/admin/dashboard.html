@@ -284,7 +284,7 @@
                 ${b.pnr}
               </a>
             </td>
-            <td><span class="small text-truncate d-inline-block" style="max-width: 140px;" title="${b.email}">${b.email}</span></td>
+            <td><span class="small text-truncate d-inline-block" style="max-width: 140px;" title="${Utils.escapeHtml(b.email)}">${Utils.escapeHtml(b.email)}</span></td>
             <td>${b.from} → ${b.to}</td>
             <td><span class="badge-pill-custom ${badgeClass}">${b.status}</span></td>
             <td class="small text-muted">${Utils.formatDateTime(b.createdAt)}</td>

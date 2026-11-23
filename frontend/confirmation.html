@@ -126,9 +126,9 @@
                 paxHtml += `
                   <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
                     <div>
-                      <strong>${p.firstName} ${p.lastName}</strong>
+                      <strong>${Utils.escapeHtml(p.firstName)} ${Utils.escapeHtml(p.lastName)}</strong>
                       <span class="text-muted small ms-2">• Flight: <strong>${Utils.formatFlightNo(t.flightNo)}</strong></span>
-                      <span class="text-muted small ms-2">• Seat: <strong>${seatStr}</strong> (${t.cabinName})</span>
+                      <span class="text-muted small ms-2">• Seat: <strong>${seatStr}</strong> (${Utils.escapeHtml(t.cabinName)})</span>
                     </div>
                     <span class="font-monospace small text-muted">Ticket #${t.ticketNo}</span>
                   </div>
@@ -137,7 +137,7 @@
             } else {
               paxHtml += `
                 <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
-                  <div><strong>${p.firstName} ${p.lastName}</strong></div>
+                  <div><strong>${Utils.escapeHtml(p.firstName)} ${Utils.escapeHtml(p.lastName)}</strong></div>
                   <span class="text-muted small">No tickets</span>
                 </div>
               `;

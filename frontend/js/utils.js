@@ -9,6 +9,21 @@
 
 const Utils = {
   /**
+   * Escapes a value before it goes into HTML (innerHTML, template strings).
+   * Names, emails and messages come from users; without this, a name like
+   * <img src=x onerror=...> would run as code on every page that shows it.
+   */
+  escapeHtml(value) {
+    if (value === null || value === undefined) return "";
+    return String(value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  },
+
+  /**
    * Calculates Texas Central Time today date string (YYYY-MM-DD).
    * Does NOT use UTC toISOString to prevent date shift after 6 PM CT.
    */
@@ -178,12 +193,12 @@ const Utils = {
     alertDiv.role = "alert";
 
     const iconClass = type === "success" ? "bi-check-circle-fill" : "bi-exclamation-triangle-fill";
-    let content = `<div><i class="bi ${iconClass} me-2"></i><strong>${messageText}</strong></div>`;
+    let content = `<div><i class="bi ${iconClass} me-2"></i><strong>${this.escapeHtml(messageText)}</strong></div>`;
 
     if (fieldErrors.length > 0) {
       content += `<ul class="mb-0 mt-2 ps-3 small">`;
       fieldErrors.forEach(err => {
-        content += `<li>${err.message || err.field || err}</li>`;
+        content += `<li>${this.escapeHtml(err.message || err.field || err)}</li>`;
       });
       content += `</ul>`;
     }
