@@ -66,6 +66,7 @@ Red lines: card numbers never reach the server, test data contains no real peopl
 - A customer cannot delete their account or change their email; they can change their passenger details and password.
 - Admin manages airports, routes, aircraft, flights with fares, crew and assignments, extra services; sees, searches and cancels (with refund) every booking. Aircraft types and seat maps come from the test data only.
 - Every query is parameterised. CORS allows only `http://localhost:5500`.
+- Names (passenger, crew) accept only letters, spaces, periods, hyphens and apostrophes; phone only digits, spaces and `+ ( ) - .` (`dto/InputPatterns`). This keeps HTML out of values the admin sees (stored XSS, report Section 9.6).
 
 ### Extras, baggage, loyalty, crew
 

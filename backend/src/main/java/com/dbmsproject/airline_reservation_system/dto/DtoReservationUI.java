@@ -13,6 +13,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Past;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 // POST /reservations, sent at the Review step. Prices are never sent: the server calculates them.
@@ -29,11 +30,11 @@ public record DtoReservationUI(
 	// Either passengerId (someone from GET /me/passengers) or the details of a new passenger
 	public record PassengerUI(
 			Long passengerId,
-			@Size(max = 50, message = "Use at most 50 characters.") String firstName,
-			@Size(max = 50, message = "Use at most 50 characters.") String lastName,
+			@Size(max = 50, message = "Use at most 50 characters.") @Pattern(regexp = InputPatterns.NAME, message = InputPatterns.NAME_MESSAGE) String firstName,
+			@Size(max = 50, message = "Use at most 50 characters.") @Pattern(regexp = InputPatterns.NAME, message = InputPatterns.NAME_MESSAGE) String lastName,
 			@Past(message = "The date of birth must be in the past.") LocalDate dateOfBirth,
 			@Email(message = "Enter a valid email.") @Size(max = 255, message = "Email is too long.") String email,
-			@Size(max = 20, message = "Use at most 20 characters.") String phone,
+			@Size(max = 20, message = "Use at most 20 characters.") @Pattern(regexp = InputPatterns.PHONE, message = InputPatterns.PHONE_MESSAGE) String phone,
 			@NotEmpty(message = "Pick a seat for every passenger.") @Valid List<SeatUI> seats,
 			@Valid List<ExtraUI> extras) {
 	}

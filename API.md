@@ -13,6 +13,7 @@ The contract between the frontend and the backend. The backend implements exactl
 - **Enums** are upper-case strings: `"CONFIRMED"`, `"ECO"`.
 - **Flights** are identified by flight number and departure date: `/flights/SH101/2026-11-20`. `flightNo` is stored as `SH101`; show it as `SH 101`.
 - Lists are plain arrays, never paged.
+- **Names** (passenger and crew `firstName`, `lastName`) accept letters, spaces, periods, hyphens and apostrophes only; **phone** accepts digits, spaces and `+ ( ) - .`. Anything else answers `400 VALIDATION_FAILED` on that field. The frontend still escapes every API value before inserting it as HTML.
 
 ## Errors
 
