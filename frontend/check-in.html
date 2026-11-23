@@ -144,12 +144,6 @@
       let activeFlight = null;
       let pickedSeatObj = null;
 
-      try {
-        await loadReservation();
-      } catch (err) {
-        Utils.showAlert("#checkin-alert-box", err.message || "Failed to load booking.");
-      }
-
       async function loadReservation() {
         reservation = await Api.request(`/reservations/${pnr}`);
         flatTickets = [];
@@ -522,6 +516,13 @@
           Utils.showAlert("#checkin-alert-box", err.message || "Check-in failed. Please try again.", "danger");
         }
       });
+
+      // First load runs last: loadReservation() calls window.selectTicket, which is defined above
+      try {
+        await loadReservation();
+      } catch (err) {
+        Utils.showAlert("#checkin-alert-box", err.message || "Failed to load booking.");
+      }
     });
   </script>
 </body>

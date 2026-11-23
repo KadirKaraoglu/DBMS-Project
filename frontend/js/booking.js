@@ -900,8 +900,9 @@ document.addEventListener("DOMContentLoaded", async () => {
       confirmBtn.innerHTML = `<i class="bi bi-lock-fill me-1"></i>Hold Seats & Proceed to Payment`;
 
       if (err.code === "SEAT_TAKEN") {
-        Utils.showAlert(alertBox, err.message || "A selected seat was just taken. Please pick another seat.");
+        // goToStep clears the alert box, so switch steps first and show the message after
         goToStep(4);
+        Utils.showAlert(alertBox, err.message || "A selected seat was just taken. Please pick another seat.");
       } else {
         Utils.showAlert(alertBox, err);
       }
