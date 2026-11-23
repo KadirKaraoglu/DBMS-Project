@@ -16,30 +16,35 @@
 
   <main class="py-5">
     <div class="container" style="max-width: 760px;">
-      <!-- Success Banner Card -->
-      <div class="card card-custom p-4 p-md-5 text-center shadow mb-4">
-        <div class="mb-3">
-          <div class="d-inline-flex p-3 rounded-circle bg-success text-white fs-1 shadow-sm">
-            <i class="bi bi-check-lg"></i>
+      <!-- Success: check mark, takeoff and the PNR on a departure board -->
+      <section class="confirm-hero mb-4" aria-labelledby="conf-title">
+        <div class="takeoff" aria-hidden="true">
+          <svg viewBox="0 0 740 96" width="740" height="96">
+            <path class="takeoff-trail" d="M10 78 L300 78 C430 78 560 68 712 16" pathLength="1"></path>
+          </svg>
+          <div class="takeoff-jet" id="conf-jet"></div>
+        </div>
+        <div class="position-relative px-4 px-md-5 pb-4 pb-md-5 pt-2">
+          <div class="d-flex align-items-center gap-3 mb-4">
+            <svg viewBox="0 0 52 52" width="52" height="52" aria-hidden="true" class="flex-shrink-0">
+              <circle class="check-ring" cx="26" cy="26" r="23" pathLength="1" fill="none" stroke="#5BC08A" stroke-width="3"></circle>
+              <path class="check-tick" d="M15 27l7 7 15-16" pathLength="1" fill="none" stroke="#5BC08A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+            <div class="anim-rise" style="--d: .5s;">
+              <h1 class="h2 fw-bold mb-1" id="conf-title">Your trip is confirmed</h1>
+              <p class="muted mb-0" id="conf-email-note">Your booking is paid and your seats are yours.</p>
+            </div>
+          </div>
+          <div class="anim-rise" style="--d: .7s;">
+            <span class="small fw-semibold muted text-uppercase d-block mb-2" style="letter-spacing: .12em;">Booking reference</span>
+            <div class="flap-board" id="conf-pnr"></div>
           </div>
         </div>
+      </section>
 
-        <h2 class="fw-bold text-success mb-2">Booking Confirmed!</h2>
-        <p class="text-muted mb-4">
-          Thank you for flying with SHSU Airlines. Your reservation has been confirmed and paid.
-        </p>
-
-        <!-- Big PNR Box -->
-        <div class="bg-light p-4 rounded-3 border d-inline-block mx-auto mb-4" style="min-width: 280px;">
-          <span class="text-muted small text-uppercase fw-bold letter-spacing-1 d-block mb-1">Booking Reference (PNR)</span>
-          <span class="display-5 fw-bold text-dark font-monospace" id="conf-pnr">------</span>
-          <div class="mt-2">
-            <span class="badge bg-success"><i class="bi bi-check-circle-fill me-1"></i>Confirmed</span>
-          </div>
-        </div>
-
+      <div class="card card-custom p-4 p-md-5 mb-4 anim-rise" style="--d: .9s;">
         <!-- Flight & Passenger Summary -->
-        <div class="text-start mt-3">
+        <div class="text-start">
           <h5 class="fw-bold mb-3 border-bottom pb-2">Flight Itinerary</h5>
           <div id="conf-flights-list" class="mb-4">
             <div class="text-center py-2 text-muted">Loading itinerary...</div>
@@ -79,6 +84,7 @@
   <script src="js/utils.js"></script>
   <script src="js/api.js"></script>
   <script src="js/navbar.js"></script>
+  <script src="js/motion.js?v=1"></script>
   <script>
     document.addEventListener("DOMContentLoaded", async () => {
       const urlParams = new URLSearchParams(window.location.search);
@@ -88,7 +94,12 @@
         return;
       }
 
-      document.getElementById("conf-pnr").textContent = pnr;
+      document.getElementById("conf-jet").innerHTML = Motion.planeSvg(44, "#FFFFFF", "#1C1B19");
+      Motion.flapBoard(document.getElementById("conf-pnr"), pnr);
+      const user = Api.getCurrentUser();
+      if (user && user.email) {
+        document.getElementById("conf-email-note").textContent = `A confirmation email is on its way to ${user.email}.`;
+      }
 
       try {
         const res = await Api.request(`/reservations/${pnr}`);

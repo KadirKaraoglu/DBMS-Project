@@ -20,160 +20,146 @@
   <div id="navbar-mount"></div>
 
   <main>
-    <!-- Hero Section -->
-    <section class="hero-section text-center text-md-start">
-      <div class="container position-relative" style="z-index: 2;">
-        <div class="row align-items-center">
-          <div class="col-lg-8">
-            <span class="badge bg-warning text-dark px-3 py-2 mb-3 fw-semibold">
-              <i class="bi bi-airplane-fill me-1"></i> Texas Hubs • US Domestic Flights
+    <!-- Hero: headline and the animated route network -->
+    <section class="hero-v2" aria-label="Welcome">
+      <div class="container">
+        <div class="row align-items-center g-4">
+          <div class="col-lg-5">
+            <span class="hero-chip anim-rise" style="--d: .05s;">
+              <i class="bi bi-geo-alt"></i><span id="hero-chip-text">Houston and Dallas hubs</span>
             </span>
-            <h1 class="display-4 fw-bold mb-3">Fly Confidently with SHSU Airlines</h1>
-            <p class="lead text-light mb-0 opacity-75">
-              Direct routes across major US cities connecting through Houston (IAH) and Dallas (DFW).
-            </p>
+            <h1 class="anim-rise" style="--d: .15s;">Texas to<br>coast to coast.</h1>
+            <p class="hero-fare anim-rise d-none" id="hero-fare" style="--d: .3s;">Fares from <strong id="hero-fare-amount">$0</strong> one way</p>
+            <p class="hero-sub anim-rise" style="--d: .45s;">Nonstop flights from Houston and Dallas across the United States. Every time on this site is Central Time (CT).</p>
+          </div>
+          <div class="col-lg-7 d-none d-md-block">
+            <div class="route-map" id="route-map"></div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Search Card Container -->
     <div class="container">
-      <div class="search-card">
-        <div id="search-alert-box"></div>
+      <!-- Search panel: Book a flight / Check in / My trips -->
+      <section class="search-panel anim-rise" style="--d: .55s;" aria-label="Book, check in or manage">
+        <div class="search-tabs" role="tablist" aria-label="What do you want to do">
+          <button type="button" class="search-tab active" role="tab" id="tab-book" aria-selected="true" aria-controls="pane-book">
+            <i class="bi bi-airplane"></i>Book a flight
+          </button>
+          <button type="button" class="search-tab" role="tab" id="tab-checkin" aria-selected="false" aria-controls="pane-checkin" tabindex="-1">
+            <i class="bi bi-check2-square"></i>Check in
+          </button>
+          <button type="button" class="search-tab" role="tab" id="tab-trips" aria-selected="false" aria-controls="pane-trips" tabindex="-1">
+            <i class="bi bi-suitcase2"></i>My trips
+          </button>
+          <span class="tab-indicator" id="tab-indicator" aria-hidden="true"></span>
+        </div>
 
-        <form id="flight-search-form">
-          <!-- Trip Type & Passenger Row -->
-          <div class="row align-items-center g-3 mb-3">
-            <div class="col-auto">
-              <div class="btn-group" role="group" aria-label="Trip type">
+        <div class="search-pane" id="pane-book" role="tabpanel" aria-labelledby="tab-book">
+          <div id="search-alert-box"></div>
+          <form id="flight-search-form">
+            <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+              <div class="trip-toggle" id="trip-toggle" role="group" aria-label="Trip type">
+                <span class="trip-thumb" aria-hidden="true"></span>
                 <input type="radio" class="btn-check" name="tripType" id="trip-round" value="ROUND_TRIP" checked>
-                <label class="btn btn-outline-secondary btn-sm px-3" for="trip-round">Round Trip</label>
-
+                <label for="trip-round">Round trip</label>
                 <input type="radio" class="btn-check" name="tripType" id="trip-oneway" value="ONE_WAY">
-                <label class="btn btn-outline-secondary btn-sm px-3" for="trip-oneway">One Way</label>
+                <label for="trip-oneway">One way</label>
               </div>
             </div>
 
-            <div class="col-auto ms-auto d-flex align-items-center gap-2">
-              <label for="passengers-count" class="form-label mb-0 small fw-semibold text-muted">
-                <i class="bi bi-people-fill me-1"></i>Passengers:
-              </label>
-              <select class="form-select form-select-sm w-auto" id="passengers-count" name="passengers">
-                <option value="1" selected>1 Passenger</option>
-                <option value="2">2 Passengers</option>
-                <option value="3">3 Passengers</option>
-                <option value="4">4 Passengers</option>
-                <option value="5">5 Passengers</option>
-                <option value="6">6 Passengers</option>
-                <option value="7">7 Passengers</option>
-                <option value="8">8 Passengers</option>
-                <option value="9">9 Passengers (Max)</option>
-              </select>
-            </div>
-          </div>
+            <div class="row g-3 align-items-end">
+              <div class="col-md">
+                <label for="origin-input" class="form-label small fw-semibold text-secondary">From</label>
+                <div class="position-relative">
+                  <input type="text" class="form-control" id="origin-input" placeholder="City or airport" autocomplete="off" required>
+                  <input type="hidden" id="origin-code" name="origin">
+                  <div id="origin-suggestions" class="list-group position-absolute w-100 shadow-lg mt-1 d-none" style="z-index: 1050; max-height: 250px; overflow-y: auto;"></div>
+                </div>
+              </div>
 
-          <!-- Origins, Destinations, Dates Row -->
-          <div class="row g-3">
-            <!-- Origin Airport -->
-            <div class="col-md-3">
-              <label for="origin-input" class="form-label small fw-bold text-secondary">
-                <i class="bi bi-geo-alt-fill text-danger me-1"></i>From (Origin)
-              </label>
-              <div class="position-relative">
-                <input type="text" class="form-control form-control-lg fs-6" id="origin-input" placeholder="City or Code (e.g. IAH)" autocomplete="off" required>
-                <input type="hidden" id="origin-code" name="origin">
-                <div id="origin-suggestions" class="list-group position-absolute w-100 shadow-lg mt-1 d-none" style="z-index: 1050; max-height: 250px; overflow-y: auto;"></div>
+              <div class="col-md-auto d-none d-md-flex pb-1">
+                <button type="button" class="swap-btn" id="swap-airports-btn" aria-label="Swap origin and destination">
+                  <i class="bi bi-arrow-left-right"></i>
+                </button>
+              </div>
+
+              <div class="col-md">
+                <label for="destination-input" class="form-label small fw-semibold text-secondary">To</label>
+                <div class="position-relative">
+                  <input type="text" class="form-control" id="destination-input" placeholder="City or airport" autocomplete="off" required>
+                  <input type="hidden" id="destination-code" name="destination">
+                  <div id="destination-suggestions" class="list-group position-absolute w-100 shadow-lg mt-1 d-none" style="z-index: 1050; max-height: 250px; overflow-y: auto;"></div>
+                </div>
+              </div>
+
+              <div class="col-md-2">
+                <label for="departure-date" class="form-label small fw-semibold text-secondary">Depart</label>
+                <input type="date" class="form-control" id="departure-date" name="departureDate" required>
+              </div>
+
+              <div class="col-md-2" id="return-date-container">
+                <label for="return-date" class="form-label small fw-semibold text-secondary">Return</label>
+                <input type="date" class="form-control" id="return-date" name="returnDate">
+              </div>
+
+              <div class="col-md-auto">
+                <label for="passengers-count" class="form-label small fw-semibold text-secondary">Passengers</label>
+                <select class="form-select" id="passengers-count" name="passengers">
+                  <option value="1" selected>1</option>
+                  <option value="2">2</option>
+                  <option value="3">3</option>
+                  <option value="4">4</option>
+                  <option value="5">5</option>
+                  <option value="6">6</option>
+                  <option value="7">7</option>
+                  <option value="8">8</option>
+                  <option value="9">9</option>
+                </select>
+              </div>
+
+              <div class="col-md-auto">
+                <button type="submit" class="btn btn-shsu btn-go w-100 px-4" id="search-flights-btn">
+                  <span>Search flights</span>
+                  <span id="search-btn-plane"></span>
+                </button>
               </div>
             </div>
+          </form>
+        </div>
 
-            <!-- Swap Button -->
-            <div class="col-md-auto d-none d-md-flex align-items-end mb-1">
-              <button type="button" class="btn btn-light border rounded-circle p-2" id="swap-airports-btn" title="Swap airports">
-                <i class="bi bi-arrow-left-right text-secondary"></i>
-              </button>
+        <div class="search-pane d-none" id="pane-checkin" role="tabpanel" aria-labelledby="tab-checkin">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div style="max-width: 640px;">
+              <h2 class="h5 fw-bold mb-1">Online check-in</h2>
+              <p class="mb-0 text-secondary">Check-in opens 24 hours before departure and closes 1 hour before. Pick your trip in My Trips to check in, change your seat and add bags.</p>
             </div>
-
-            <!-- Destination Airport -->
-            <div class="col-md-3">
-              <label for="destination-input" class="form-label small fw-bold text-secondary">
-                <i class="bi bi-geo-fill text-success me-1"></i>To (Destination)
-              </label>
-              <div class="position-relative">
-                <input type="text" class="form-control form-control-lg fs-6" id="destination-input" placeholder="City or Code (e.g. JFK)" autocomplete="off" required>
-                <input type="hidden" id="destination-code" name="destination">
-                <div id="destination-suggestions" class="list-group position-absolute w-100 shadow-lg mt-1 d-none" style="z-index: 1050; max-height: 250px; overflow-y: auto;"></div>
-              </div>
-            </div>
-
-            <!-- Departure Date -->
-            <div class="col-md">
-              <label for="departure-date" class="form-label small fw-bold text-secondary">
-                <i class="bi bi-calendar3 me-1"></i>Departure Date
-              </label>
-              <input type="date" class="form-control form-control-lg fs-6" id="departure-date" name="departureDate" required>
-            </div>
-
-            <!-- Return Date -->
-            <div class="col-md" id="return-date-container">
-              <label for="return-date" class="form-label small fw-bold text-secondary">
-                <i class="bi bi-calendar3-range me-1"></i>Return Date
-              </label>
-              <input type="date" class="form-control form-control-lg fs-6" id="return-date" name="returnDate">
-            </div>
-
-            <!-- Search Action Button -->
-            <div class="col-md-auto d-flex align-items-end">
-              <button type="submit" class="btn btn-shsu btn-lg w-100 px-4 d-flex align-items-center justify-content-center gap-2" id="search-flights-btn">
-                <i class="bi bi-search"></i>
-                <span>Search</span>
-              </button>
-            </div>
-          </div>
-        </form>
-      </div>
-
-      <!-- Popular Routes Section -->
-      <section class="mt-5 pt-3">
-        <div class="d-flex align-items-center justify-content-between mb-4">
-          <div>
-            <h3 class="fw-bold mb-1">Popular Routes</h3>
-            <p class="text-muted small mb-0">Best-selling daily direct connections from our Texas hubs</p>
+            <a href="my-trips.html" class="btn btn-shsu btn-go px-4">Go to My Trips</a>
           </div>
         </div>
 
-        <div class="row g-4" id="popular-routes-container">
-          <!-- Populated dynamically via JS -->
-          <div class="col-12 text-center py-4">
-            <div class="spinner-border text-warning" role="status">
-              <span class="visually-hidden">Loading...</span>
+        <div class="search-pane d-none" id="pane-trips" role="tabpanel" aria-labelledby="tab-trips">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div style="max-width: 640px;">
+              <h2 class="h5 fw-bold mb-1">Your trips</h2>
+              <p class="mb-0 text-secondary">See upcoming, past and cancelled bookings, pay for a held booking, or cancel up to 24 hours before your first flight.</p>
             </div>
+            <a href="my-trips.html" class="btn btn-shsu btn-go px-4">Open My Trips</a>
           </div>
         </div>
       </section>
 
-      <!-- Value Props -->
-      <section class="mt-5 py-4 border-top">
-        <div class="row g-4 text-center">
-          <div class="col-md-4">
-            <div class="p-3">
-              <div class="fs-1 text-warning mb-2"><i class="bi bi-shield-check"></i></div>
-              <h5 class="fw-bold">Guaranteed Inventory</h5>
-              <p class="text-muted small">Real-time seat holds and atomic transactions prevent double booking.</p>
-            </div>
-          </div>
-          <div class="col-md-4">
-            <div class="p-3">
-              <div class="fs-1 text-warning mb-2"><i class="bi bi-award-fill"></i></div>
-              <h5 class="fw-bold">Miles & Smiles Loyalty</h5>
-              <p class="text-muted small">Earn tier miles for every flown route mile with automatic tier upgrades.</p>
-            </div>
-          </div>
-          <div class="col-md-4">
-            <div class="p-3">
-              <div class="fs-1 text-warning mb-2"><i class="bi bi-clock-history"></i></div>
-              <h5 class="fw-bold">Live Flight Updates</h5>
-              <p class="text-muted small">Central Time (CT) schedules, delay tracking, and fast online check-in.</p>
+      <!-- Popular Routes -->
+      <section class="mt-5 pt-3 pb-5" aria-labelledby="popular-title">
+        <div class="mb-4 reveal">
+          <h2 class="h3 fw-bold mb-1" id="popular-title">Popular routes</h2>
+          <p class="text-muted mb-0">Our four best-selling routes. Pick one to fill in the search.</p>
+        </div>
+
+        <div class="row g-4" id="popular-routes-container">
+          <div class="col-12 text-center py-4">
+            <div class="spinner-border text-warning" role="status">
+              <span class="visually-hidden">Loading...</span>
             </div>
           </div>
         </div>
@@ -190,6 +176,7 @@
   <script src="js/utils.js"></script>
   <script src="js/api.js"></script>
   <script src="js/navbar.js"></script>
-  <script src="js/home.js?v=12"></script>
+  <script src="js/motion.js?v=1"></script>
+  <script src="js/home.js?v=13"></script>
 </body>
 </html>

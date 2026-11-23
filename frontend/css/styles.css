@@ -126,36 +126,6 @@ footer {
 /* --------------------------------------------------------------------------
    Hero & Cards
    -------------------------------------------------------------------------- */
-.hero-section {
-  background: linear-gradient(135deg, #1C2430 0%, #2A3649 100%);
-  color: #ffffff;
-  padding: 3.5rem 0 4.5rem;
-  position: relative;
-  overflow: hidden;
-}
-
-.hero-section::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: 50%;
-  background: radial-gradient(circle, rgba(244, 123, 32, 0.15) 0%, rgba(28, 36, 48, 0) 70%);
-  pointer-events: none;
-}
-
-.search-card {
-  background: #ffffff;
-  border-radius: 12px;
-  box-shadow: var(--shsu-card-shadow);
-  border: 1px solid var(--shsu-border-color);
-  padding: 1.75rem;
-  margin-top: -2.5rem;
-  position: relative;
-  z-index: 10;
-}
-
 .card-custom {
   background: #ffffff;
   border-radius: 10px;
@@ -466,5 +436,130 @@ footer {
   bottom: 0;
   z-index: 1030;
   box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08);
+}
+
+/* ==========================================================================
+   Motion (v2 design): keyframes, home hero and route map, search panel,
+   results loading, confirmation. Helpers in js/motion.js.
+   Everything switches off under prefers-reduced-motion (end of section).
+   ========================================================================== */
+@keyframes shsu-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes shsu-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes shsu-fly { 0% { offset-distance: 0%; opacity: 0; } 8% { opacity: 1; } 88% { opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
+@keyframes shsu-ping { 0% { transform: scale(1); opacity: .6; } 100% { transform: scale(3.4); opacity: 0; } }
+@keyframes shsu-pop { 0% { transform: scale(0); } 70% { transform: scale(1.25); } 100% { transform: scale(1); } }
+@keyframes shsu-shimmer { from { background-position: -480px 0; } to { background-position: 480px 0; } }
+@keyframes shsu-dash { to { stroke-dashoffset: -24; } }
+@keyframes shsu-loop { 0% { offset-distance: 0%; opacity: 0; } 10% { opacity: 1; } 85% { opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
+@keyframes shsu-takeoff { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+@keyframes shsu-flap { 0% { transform: rotateX(70deg); } 100% { transform: rotateX(0); } }
+
+/* Entrance: add .anim-rise and set --d for the delay. */
+.anim-rise { animation: shsu-rise .7s cubic-bezier(.2, .7, .2, 1) both; animation-delay: var(--d, 0s); }
+/* Scroll reveal: js/motion.js adds .is-visible when the element enters the view. */
+.reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s cubic-bezier(.2, .7, .2, 1); transition-delay: var(--d, 0s); }
+.reveal.is-visible { opacity: 1; transform: none; }
+
+/* Home hero with the route map */
+.hero-v2 { background: #1C1B19; color: #ffffff; overflow: hidden; padding: 4rem 0 9rem; }
+.hero-v2 .hero-chip { display: inline-flex; align-items: center; gap: .5rem; height: 32px; padding: 0 .9rem; border-radius: 999px; background: #2E2C29; color: #F3E3D6; font-size: .82rem; font-weight: 600; }
+.hero-v2 .hero-chip i { color: var(--shsu-orange); }
+.hero-v2 h1 { font-size: clamp(2.4rem, 5vw, 3.75rem); line-height: 1.02; font-weight: 800; letter-spacing: -.035em; margin: 1.1rem 0; }
+.hero-v2 .hero-fare { display: flex; align-items: baseline; gap: .6rem; color: #E6E6E3; font-size: 1.1rem; margin-bottom: .9rem; }
+.hero-v2 .hero-fare strong { font-size: 2.75rem; font-weight: 800; letter-spacing: -.02em; color: var(--shsu-orange); }
+.hero-v2 .hero-sub { color: #C9C7C2; font-size: 1.05rem; line-height: 1.5; max-width: 440px; margin: 0; }
+.route-map { position: relative; width: 600px; max-width: 100%; height: 320px; overflow: hidden; margin-left: auto; }
+.route-map .map-svg { position: absolute; left: 0; top: 0; overflow: visible; }
+.map-arc { fill: none; stroke: var(--shsu-orange); stroke-width: 1.6; stroke-linecap: round; opacity: .85; stroke-dasharray: 1; stroke-dashoffset: 1; animation: shsu-draw 1.5s cubic-bezier(.5, 0, .2, 1) forwards; }
+.map-ping { fill: var(--shsu-orange); transform-box: fill-box; transform-origin: center; animation: shsu-ping 2.6s ease-out infinite; }
+.map-dot { fill: #ffffff; stroke: #1C1B19; stroke-width: 2; transform-box: fill-box; transform-origin: center; animation: shsu-pop .5s cubic-bezier(.3, 1.6, .5, 1) both; }
+.map-dot.is-hub { fill: var(--shsu-orange); }
+.map-label { fill: #D9D6D0; font-size: 12px; font-weight: 700; letter-spacing: .04em; font-family: 'Inter', sans-serif; }
+.map-label.is-hub { fill: #F7A866; }
+.map-plane { position: absolute; left: 0; top: 0; width: 24px; height: 10px; line-height: 0; offset-rotate: auto; offset-anchor: center; opacity: 0; animation: shsu-fly 8s linear infinite; }
+
+/* Search panel with tabs */
+.search-panel { background: #ffffff; border-radius: 18px; box-shadow: 0 24px 48px rgba(0, 0, 0, .16); margin-top: -6.5rem; position: relative; z-index: 10; }
+.search-tabs { position: relative; display: flex; border-bottom: 1px solid #E3E3E0; padding: 0 .75rem; overflow-x: auto; }
+.search-tab { flex: 0 0 auto; min-width: 150px; height: 60px; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; gap: .5rem; font-weight: 500; color: #5F6368; padding: 0 1rem; }
+.search-tab.active { font-weight: 700; color: #1F1F1F; }
+.search-tab:focus-visible { outline: 2px solid var(--shsu-orange-dark); outline-offset: -4px; border-radius: 8px; }
+.tab-indicator { position: absolute; bottom: -1px; height: 3px; border-radius: 3px; background: var(--shsu-orange); transition: left .4s cubic-bezier(.3, 1.25, .5, 1), width .4s ease; }
+.search-pane { padding: 1.4rem 1.75rem 1.75rem; }
+.trip-toggle { position: relative; display: inline-flex; background: #F0F0ED; border-radius: 10px; padding: 4px; }
+.trip-toggle .btn-check + label { position: relative; z-index: 1; width: 116px; height: 36px; display: flex; align-items: center; justify-content: center; margin: 0; border-radius: 8px; font-size: .88rem; font-weight: 700; color: #3C3C3A; cursor: pointer; }
+.trip-toggle .btn-check:focus-visible + label { outline: 2px solid var(--shsu-orange-dark); }
+.trip-thumb { position: absolute; top: 4px; left: 4px; width: 116px; height: 36px; border-radius: 8px; background: #ffffff; box-shadow: 0 1px 4px rgba(0, 0, 0, .16); transition: transform .4s cubic-bezier(.3, 1.25, .5, 1); }
+.trip-toggle.is-oneway .trip-thumb { transform: translateX(116px); }
+.search-panel .form-control, .search-panel .form-select { height: 54px; border-radius: 12px; border-color: #8F8F8B; font-weight: 600; transition: border-color .2s ease, box-shadow .2s ease; }
+.search-panel .form-control:focus, .search-panel .form-select:focus { border-color: var(--shsu-orange-dark); box-shadow: 0 0 0 4px rgba(244, 123, 32, .2); }
+.swap-btn { width: 44px; height: 44px; border-radius: 999px; border: 1px solid #8F8F8B; background: #ffffff; color: #3C3C3A; display: flex; align-items: center; justify-content: center; transition: transform .5s cubic-bezier(.3, 1.4, .5, 1), border-color .2s ease; }
+.swap-btn:hover { border-color: var(--shsu-orange-dark); color: var(--shsu-orange-dark); }
+.btn-go { height: 54px; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: .6rem; font-size: 1.05rem; }
+.btn-go svg { transition: transform .35s ease; }
+.btn-go:hover svg { transform: translate(6px, -4px) rotate(-14deg); }
+.btn-go:active { transform: scale(.97); }
+
+/* Popular route cards */
+.route-card { display: flex; flex-direction: column; gap: .85rem; width: 100%; height: 100%; padding: 1.35rem; background: #ffffff; border: 1px solid #E3E3E0; border-radius: 16px; text-align: left; transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
+.route-card:hover, .route-card:focus-visible { transform: translateY(-4px); box-shadow: 0 16px 32px rgba(31, 31, 31, .12); border-color: var(--shsu-orange); }
+.route-card .route-codes { display: flex; align-items: center; gap: .6rem; font-size: 1.85rem; font-weight: 800; letter-spacing: -.01em; color: #1F1F1F; }
+.route-card .route-track { position: relative; flex-grow: 1; height: 20px; }
+.route-card .route-track::before { content: ""; position: absolute; left: 0; right: 0; top: 9px; border-top: 2px dashed #D6D3CE; }
+.route-card .mini-plane { position: absolute; left: 0; top: 4px; line-height: 0; transition: left 1s cubic-bezier(.45, 0, .2, 1); }
+.route-card:hover .mini-plane, .route-card:focus-visible .mini-plane { left: calc(100% - 26px); }
+.sold-chip { display: inline-flex; align-items: center; gap: .35rem; height: 26px; padding: 0 .65rem; border-radius: 999px; background: #FDF0E6; color: #9A4409; font-size: .75rem; font-weight: 700; }
+
+/* Search results: loader, skeletons, cards, fare pick */
+.plane-loader { position: relative; width: 260px; height: 64px; margin: 0 auto; }
+.plane-loader svg.track { position: absolute; left: 0; top: 0; }
+.plane-loader .track-line { fill: none; stroke: #F4B07A; stroke-width: 2; stroke-linecap: round; stroke-dasharray: 4 8; animation: shsu-dash 1s linear infinite; }
+.plane-loader .loader-plane { position: absolute; left: 0; top: 0; line-height: 0; offset-path: path('M10 50 Q130 -10 250 50'); offset-rotate: auto; offset-anchor: center; animation: shsu-loop 1.6s cubic-bezier(.45, 0, .55, 1) infinite; }
+.skeleton { background: #ECEBE8 linear-gradient(90deg, #ECEBE8 0, #F7F6F4 120px, #ECEBE8 240px) no-repeat; background-size: 480px 100%; animation: shsu-shimmer 1.3s linear infinite; border-radius: 6px; }
+.flight-result { transition: box-shadow .25s ease, transform .25s ease; }
+.flight-result:hover { box-shadow: 0 14px 30px rgba(31, 31, 31, .10) !important; transform: translateY(-2px); }
+.route-line { position: relative; height: 40px; min-width: 90px; }
+.route-line::before { content: ""; position: absolute; left: 0; right: 0; top: 12px; border-top: 2px dotted #C9C6C0; }
+.route-line .end { position: absolute; top: 8px; width: 10px; height: 10px; border-radius: 999px; }
+.route-line .end.from { left: 0; background: #1F1F1F; }
+.route-line .end.to { right: 0; background: var(--shsu-orange); }
+.route-line .route-plane { position: absolute; left: 14px; top: 7px; line-height: 0; transition: left 1.1s cubic-bezier(.45, 0, .2, 1); }
+.flight-result:hover .route-plane { left: calc(100% - 40px); }
+.route-line .duration { position: absolute; left: 50%; top: 20px; transform: translateX(-50%); white-space: nowrap; }
+.cabin-option-box { position: relative; }
+.cabin-option-box:active:not(.sold-out) { transform: scale(.98); }
+.pick-check { position: absolute; top: -10px; right: -10px; width: 26px; height: 26px; border-radius: 999px; background: var(--shsu-orange-dark); color: #ffffff; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(0, 0, 0, .2); animation: shsu-pop .4s cubic-bezier(.3, 1.6, .5, 1) both; }
+#selection-bar { transition: transform .45s cubic-bezier(.3, 1.2, .5, 1), visibility 0s; }
+#selection-bar.is-empty { transform: translateY(110%); visibility: hidden; transition: transform .45s ease, visibility 0s linear .45s; }
+
+/* Confirmation: takeoff and departure-board PNR */
+.confirm-hero { position: relative; background: #1C1B19; color: #ffffff; border-radius: 20px; overflow: hidden; }
+.confirm-hero .takeoff { position: relative; width: 740px; max-width: 100%; height: 96px; margin-left: auto; overflow: hidden; pointer-events: none; }
+.confirm-hero .takeoff-trail { fill: none; stroke: var(--shsu-orange); stroke-width: 4; stroke-linecap: round; opacity: .9; stroke-dasharray: 1; stroke-dashoffset: 1; animation: shsu-draw 1.6s cubic-bezier(.55, 0, .25, 1) forwards; }
+.confirm-hero .takeoff-jet { position: absolute; left: 0; top: 0; line-height: 0; offset-path: path('M10 78 L300 78 C430 78 560 68 712 16'); offset-rotate: auto; offset-anchor: center; animation: shsu-takeoff 1.6s cubic-bezier(.55, 0, .25, 1) forwards; }
+.confirm-hero .check-ring { stroke-dasharray: 1; stroke-dashoffset: 1; animation: shsu-draw .7s ease-out .2s forwards; }
+.confirm-hero .check-tick { stroke-dasharray: 1; stroke-dashoffset: 1; animation: shsu-draw .4s ease-out .85s forwards; }
+.confirm-hero .muted { color: #D9D6D0; }
+.flap-board { display: flex; flex-wrap: wrap; gap: 8px; perspective: 400px; }
+.flap-tile { position: relative; width: 58px; height: 74px; border-radius: 8px; background: #3A3834; color: #F4B07A; display: flex; align-items: center; justify-content: center; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 2.6rem; font-weight: 700; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .35); }
+.flap-tile::after { content: ""; position: absolute; left: 0; right: 0; top: 36px; height: 2px; background: #1C1B19; }
+.flap-tile.is-set { background: #2E2C29; color: #ffffff; animation: shsu-flap .25s ease-out; }
+
+/* Boarding pass prints in; a chosen seat pops */
+.print-in { animation: shsu-rise .8s cubic-bezier(.2, .7, .2, 1) both; }
+.seat-btn.selected { animation: shsu-pop .35s cubic-bezier(.3, 1.6, .5, 1); }
+
+@media (max-width: 767.98px) {
+  .search-panel { margin-top: -4rem; }
+  .flap-tile { width: 44px; height: 58px; font-size: 2rem; }
+  .flap-tile::after { top: 28px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .reveal { opacity: 1; transform: none; }
+  .map-arc, .takeoff-trail, .check-ring, .check-tick { stroke-dashoffset: 0 !important; }
+  .map-plane, .loader-plane { display: none; }
+  .confirm-hero .takeoff-jet { offset-distance: 100%; }
 }
 

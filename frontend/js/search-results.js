@@ -22,6 +22,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   let returnFlights = [];
   let selectedOutbound = null; // { flight, cabinCode, cabinName, fare }
   let selectedReturn = null;   // { flight, cabinCode, cabinName, fare }
+  let shownTotal = 0;          // total currently shown in the bar, for the count-up
 
   // Elements
   const routeTitle = document.getElementById("route-title");
@@ -79,8 +80,43 @@ document.addEventListener("DOMContentLoaded", async () => {
     timeFilter.value = "ALL";
     cabinFilter.value = "ALL";
     if (priceFilter) priceFilter.value = "ALL";
-    renderAll();
+    renderAll(true);
   });
+
+  // Plane flying over a dashed arc, plus two shimmering placeholder cards
+  function loadingHtml(text) {
+    const skeletonCard = `
+      <div class="card card-custom p-4 mb-3 bg-white" aria-hidden="true">
+        <div class="row g-3 align-items-center">
+          <div class="col-lg-6">
+            <div class="skeleton mb-3" style="width: 90px; height: 22px;"></div>
+            <div class="d-flex align-items-center gap-3">
+              <div class="skeleton" style="width: 110px; height: 30px;"></div>
+              <div class="skeleton flex-grow-1" style="height: 8px;"></div>
+              <div class="skeleton" style="width: 110px; height: 30px;"></div>
+            </div>
+          </div>
+          <div class="col-lg-6 d-flex gap-2">
+            <div class="skeleton flex-fill" style="height: 96px; border-radius: 10px;"></div>
+            <div class="skeleton flex-fill" style="height: 96px; border-radius: 10px;"></div>
+          </div>
+        </div>
+      </div>`;
+    return `
+      <div class="card card-custom p-4 mb-3 bg-white text-center" role="status">
+        <div class="plane-loader" aria-hidden="true">
+          <svg class="track" viewBox="0 0 260 64" width="260" height="64">
+            <path class="track-line" d="M10 50 Q130 -10 250 50"></path>
+            <circle cx="10" cy="50" r="5" fill="#1F1F1F"></circle>
+            <circle cx="250" cy="50" r="5" fill="#F47B20"></circle>
+          </svg>
+          <div class="loader-plane">${Motion.planeSvg(28, "#C2570C", "#FFFFFF")}</div>
+        </div>
+        <p class="fw-bold mt-2 mb-1">${Utils.escapeHtml(text)}</p>
+        <p class="text-muted small mb-0">Checking fares and seats left in every cabin.</p>
+      </div>
+      ${skeletonCard}${skeletonCard}`;
+  }
 
   // Day navigation buttons
   document.getElementById("outbound-prev-day").addEventListener("click", () => shiftDate("outbound", -1));
@@ -106,7 +142,9 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   // Load Outbound Flights
   async function loadOutboundFlights() {
-    outboundList.innerHTML = `<div class="text-center py-5"><div class="spinner-border text-warning" role="status"></div><p class="text-muted mt-2">Searching outbound flights...</p></div>`;
+    const fromCityName = airportsMap[fromAirport] ? airportsMap[fromAirport].city : fromAirport;
+    const toCityName = airportsMap[toAirport] ? airportsMap[toAirport].city : toAirport;
+    outboundList.innerHTML = loadingHtml(`Searching flights from ${fromCityName} to ${toCityName}`);
     document.getElementById("outbound-header").textContent = `Outbound: ${fromAirport} → ${toAirport} (${Utils.formatDate(depDate)})`;
 
     try {
@@ -129,12 +167,14 @@ document.addEventListener("DOMContentLoaded", async () => {
       return;
     }
 
-    renderFlightList("outbound", outboundFlights, outboundList, selectedOutbound);
+    renderFlightList("outbound", outboundFlights, outboundList, selectedOutbound, true);
   }
 
   // Load Return Flights
   async function loadReturnFlights() {
-    returnList.innerHTML = `<div class="text-center py-5"><div class="spinner-border text-warning" role="status"></div><p class="text-muted mt-2">Searching return flights...</p></div>`;
+    const fromCityName = airportsMap[toAirport] ? airportsMap[toAirport].city : toAirport;
+    const toCityName = airportsMap[fromAirport] ? airportsMap[fromAirport].city : fromAirport;
+    returnList.innerHTML = loadingHtml(`Searching return flights from ${fromCityName} to ${toCityName}`);
     document.getElementById("return-header").textContent = `Return: ${toAirport} → ${fromAirport} (${Utils.formatDate(returnDate)})`;
 
     try {
@@ -166,13 +206,15 @@ document.addEventListener("DOMContentLoaded", async () => {
       return;
     }
 
-    renderFlightList("return", returnFlights, returnList, selectedReturn);
+    renderFlightList("return", returnFlights, returnList, selectedReturn, true);
   }
 
-  function renderAll() {
-    renderFlightList("outbound", outboundFlights, outboundList, selectedOutbound);
+  // `animate` replays the card entrance (new results or filters), not after a fare click.
+  function renderAll(animate) {
+    const replay = animate === true || animate instanceof Event;
+    renderFlightList("outbound", outboundFlights, outboundList, selectedOutbound, replay);
     if (tripType === "ROUND_TRIP") {
-      renderFlightList("return", returnFlights, returnList, selectedReturn);
+      renderFlightList("return", returnFlights, returnList, selectedReturn, replay);
     }
   }
 
@@ -229,7 +271,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     return list;
   }
 
-  function renderFlightList(type, rawFlights, container, currentSelected) {
+  function renderFlightList(type, rawFlights, container, currentSelected, animate) {
     const flights = filterAndSort(rawFlights);
 
     if (flights.length === 0) {
@@ -247,7 +289,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       return;
     }
 
-    container.innerHTML = flights.map(flight => {
+    container.innerHTML = flights.map((flight, index) => {
       const isDelayed = flight.status === "DELAYED";
       const statusBadge = isDelayed
         ? `<span class="badge bg-warning text-dark"><i class="bi bi-clock-history me-1"></i>Delayed</span>`
@@ -285,13 +327,14 @@ document.addEventListener("DOMContentLoaded", async () => {
                   ? `<span class="badge bg-success"><i class="bi bi-check-lg me-1"></i>Selected</span>`
                   : !isSoldOut ? `<span class="btn btn-sm btn-outline-secondary py-0 px-2" style="font-size: 0.75rem;">Select</span>` : ""}
               </div>
+              ${isSelected ? `<span class="pick-check" aria-hidden="true"><i class="bi bi-check-lg"></i></span>` : ""}
             </div>
           </div>
         `;
       }).join("");
 
       return `
-        <div class="card card-custom p-3 mb-3 border shadow-sm bg-white">
+        <div class="card card-custom flight-result p-3 mb-3 border shadow-sm bg-white${animate ? " anim-rise" : ""}" style="--d: ${(index * 0.1).toFixed(1)}s;">
           <div class="row align-items-center g-3">
             <!-- Flight Route, Time & Aircraft -->
             <div class="col-lg-6">
@@ -309,8 +352,13 @@ document.addEventListener("DOMContentLoaded", async () => {
                 </div>
 
                 <div class="px-3 flex-grow-1">
-                  <div class="border-top my-1"></div>
-                  <small class="text-muted text-nowrap fw-semibold">${durationStr}</small>
+                  <div class="route-line" aria-hidden="true">
+                    <span class="end from"></span>
+                    <span class="route-plane">${Motion.planeSvg(26, "#F47B20", "#FFFFFF")}</span>
+                    <span class="end to"></span>
+                    <small class="duration text-muted fw-semibold">${durationStr}</small>
+                  </div>
+                  <span class="visually-hidden">Nonstop, ${durationStr}</span>
                 </div>
 
                 <div class="text-end">
@@ -396,7 +444,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     const grandTotal = totalPerPerson * passengers;
-    runningTotalPrice.textContent = Utils.formatCurrency(grandTotal);
+    Motion.countUp(runningTotalPrice, grandTotal, { from: shownTotal, duration: 600, format: n => Utils.formatCurrency(n) });
+    shownTotal = grandTotal;
+    document.getElementById("selection-bar").classList.toggle("is-empty", !selectedOutbound);
 
     if (summaryParts.length > 0) {
       selectedSummaryText.innerHTML = summaryParts.join(" | ");
