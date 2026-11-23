@@ -163,7 +163,7 @@ Endpoints are built in this order. The table tells you which pages can be connec
 
 ## Extra services
 
-- Offered only during booking, never later. Chosen separately for each passenger on each flight, with a quantity where it makes sense.
+- Offered only during booking, never later. Chosen separately for each passenger on each flight. Only "Extra checked bag" (`XBAG`) takes a quantity (a 0–9 dropdown, the API's limit); Meal, Priority boarding and Wi-Fi are a checkbox (once per ticket).
 - Test data: Meal, Priority boarding, Wi-Fi, Extra checked bag.
 - Loyalty members get a discount on extra services (not on fares): Silver 10%, Gold 20%, Platinum 30%, based on the account holder's tier when the booking is created. Show the original and the discounted price; the API calculates the final amounts.
 - Extras are paid together with the tickets and refunded when the booking is cancelled.

@@ -50,18 +50,18 @@
 
               <div class="mb-3">
                 <label class="form-label small fw-bold">First Name</label>
-                <input type="text" class="form-control" id="prof-first-name" required>
+                <input type="text" class="form-control" id="prof-first-name" name="firstName" required>
               </div>
 
               <div class="mb-3">
                 <label class="form-label small fw-bold">Last Name</label>
-                <input type="text" class="form-control" id="prof-last-name" required>
+                <input type="text" class="form-control" id="prof-last-name" name="lastName" required>
               </div>
 
               <div class="mb-3">
                 <label class="form-label small fw-bold">Date of Birth</label>
                 <div class="input-group">
-                  <input type="text" class="form-control" id="prof-dob" placeholder="MM/DD/YYYY" maxlength="10" inputmode="numeric" required>
+                  <input type="text" class="form-control" id="prof-dob" name="dateOfBirth" placeholder="MM/DD/YYYY" maxlength="10" inputmode="numeric" required>
                   <button class="btn btn-outline-secondary" type="button" id="prof-dob-btn" title="Choose from calendar">
                     <i class="bi bi-calendar3"></i>
                   </button>
@@ -90,12 +90,12 @@
             <form id="password-change-form">
               <div class="mb-3" id="current-pass-group">
                 <label class="form-label small fw-bold">Current Password</label>
-                <input type="password" class="form-control" id="prof-current-pass" required>
+                <input type="password" class="form-control" id="prof-current-pass" name="currentPassword" required>
               </div>
 
               <div class="mb-3">
                 <label class="form-label small fw-bold">New Password</label>
-                <input type="password" class="form-control" id="prof-new-pass" required>
+                <input type="password" class="form-control" id="prof-new-pass" name="newPassword" required>
                 <div class="form-text small">At least 8 characters with a letter and a digit.</div>
               </div>
 
@@ -352,6 +352,7 @@
       // Save Passenger Info
       document.getElementById("passenger-info-form").addEventListener("submit", async (e) => {
         e.preventDefault();
+        Utils.clearAlert(document.getElementById("passenger-info-form"));
         const firstName = document.getElementById("prof-first-name").value.trim();
         const lastName = document.getElementById("prof-last-name").value.trim();
         const rawDob = document.getElementById("prof-dob").value.trim();
@@ -379,7 +380,8 @@
           Utils.showAlert("#pax-alert-box", "Personal details updated successfully.", "success");
           await loadProfile();
         } catch (err) {
-          Utils.showAlert("#pax-alert-box", err.message || "Failed to update profile.", "danger", err.fieldErrors);
+          Utils.showAlert("#pax-alert-box", err);
+          Utils.showFieldErrors(document.getElementById("passenger-info-form"), err.fieldErrors);
         } finally {
           saveBtn.disabled = false;
         }
@@ -388,6 +390,7 @@
       // Change Password
       document.getElementById("password-change-form").addEventListener("submit", async (e) => {
         e.preventDefault();
+        Utils.clearAlert(document.getElementById("password-change-form"));
         const currentPassword = document.getElementById("prof-current-pass").value;
         const newPassword = document.getElementById("prof-new-pass").value;
         const confirmPassword = document.getElementById("prof-confirm-pass").value;
@@ -419,7 +422,8 @@
           Utils.showAlert("#pass-alert-box", "Password changed successfully.", "success");
           document.getElementById("password-change-form").reset();
         } catch (err) {
-          Utils.showAlert("#pass-alert-box", err.message || "Failed to change password.", "danger", err.fieldErrors);
+          Utils.showAlert("#pass-alert-box", err);
+          Utils.showFieldErrors(document.getElementById("password-change-form"), err.fieldErrors);
         } finally {
           saveBtn.disabled = false;
         }

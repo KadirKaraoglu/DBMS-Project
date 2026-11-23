@@ -36,6 +36,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   let savedPassengersList = [];
   let seatAssignments = { outbound: {}, return: {} }; // { passengerIndex: { flightNo, depDate, row, letter } }
   let extrasSelected = []; // [ { passengerIndex, flightNo, depDate, serviceCode, quantity, price, serviceName } ]
+  const QUANTITY_SERVICES = ["XBAG"]; // services sold with a quantity; the rest are once per ticket
+  const MAX_EXTRA_QUANTITY = 9;       // same limit as the API
   let extraServicesCatalog = [];
   let availableSeatsOutbound = null;
   let availableSeatsReturn = null;
@@ -644,12 +646,34 @@ document.addEventListener("DOMContentLoaded", async () => {
 
       const flightCheckboxes = flightsList.map(fl => {
         const paxCheckboxes = passengers.map((p, pidx) => {
-          const isChecked = extrasSelected.some(e =>
+          const selected = extrasSelected.find(e =>
             e.passengerIndex === pidx &&
             e.flightNo === fl.flightNo &&
             e.depDate === fl.depDate &&
             e.serviceCode === srv.code
           );
+          const isChecked = Boolean(selected);
+
+          // Extra bags can be bought in any number; every other service is once per ticket.
+          if (QUANTITY_SERVICES.includes(srv.code)) {
+            const qty = selected ? selected.quantity : 0;
+            const options = Array.from({ length: MAX_EXTRA_QUANTITY + 1 }, (_, n) =>
+              `<option value="${n}" ${n === qty ? "selected" : ""}>${n}</option>`).join("");
+            return `
+              <div class="col-md-6">
+                <div class="d-flex align-items-center gap-2">
+                  <select class="form-select form-select-sm" style="width: 70px;"
+                          id="extra_${srv.code}_${fl.flightNo}_${pidx}"
+                          onchange="setExtraQuantity(${pidx}, '${fl.flightNo}', '${fl.depDate}', '${srv.code}', parseInt(this.value, 10))">
+                    ${options}
+                  </select>
+                  <label class="small" for="extra_${srv.code}_${fl.flightNo}_${pidx}">
+                    ${Utils.escapeHtml(p.firstName)} ${Utils.escapeHtml(p.lastName)} <small class="text-muted">(${fl.label})</small>
+                  </label>
+                </div>
+              </div>
+            `;
+          }
 
           return `
             <div class="col-md-6">
@@ -657,7 +681,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 <input class="form-check-input" type="checkbox"
                        id="extra_${srv.code}_${fl.flightNo}_${pidx}"
                        ${isChecked ? 'checked' : ''}
-                       onchange="toggleExtra(${pidx}, '${fl.flightNo}', '${fl.depDate}', '${srv.code}', ${discountedPrice}, '${srv.name}')">
+                       onchange="setExtraQuantity(${pidx}, '${fl.flightNo}', '${fl.depDate}', '${srv.code}', this.checked ? 1 : 0)">
                 <label class="form-check-label small" for="extra_${srv.code}_${fl.flightNo}_${pidx}">
                   ${Utils.escapeHtml(p.firstName)} ${Utils.escapeHtml(p.lastName)} <small class="text-muted">(${fl.label})</small>
                 </label>
@@ -679,7 +703,7 @@ document.addEventListener("DOMContentLoaded", async () => {
           <div class="d-flex justify-content-between align-items-center">
             <div>
               <h5 class="fw-bold mb-1">${Utils.escapeHtml(srv.name)}</h5>
-              <span class="text-muted small">Available per passenger per flight</span>
+              <span class="text-muted small">${QUANTITY_SERVICES.includes(srv.code) ? "Choose how many per passenger per flight" : "Available per passenger per flight"}</span>
             </div>
             <div class="text-end">
               ${discountRate > 0 ? `<small class="text-decoration-line-through text-muted d-block">${Utils.formatCurrency(unitPrice)}</small>` : ''}
@@ -695,25 +719,27 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
   }
 
-  window.toggleExtra = (passengerIndex, flightNo, depDate, serviceCode, price, serviceName) => {
+  // Sets how many of a service a passenger takes on a flight; 0 removes it.
+  window.setExtraQuantity = (passengerIndex, flightNo, depDate, serviceCode, quantity) => {
     const idx = extrasSelected.findIndex(e =>
       e.passengerIndex === passengerIndex &&
       e.flightNo === flightNo &&
       e.depDate === depDate &&
       e.serviceCode === serviceCode
     );
+    if (idx !== -1) extrasSelected.splice(idx, 1);
 
-    if (idx !== -1) {
-      extrasSelected.splice(idx, 1);
-    } else {
+    const srv = extraServicesCatalog.find(c => c.code === serviceCode);
+    if (srv && quantity > 0) {
+      const discountRate = loyaltyDiscountPercent > 0 ? (loyaltyDiscountPercent / 100) : 0;
       extrasSelected.push({
         passengerIndex,
         flightNo,
         depDate,
         serviceCode,
-        price,
-        serviceName,
-        quantity: 1
+        price: srv.unitPrice * (1 - discountRate), // per unit, after the member discount
+        serviceName: srv.name,
+        quantity
       });
     }
     updatePriceSummary();
@@ -748,7 +774,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     tbody.innerHTML = passengers.map((p, idx) => {
       const seatOut = seatAssignments.outbound[idx] ? `${seatAssignments.outbound[idx].row}${seatAssignments.outbound[idx].letter}` : "-";
       const seatRet = (bookingData.returnFlight && seatAssignments.return[idx]) ? `${seatAssignments.return[idx].row}${seatAssignments.return[idx].letter}` : null;
-      const paxExtras = extrasSelected.filter(e => e.passengerIndex === idx).map(e => e.serviceName).join(", ") || "None";
+      const paxExtras = extrasSelected.filter(e => e.passengerIndex === idx)
+        .map(e => Utils.escapeHtml(e.serviceName) + (e.quantity > 1 ? ` ×${e.quantity}` : "")).join(", ") || "None";
 
       let seatsStr = `Out: <strong>${seatOut}</strong>`;
       if (seatRet) seatsStr += ` | Ret: <strong>${seatRet}</strong>`;
@@ -771,9 +798,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     let originalExtrasTotal = 0;
 
     extrasSelected.forEach(e => {
-      extrasTotal += e.price;
+      extrasTotal += e.price * e.quantity;
       const catalogItem = extraServicesCatalog.find(c => c.code === e.serviceCode);
-      originalExtrasTotal += catalogItem ? catalogItem.unitPrice : e.price;
+      originalExtrasTotal += (catalogItem ? catalogItem.unitPrice : e.price) * e.quantity;
     });
 
     const discountAmount = originalExtrasTotal - extrasTotal;
