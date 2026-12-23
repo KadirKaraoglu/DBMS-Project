@@ -1,6 +1,36 @@
 # Airline Reservation System
 
-Team project for the DBMS course: a Spring Boot + MySQL REST API and a separate HTML/CSS/JS frontend.
+A full airline booking system: flight search, seat selection, payment, check-in, a loyalty program and an admin panel. Built by a team of four for the Database Management Systems course (COSC 3318) at Sam Houston State University, Fall 2026.
+
+![Home page with flight search](docs/screenshots/home.png)
+
+**Tech stack:** Java 21, Spring Boot 4.1, Spring Security (JWT), MySQL 8, Flyway, HTML/CSS/JavaScript, Docker, GitHub Actions
+
+## What it does
+
+- **Customers** search one-way and round-trip flights, pick seats on a seat map, add bags and extra services, pay (simulated), check in, get a boarding pass, and cancel for a refund.
+- **Admins** manage flights, crew, airports, routes, aircraft and reservations from a dashboard.
+
+| Seat selection | Admin dashboard |
+|---|---|
+| ![Seat map](docs/screenshots/seat-map.png) | ![Admin dashboard](docs/screenshots/admin-dashboard.png) |
+
+## Design decisions
+
+- **Two people cannot book the same seat.** A unique key on flight, date and seat lets only one ticket through, even when two requests arrive together. The other customer is asked to pick another seat.
+- **Unpaid bookings expire.** A booking holds its seats for 15 minutes. A scheduled job then cancels it and frees the seats.
+- **The database schema is versioned.** Flyway creates all 25 tables, the test data and the report views, so every machine gets the same database.
+- **The API is a written contract.** The frontend and backend were built separately against [`API.md`](API.md).
+
+See also the [ER diagram](diagrams/erd.png), the [SQL scenarios](sql/scenarios) and the [project report](report/SHSU-Airlines-Project-Report.pdf).
+
+## Team
+
+Kadir Karaoğlu (team lead, architecture, backend), Eren Ünal, Esra Gürbüz, Yağmur Çelikkaya
+
+---
+
+# Setup guide
 
 Everyone runs the project on their own computer with their own local database. The code comes from GitHub and the tables from the Flyway migrations, so everyone gets the same setup, but data is not shared: a record you add does not show up on your teammate's computer.
 
@@ -19,7 +49,7 @@ Everyone runs the project on their own computer with their own local database. T
 | JDK 21 or newer | - | Required |
 | Eclipse or another Java IDE | - | Required |
 
-The repository is private. Sign in to GitHub first and accept the invitation at https://github.com/KadirKaraoglu/DBMS-Project/invitations.
+The repository is public, so you can clone it without an invitation. You need write access only to push.
 
 ## 2. Where to run commands
 
@@ -192,7 +222,7 @@ In the `backend` folder (the tests also connect to the running MySQL, so 5.1 com
 
 | Error | Cause | Fix |
 |---|---|---|
-| `Repository not found` | Invitation not accepted, or signed in with another account | Accept the invitation from section 1 and sign in with the right account |
+| `Repository not found` | Wrong repository address | Copy the address from section 3 |
 | `no configuration file provided` | You are in the wrong folder | `cd C:\repos\DBMS-Project` |
 | `error during connect` and `dockerDesktopLinuxEngine` | Docker Desktop is not running | Open Docker Desktop and try again when it is ready |
 | `port is already allocated` | Another program uses port 8080 or 3307 | Close that program. Check with `docker ps` whether another container is running |
